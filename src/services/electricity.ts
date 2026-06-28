@@ -1,0 +1,525 @@
+import { TransactionStatus, TransactionType } from "@prisma/client";
+
+import { prisma } from "../db/client.js";
+
+import { updateUserWallet } from "../db/session.js";
+import { getWalletLimitKobo } from "../constants/kyc.js";
+import { canFundWallet, wouldExceedWalletLimit } from "./kyc.js";
+
+import { billProvider } from "../services/vtpass.js";
+
+import { sendText, notifyAdmin } from "../services/whatsapp.js";
+
+import { formatNaira, phoneToEmail } from "../utils/helpers.js";
+
+import {
+
+  failedVendType,
+
+  formatUnitsLine,
+
+  getUserLanguage,
+
+  t,
+
+  type Language,
+
+} from "../i18n/index.js";
+
+
+
+interface TransactionMetadata {
+
+  serviceId?: string;
+
+  meterNumber?: string;
+
+  meterType?: "prepaid" | "postpaid";
+
+  discoName?: string;
+
+  customerName?: string;
+
+}
+
+
+
+async function userLang(userId: string): Promise<Language> {
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+
+  return getUserLanguage(user ?? { language: "en" });
+
+}
+
+
+
+export async function deliverElectricity(
+
+  userId: string,
+
+  phone: string,
+
+  reference: string
+
+): Promise<void> {
+
+  const lang = await userLang(userId);
+
+  const tx = await prisma.transaction.findUnique({ where: { reference } });
+
+  if (!tx || tx.status === TransactionStatus.COMPLETED) return;
+
+
+
+  const meta = tx.metadata as TransactionMetadata;
+
+  if (!meta.serviceId || !meta.meterNumber || !meta.meterType) {
+
+    await prisma.transaction.update({
+
+      where: { id: tx.id },
+
+      data: { status: TransactionStatus.FAILED },
+
+    });
+
+    await sendText(phone, t(lang, "transactionError"));
+
+    return;
+
+  }
+
+
+
+  await prisma.transaction.update({
+
+    where: { id: tx.id },
+
+    data: { status: TransactionStatus.PROCESSING },
+
+  });
+
+
+
+  const amountNaira = tx.amountKobo / 100;
+
+
+
+  let result = await billProvider.purchaseElectricity({
+
+    serviceId: meta.serviceId,
+
+    meterNumber: meta.meterNumber,
+
+    meterType: meta.meterType,
+
+    amount: amountNaira,
+
+    phone,
+
+    requestId: tx.vtpassRequestId!,
+
+  });
+
+
+
+  if (result.status === "pending" && tx.vtpassRequestId) {
+
+    await new Promise((r) => setTimeout(r, 5000));
+
+    result = await billProvider.requeryTransaction(tx.vtpassRequestId);
+
+  }
+
+
+
+  if (result.success && result.status === "delivered") {
+
+    await prisma.transaction.update({
+
+      where: { id: tx.id },
+
+      data: {
+
+        status: TransactionStatus.COMPLETED,
+
+        token: result.token,
+
+        units: result.units,
+
+      },
+
+    });
+
+
+
+    if (meta.meterType === "prepaid") {
+
+      await sendText(
+
+        phone,
+
+        t(lang, "tokenDelivered", {
+
+          disco: meta.discoName ?? "",
+
+          meter: meta.meterNumber,
+
+          amount: formatNaira(tx.amountKobo),
+
+          units: formatUnitsLine(result.units),
+
+          token: result.token ?? "Check your meter SMS",
+
+          ref: reference,
+
+        })
+
+      );
+
+    } else {
+
+      await sendText(
+
+        phone,
+
+        t(lang, "billSuccess", {
+
+          disco: meta.discoName ?? "",
+
+          meter: meta.meterNumber,
+
+          customer: meta.customerName ?? "",
+
+          amount: formatNaira(tx.amountKobo),
+
+          ref: reference,
+
+        })
+
+      );
+
+    }
+
+    return;
+
+  }
+
+
+
+  await prisma.transaction.update({
+
+    where: { id: tx.id },
+
+    data: { status: TransactionStatus.FAILED_VEND },
+
+  });
+
+
+
+  if (tx.type === TransactionType.ELECTRICITY) {
+
+    const paidViaWallet = tx.status === TransactionStatus.PROCESSING;
+
+    if (paidViaWallet) {
+
+      await updateUserWallet(userId, tx.amountKobo);
+
+      await sendText(
+
+        phone,
+
+        t(lang, "failedVendRefund", {
+
+          amount: formatNaira(tx.amountKobo),
+
+          ref: reference,
+
+        })
+
+      );
+
+    } else {
+
+      await sendText(
+
+        phone,
+
+        t(lang, "failedVendPending", {
+
+          type: failedVendType(lang, meta.meterType),
+
+          ref: reference,
+
+        })
+
+      );
+
+    }
+
+  }
+
+
+
+  await notifyAdmin(
+
+    `FAILED VEND\nRef: ${reference}\nUser: ${phone}\nAmount: ${formatNaira(tx.amountKobo)}\nError: ${result.message ?? "Unknown"}`
+
+  );
+
+}
+
+
+
+export async function processWalletFunding(
+
+  reference: string,
+
+  amountKobo: number,
+
+  phone: string
+
+): Promise<void> {
+
+  const existing = await prisma.transaction.findUnique({ where: { reference } });
+
+  if (existing?.status === TransactionStatus.COMPLETED) return;
+
+
+
+  const user = await prisma.user.findUnique({ where: { phone } });
+
+  if (!user) return;
+
+
+
+  const lang = getUserLanguage(user);
+
+  if (!canFundWallet(user)) {
+    await sendText(phone, t(lang, "kycRequiredForWallet"));
+    return;
+  }
+
+  if (wouldExceedWalletLimit(user, amountKobo)) {
+    await sendText(
+      phone,
+      t(lang, "kycWalletLimitReached", {
+        limit: formatNaira(getWalletLimitKobo(user.kycStatus)),
+      })
+    );
+    return;
+  }
+
+  if (!existing) {
+
+    await prisma.transaction.create({
+
+      data: {
+
+        userId: user.id,
+
+        reference,
+
+        type: TransactionType.WALLET_FUNDING,
+
+        status: TransactionStatus.COMPLETED,
+
+        amountKobo,
+
+      },
+
+    });
+
+  } else {
+
+    await prisma.transaction.update({
+
+      where: { id: existing.id },
+
+      data: { status: TransactionStatus.COMPLETED },
+
+    });
+
+  }
+
+
+
+  const newBalance = await updateUserWallet(user.id, amountKobo);
+
+
+
+  await sendText(
+
+    phone,
+
+    t(lang, "walletFunded", {
+
+      amount: formatNaira(amountKobo),
+
+      balance: formatNaira(newBalance),
+
+    })
+
+  );
+
+}
+
+
+
+export async function processElectricityPayment(
+
+  reference: string,
+
+  phone: string
+
+): Promise<void> {
+
+  const tx = await prisma.transaction.findUnique({ where: { reference } });
+
+  if (!tx || tx.type !== TransactionType.ELECTRICITY) return;
+
+  if (
+
+    tx.status === TransactionStatus.COMPLETED ||
+
+    tx.status === TransactionStatus.PROCESSING
+
+  ) {
+
+    return;
+
+  }
+
+
+
+  const lang = await userLang(tx.userId);
+
+
+
+  await prisma.transaction.update({
+
+    where: { id: tx.id },
+
+    data: { status: TransactionStatus.PAID },
+
+  });
+
+
+
+  await sendText(phone, t(lang, "paymentReceived"));
+
+  await deliverElectricity(tx.userId, phone, reference);
+
+}
+
+
+
+export async function handlePaystackChargeSuccess(data: {
+
+  reference: string;
+
+  amount: number;
+
+  phone?: string;
+
+  metadata?: Record<string, unknown>;
+
+}): Promise<void> {
+
+  const { reference, amount: amountKobo } = data;
+
+
+
+  const tx = await prisma.transaction.findUnique({
+
+    where: { reference },
+
+    include: { user: true },
+
+  });
+
+
+
+  if (tx) {
+    if (tx.type === TransactionType.ELECTRICITY) {
+      await processElectricityPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.AIRTIME || tx.type === TransactionType.DATA) {
+      const { processTelecomPayment } = await import("./telecom.js");
+      await processTelecomPayment(reference, tx.user.phone);
+    } else if (
+      tx.type === TransactionType.WALLET_FUNDING &&
+      tx.status !== TransactionStatus.COMPLETED
+    ) {
+      await processWalletFunding(reference, amountKobo, tx.user.phone);
+    }
+    return;
+  }
+
+
+
+  let phone = data.phone ?? (data.metadata?.phone as string | undefined);
+
+
+
+  if (!phone && data.metadata?.custom_fields) {
+
+    const fields = data.metadata.custom_fields as Array<{ variable_name: string; value: string }>;
+
+    const phoneField = fields.find((f) => f.variable_name === "phone");
+
+    phone = phoneField?.value;
+
+  }
+
+
+
+  if (!phone) {
+
+    const email = data.metadata?.email as string | undefined;
+
+    if (email?.endsWith("@getpower.app")) {
+
+      phone = email.replace("@getpower.app", "");
+
+    }
+
+  }
+
+
+
+  if (!phone) {
+
+    const users = await prisma.user.findMany({ where: { dvaAccountNumber: { not: null } } });
+
+    for (const user of users) {
+
+      if (phoneToEmail(user.phone) === (data.metadata?.email as string)) {
+
+        phone = user.phone;
+
+        break;
+
+      }
+
+    }
+
+  }
+
+
+
+  if (phone) {
+
+    await processWalletFunding(reference, amountKobo, phone);
+
+  } else {
+
+    console.warn("Paystack payment received but could not match user:", reference);
+
+    await notifyAdmin(`Unmatched payment: ${reference} — ${formatNaira(amountKobo)}`);
+
+  }
+
+}
+
+
