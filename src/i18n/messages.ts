@@ -224,7 +224,7 @@ const en: Catalog = {
   servicesMenu: "Electricity, airtime, data & exams:",
   moreOptions: "More Options",
   supportOptions: "Support",
-  moreOptionsMenu: "Wallet, spending & verification:",
+  moreOptionsMenu: "Wallet, spending & sell airtime:",
   supportMenu: "Help & settings:",
   backToMenu: "Main Menu",
   menuExpandHint: "Need anything else?",

@@ -160,12 +160,12 @@ export async function sendServicesMenu(phone: string, user: User) {
 export async function sendMoreOptionsMenu(phone: string, user: User) {
   const lang = langOf(user);
   await sendButtons(phone, t(lang, "moreOptionsMenu"), [
+    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
     { id: MENU_ACTIONS.CHECK_BALANCE, title: t(lang, "checkBalance") },
-    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
     { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
   ]);
   await sendButtons(phone, t(lang, "menuExpandHint"), [
-    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
+    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
     { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
