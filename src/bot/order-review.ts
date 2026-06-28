@@ -1,0 +1,71 @@
+import { ConversationState, type User } from "@prisma/client";
+import type { SessionContext } from "../constants/discos.js";
+import { updateSession } from "../db/session.js";
+import { sendButtons } from "../services/whatsapp.js";
+import { formatNaira } from "../utils/helpers.js";
+import { getUserLanguage, t, type Language } from "../i18n/index.js";
+import { MENU_ACTIONS } from "./states.js";
+
+function langOf(user: User): Language {
+  return getUserLanguage(user);
+}
+
+function buildReviewText(lang: Language, context: SessionContext, balance: number): string {
+  if (context.productType === "airtime") {
+    return t(lang, "airtimeOrderSummary", {
+      telco: context.telcoName ?? "",
+      phone: context.recipientPhone ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+    });
+  }
+  if (context.productType === "data") {
+    return t(lang, "dataOrderSummary", {
+      telco: context.telcoName ?? "",
+      phone: context.recipientPhone ?? "",
+      plan: context.planName ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+    });
+  }
+  return t(lang, "orderSummary", {
+    disco: context.discoName ?? "",
+    meter: context.meterNumber ?? "",
+    customer: context.customerName ?? "",
+    type: context.meterType ? t(lang, context.meterType) : "",
+    amount: formatNaira(context.amountKobo!),
+    balance: formatNaira(balance),
+  });
+}
+
+export async function showReviewOrder(
+  phone: string,
+  user: User,
+  sessionId: string,
+  context: SessionContext
+) {
+  const lang = langOf(user);
+  await updateSession(sessionId, {
+    state: ConversationState.REVIEW_ORDER,
+    context,
+  });
+
+  const canPayFromWallet = user.walletBalanceKobo >= (context.amountKobo ?? 0);
+  let reviewText = buildReviewText(lang, context, user.walletBalanceKobo);
+
+  if (canPayFromWallet) {
+    reviewText += t(lang, "canPayFromWallet");
+    await sendButtons(phone, reviewText, [
+      { id: MENU_ACTIONS.PAY_WALLET, title: t(lang, "payFromWallet") },
+      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
+      { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+    ]);
+  } else {
+    reviewText += t(lang, "insufficientWallet");
+    await sendButtons(phone, reviewText, [
+      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payNow") },
+      { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
+      { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+    ]);
+  }
+}
