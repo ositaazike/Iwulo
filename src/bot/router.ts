@@ -80,9 +80,9 @@ import {
   type Language,
 } from "../i18n/index.js";
 import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } from "./states.js";
-import { firstNameFromProfile } from "../utils/greeting.js";
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
+import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import { canFundWallet } from "../services/kyc.js";
@@ -101,19 +101,6 @@ function isMarketingOptOut(text: string): boolean {
   return MARKETING_OPT_OUT_PHRASES.some((phrase) => normalized.includes(phrase));
 }
 
-function mainMenuHeader(lang: Language, user: User): string {
-  const balance = formatNaira(user.walletBalanceKobo);
-  const name = firstNameFromProfile(user.displayName);
-  const line = name
-    ? t(lang, "mainMenuHeaderPersonal", { name, balance })
-    : t(lang, "mainMenuHeaderGeneric", { balance });
-  let text = `${line}\n\n${t(lang, "mainMenuPrompt")}`;
-  if (user.walletBalanceKobo === 0) {
-    text += `\n_${t(lang, "walletFirstHint")}_`;
-  }
-  return text;
-}
-
 function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
 }
@@ -121,6 +108,8 @@ function getInput(msg: InboundMessage): string {
 function langOf(user: User): Language {
   return getUserLanguage(user);
 }
+
+export { sendMainMenuToUser, sendSupportMenu } from "./menu.js";
 
 export async function sendLanguageList(phone: string, user: User) {
   const lang = langOf(user);
@@ -136,68 +125,17 @@ export async function sendLanguageList(phone: string, user: User) {
   ]);
 }
 
-export async function sendMainMenuToUser(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, mainMenuHeader(lang, user), [
-    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
-    { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "buyElectricity") },
-    { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
-  ]);
-  await sendButtons(phone, t(lang, "mainMenuRow2"), [
-    { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
-    { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
-    { id: MENU_ACTIONS.MORE_OPTIONS, title: t(lang, "moreOptions") },
-  ]);
-}
-
 export async function sendServicesMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, t(lang, "servicesMenu"), [
-    { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "buyElectricity") },
-    { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
-    { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
-  ]);
-  await sendButtons(phone, t(lang, "servicesMenuMore"), [
-    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
-    { id: MENU_ACTIONS.BUY_EDUCATION, title: t(lang, "buyEducation") },
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function sendMoreOptionsMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, t(lang, "moreOptionsMenu"), [
-    { id: MENU_ACTIONS.BUY_EDUCATION, title: t(lang, "buyEducation") },
-    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
-    { id: MENU_ACTIONS.CHECK_BALANCE, title: t(lang, "checkBalance") },
-  ]);
-  await sendButtons(phone, t(lang, "menuExpandHint"), [
-    { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
-    { id: MENU_ACTIONS.SUPPORT, title: t(lang, "supportOptions") },
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function sendSupportMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, t(lang, "supportMenu"), [
-    { id: MENU_ACTIONS.HELP, title: t(lang, "help") },
-    { id: MENU_ACTIONS.CHANGE_LANGUAGE, title: t(lang, "changeLanguage") },
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function startElectricityFlow(phone: string, user: User, sessionId: string) {
-  await updateSession(sessionId, {
-    state: ConversationState.SELECT_DISCO,
-    context: { productType: "electricity" },
-  });
-  await sendDiscoList(phone, user);
+  await sendMainMenuToUser(phone, user);
 }
 
 export { startKycFlow } from "./kyc-router.js";
 
 async function sendMainMenu(phone: string, user: User) {
+  await sendMainMenuToUser(phone, user);
+}
+
+export async function sendMoreOptionsMenu(phone: string, user: User) {
   await sendMainMenuToUser(phone, user);
 }
 
@@ -216,6 +154,14 @@ async function sendDiscoList(phone: string, user: User) {
   await sendList(phone, t(lang, "selectDisco"), t(lang, "chooseDisco"), sections);
 }
 
+export async function startElectricityFlow(phone: string, user: User, sessionId: string) {
+  await updateSession(sessionId, {
+    state: ConversationState.SELECT_DISCO,
+    context: { productType: "electricity" },
+  });
+  await sendDiscoList(phone, user);
+}
+
 async function handleIdle(
   phone: string,
   user: User,
@@ -223,113 +169,33 @@ async function handleIdle(
   msg: InboundMessage
 ) {
   const lang = langOf(user);
-  const input = getInput(msg).toLowerCase();
+  const input = getInput(msg);
 
-  if (inputMatchesIntent(input, "main_menu")) {
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (
-    input === MENU_ACTIONS.CHANGE_LANGUAGE ||
-    inputMatchesIntent(input, "language")
-  ) {
-    await sendLanguageList(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SERVICES || inputMatchesIntent(input, "services")) {
-    await sendServicesMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.MORE_OPTIONS || inputMatchesIntent(input, "more")) {
-    await sendMoreOptionsMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SUPPORT || inputMatchesIntent(input, "support")) {
-    await sendSupportMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BACK_TO_MENU) {
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
-    await startSellAirtimeFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {
-    await startAirtimeFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BUY_DATA || inputMatchesIntent(input, "data")) {
-    await startDataFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (
-    input === MENU_ACTIONS.BUY_EDUCATION ||
-    inputMatchesIntent(input, "education")
-  ) {
-    await startEducationFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (
-    input === MENU_ACTIONS.BUY_ELECTRICITY ||
-    inputMatchesIntent(input, "buy")
-  ) {
-    await startElectricityFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.CHECK_BALANCE || inputMatchesIntent(input, "balance")) {
-    await sendText(
-      phone,
-      t(lang, "balanceMessage", { balance: formatNaira(user.walletBalanceKobo) })
-    );
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.FUND_WALLET || inputMatchesIntent(input, "fund")) {
-    await handleFundWallet(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.HISTORY || inputMatchesIntent(input, "history")) {
-    await sendHistory(phone, user);
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.MY_SPENDING || inputMatchesIntent(input, "spending")) {
-    await sendSpendingSummaryToUser(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.VERIFY_ACCOUNT || inputMatchesIntent(input, "verify")) {
-    await startKycFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.HELP || inputMatchesIntent(input, "help")) {
-    await sendHelpGuide(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.CANCEL || inputMatchesIntent(input, "cancel")) {
+  if (input === MENU_ACTIONS.CANCEL || inputMatchesIntent(input.toLowerCase(), "cancel")) {
     await resetSession(sessionId);
     await sendText(phone, t(lang, "cancelled"));
     await sendMainMenu(phone, user);
     return;
   }
+
+  const handled = await routeMenuAction(phone, user, sessionId, input, {
+    startSellAirtimeFlow,
+    startAirtimeFlow,
+    startDataFlow,
+    startEducationFlow,
+    startElectricityFlow,
+    startKycFlow,
+    handleFundWallet,
+    sendHistory,
+    sendSpendingSummary: sendSpendingSummaryToUser,
+    sendHelpGuide,
+    sendLanguageList,
+    sendMainMenu,
+    sendSupportMenu,
+    sendText,
+    balanceMessage: (l, balance) => t(l, "balanceMessage", { balance }),
+  });
+  if (handled) return;
 
   await sendMainMenu(phone, user);
 }

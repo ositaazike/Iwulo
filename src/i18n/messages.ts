@@ -9,6 +9,20 @@ export type MessageKey =
   | "mainMenuHeaderGeneric"
   | "mainMenuPrompt"
   | "mainMenuRow2"
+  | "getStarted"
+  | "menuSectionServices"
+  | "menuDescSell"
+  | "menuDescElectricity"
+  | "menuDescBuyAirtime"
+  | "menuDescData"
+  | "menuDescFund"
+  | "menuDescExam"
+  | "menuDescSpending"
+  | "menuDescVerify"
+  | "menuDescHelp"
+  | "menuDescLanguage"
+  | "menuDescMainMenu"
+  | "buyElectricityShort"
   | "tip"
   | "navigationHint"
   | "navigationPrompt"
@@ -219,23 +233,36 @@ const en: Catalog = {
   welcomeGeneric:
     "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
-  mainMenuHeaderPersonal: "Hello *{name}* · Wallet *{balance}*",
-  mainMenuHeaderGeneric: "Hello · Wallet *{balance}*",
+  mainMenuHeaderPersonal: "Hello *{name}*\nWallet *{balance}*",
+  mainMenuHeaderGeneric: "Wallet *{balance}*",
   mainMenuPrompt: "Pick a service:",
   mainMenuRow2: "More:",
-  tip: '_Tip: type naturally, e.g. "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
-  navigationHint:
-    "_Wrong step? Type *menu*, *cancel*, or *help*. You can switch to airtime or data anytime._",
-  navigationPrompt: "Need to go back or switch?",
+  getStarted: "Get started",
+  menuSectionServices: "Services",
+  menuDescSell: "Convert airtime to cash",
+  menuDescElectricity: "Prepaid token or bill",
+  menuDescBuyAirtime: "Top up any number",
+  menuDescData: "Data bundles",
+  menuDescFund: "Add money to wallet",
+  menuDescExam: "WAEC and JAMB PINs",
+  menuDescSpending: "This month's totals",
+  menuDescVerify: "BVN and bank link",
+  menuDescHelp: "How GetPower works",
+  menuDescLanguage: "Change language",
+  menuDescMainMenu: "Back to services",
+  buyElectricityShort: "Electricity",
+  tip: 'Type *menu* anytime. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
+  navigationHint: "Type *menu* or *cancel*.",
+  navigationPrompt: "Type *menu* to go back.",
   walletBalance: "Wallet balance: *{balance}*",
   servicesOptions: "Buy Services",
   servicesMenu: "Buy electricity, airtime, data & exams:",
   moreOptions: "More",
   supportOptions: "Help",
   moreOptionsMenu: "Account & extras:",
-  supportMenu: "Help & settings:",
+  supportMenu: "Settings",
   backToMenu: "Main Menu",
-  menuExpandHint: "Account:",
+  menuExpandHint: "More:",
   buyElectricity: "Buy Electricity",
   checkBalance: "Check Balance",
   fundWallet: "Fund Wallet",
@@ -245,12 +272,12 @@ const en: Catalog = {
   cancel: "Cancel",
   prepaid: "Prepaid",
   postpaid: "Postpaid",
-  selectDisco: "Select your electricity distribution company (DISCO):",
+  selectDisco: "Choose your DISCO:",
   chooseDisco: "Choose DISCO",
-  selectDiscoHint: 'Please select a DISCO from the list, or type e.g. "IKEDC" or "Ibadan".',
-  invalidDisco: "Invalid DISCO. Please try again.",
-  meterTypePrompt: "What type of meter do you have?",
-  enterMeter: "Please enter your *{meterType}* meter number for {disco}:",
+  selectDiscoHint: "Pick from the list or type e.g. IKEDC.",
+  invalidDisco: "Invalid DISCO. Try again.",
+  meterTypePrompt: "Prepaid or postpaid?",
+  enterMeter: "Enter your *{meterType}* meter number ({disco}):",
   enterMeterAgain: "Please enter your meter number again, or tap Cancel.",
   invalidMeter: "Invalid meter number. Please enter a valid meter number.",
   verifyingMeter: "Verifying meter number...",
@@ -280,12 +307,11 @@ const en: Catalog = {
   waitingTransfer:
     "Waiting for your payment. Once confirmed, we'll notify you automatically.\n\nType *menu* to go back, or *cancel* to start over.",
   orderProcessing: "Your order is being processed. Please wait...",
-  cancelled: "Cancelled. Back to main menu.",
-  errorGeneric: "Something went wrong. Please try again or type *help* for assistance.",
+  cancelled: "Cancelled.",
+  errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*GetPower Help*\n\n*Main menu*\n• *Sell Airtime* — convert MTN airtime to cash (wallet or bank)\n• *Buy Electricity* — prepaid token or postpaid bill\n• *Buy Airtime / Data* — top up any number\n• *Fund Wallet* — one-tap checkout\n• *More* — exam PINs, spending, verify account\n\n*Sell airtime*\n1. Tap *Sell Airtime* on the main menu\n2. Enter amount → choose payout → Share & Sell to our number\n3. Tap *I've sent airtime* — paid after verification\n\n*Go back anytime*\nType *menu*, *cancel*, or *help*.\n\n*Quick buy (type naturally)*\n\"Buy ₦5000 prepaid IKEDC meter 04212345678\"",
-  balanceMessage:
-    "Your wallet balance: *{balance}*\n\nFund once for one-tap pay, or use *Pay Now* at checkout.",
+    "*GetPower*\n\n• *Sell Airtime* — airtime to cash\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
+  balanceMessage: "Wallet: *{balance}*",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
   settingUpWallet: "Setting up your wallet account...",
@@ -375,8 +401,7 @@ const en: Catalog = {
   mySpending: "My Spending",
   spendingSummary:
     "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n🎓 Exams: {education} ({eduCount})\n\n*Total: {total}*",
-  noSpendingThisMonth:
-    "No completed purchases on GetPower this month yet.\n\nBuy light, airtime, or data — we'll track your spending here.",
+  noSpendingThisMonth: "No purchases this month yet.",
   spendingRecommendationUp:
     "💡 Your spend is up {pct}% vs last month. Check *My Spending* anytime to stay on top of utility costs.",
   spendingRecommendationData:
@@ -394,8 +419,7 @@ const en: Catalog = {
   marketingOptOutConfirm:
     "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
   verifyAccount: "Verify Account",
-  kycIntro:
-    "*Verify your account* 🔐\n\nLink your WhatsApp number to your BVN and bank account. This keeps your wallet secure and unlocks higher limits.\n\nYour BVN is encrypted — we only store a secure hash.",
+  kycIntro: "*Verify account*\n\nLink BVN + bank to fund wallet and sell airtime.",
   kycEnterBvn: "Enter your *11-digit BVN* (Bank Verification Number):",
   kycInvalidBvn: "Invalid BVN. Enter exactly *11 digits*, or type *cancel*.",
   kycVerifyingBvn: "Checking your BVN with Paystack...",
@@ -439,37 +463,28 @@ const en: Catalog = {
   sellAirtime: "Sell Airtime",
   selectSellTelco: "Select the network you want to sell from:",
   selectSellTelcoHint: "Pick your network from the list.",
-  enterSellAirtimeAmount:
-    "How much airtime will you transfer? (face value)\n\nWe pay *{rate}* of face value after verification.",
-  airtimeSellDisabled: "Airtime buyback is not available right now. Please try again later.",
-  airtimeSellKycRequired:
-    "Verify your account (BVN + bank) before selling airtime. Tap *Verify Account* below.",
-  airtimeSellMinAmount: "Minimum sell amount is ₦100.",
-  airtimeSellMaxAmount: "Maximum per transaction is ₦5,000. Try a smaller amount.",
-  airtimeSellDailyLimit: "You've reached today's sell limit. Try again tomorrow.",
-  airtimeSellPendingOrder: "You already have a pending sell order. Wait for it to complete first.",
-  airtimeSellQuote:
-    "*Sell quote*\n\nNetwork: {telco}\nFace value: {face}\nYou receive: *{payout}* ({rate})\n\nChoose payout method:",
-  payoutWallet: "GetPower Wallet",
-  payoutBank: "Bank Account",
-  airtimeSellChoosePayout: "Choose *GetPower Wallet* or *Bank Account* for your payout.",
+  enterSellAirtimeAmount: "Airtime amount to sell (face value).\nWe pay *{rate}* after verify.",
+  airtimeSellDisabled: "Sell airtime unavailable right now.",
+  airtimeSellKycRequired: "Verify account first (BVN + bank).",
+  airtimeSellMinAmount: "Minimum is ₦100.",
+  airtimeSellMaxAmount: "Maximum is ₦5,000 per sell.",
+  airtimeSellDailyLimit: "Daily sell limit reached. Try tomorrow.",
+  airtimeSellPendingOrder: "You have a pending sell. Wait for it to finish.",
+  airtimeSellQuote: "{telco} · {face} → *{payout}* ({rate})\n\nPayout method:",
+  payoutWallet: "Wallet",
+  payoutBank: "Bank",
+  airtimeSellChoosePayout: "Choose wallet or bank.",
   airtimeSellInstructions:
-    "*Send airtime to us*\n\nNetwork: {telco}\nAmount: *{face}*\nCollection number: *{collection}*\n\n{hint}\n\nYou'll receive *{payout}* after we verify.\nRef: {ref}",
-  airtimeSellConfirmSent: "After you've sent the airtime, tap the button below.",
-  airtimeSent: "I've sent airtime",
-  airtimeSellTapSent: 'Tap *"I\'ve sent airtime"* once you have transferred the airtime.',
-  airtimeSellSubmitted:
-    "*Sell order submitted* ⏳\n\nNetwork: {telco}\nFace value: {face}\nPayout: {payout}\nRef: {ref}\n\nWe're verifying your transfer. You'll be notified when paid.",
-  airtimeSellPaidWallet:
-    "*Airtime sell paid* ✅\n\n*{payout}* credited to your GetPower wallet.\n\nFace value sold: {face}\nRef: {ref}",
-  airtimeSellBankPending:
-    "*Bank transfer initiated* ⏳\n\n*{payout}* is on its way to {bank}.\nRef: {ref}\n\nYou'll get a confirmation when it lands.",
-  airtimeSellRejected:
-    "*Sell order cancelled*\n\nWe could not verify airtime for {face}.\nRef: {ref}\n\nIf you sent airtime, contact support with your ref.",
-  airtimeSellPaidBank:
-    "*Airtime sell paid* ✅\n\n*{payout}* sent to your bank.\n\nFace value sold: {face}\nRef: {ref}",
-  airtimeSellBankFailedWallet:
-    "Bank transfer failed — *{payout}* credited to your GetPower wallet instead.\nRef: {ref}",
+    "Send *{face}* {telco} to *{collection}*\n\n{hint}\n\nYou get *{payout}* · Ref {ref}",
+  airtimeSellConfirmSent: "Sent the airtime?",
+  airtimeSent: "I've sent it",
+  airtimeSellTapSent: 'Tap *"I\'ve sent it"* when done.',
+  airtimeSellSubmitted: "Verifying *{face}* · Payout {payout}\nRef {ref}",
+  airtimeSellPaidWallet: "Paid *{payout}* to wallet · Ref {ref}",
+  airtimeSellBankPending: "Sending *{payout}* to {bank} · Ref {ref}",
+  airtimeSellRejected: "Sell cancelled · {face} · Ref {ref}",
+  airtimeSellPaidBank: "Paid *{payout}* to bank · Ref {ref}",
+  airtimeSellBankFailedWallet: "Bank failed — *{payout}* added to wallet · Ref {ref}",
 };
 
 const yo: Catalog = {
