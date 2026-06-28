@@ -17,8 +17,8 @@ export async function sendFlowNavigation(phone: string, user: User) {
   const lang = getUserLanguage(user);
   await sendButtons(phone, t(lang, "navigationPrompt"), [
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
     { id: MENU_ACTIONS.HELP, title: t(lang, "help") },
-    { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
   ]);
 }
 

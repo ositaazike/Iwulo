@@ -101,13 +101,17 @@ function isMarketingOptOut(text: string): boolean {
   return MARKETING_OPT_OUT_PHRASES.some((phrase) => normalized.includes(phrase));
 }
 
-function welcomeMessage(lang: Language, user: User): string {
+function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
-  const intro = name
-    ? t(lang, "welcomePersonal", { name, balance })
-    : t(lang, "welcomeGeneric", { balance });
-  return `${intro}\n\n${t(lang, "whatWouldYouLike")}\n\n${t(lang, "tip")}`;
+  const line = name
+    ? t(lang, "mainMenuHeaderPersonal", { name, balance })
+    : t(lang, "mainMenuHeaderGeneric", { balance });
+  let text = `${line}\n\n${t(lang, "mainMenuPrompt")}`;
+  if (user.walletBalanceKobo === 0) {
+    text += `\n_${t(lang, "walletFirstHint")}_`;
+  }
+  return text;
 }
 
 function getInput(msg: InboundMessage): string {
@@ -134,14 +138,16 @@ export async function sendLanguageList(phone: string, user: User) {
 
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
-  await sendButtons(phone, welcomeMessage(lang, user), [
-    { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
-    { id: MENU_ACTIONS.MORE_OPTIONS, title: t(lang, "moreOptions") },
-    { id: MENU_ACTIONS.SUPPORT, title: t(lang, "supportOptions") },
+  await sendButtons(phone, mainMenuHeader(lang, user), [
+    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
+    { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "buyElectricity") },
+    { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
   ]);
-  if (user.walletBalanceKobo === 0) {
-    await sendText(phone, t(lang, "walletFirstHint"));
-  }
+  await sendButtons(phone, t(lang, "mainMenuRow2"), [
+    { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
+    { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
+    { id: MENU_ACTIONS.MORE_OPTIONS, title: t(lang, "moreOptions") },
+  ]);
 }
 
 export async function sendServicesMenu(phone: string, user: User) {
@@ -152,6 +158,7 @@ export async function sendServicesMenu(phone: string, user: User) {
     { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
   ]);
   await sendButtons(phone, t(lang, "servicesMenuMore"), [
+    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
     { id: MENU_ACTIONS.BUY_EDUCATION, title: t(lang, "buyEducation") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
@@ -160,13 +167,13 @@ export async function sendServicesMenu(phone: string, user: User) {
 export async function sendMoreOptionsMenu(phone: string, user: User) {
   const lang = langOf(user);
   await sendButtons(phone, t(lang, "moreOptionsMenu"), [
-    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
+    { id: MENU_ACTIONS.BUY_EDUCATION, title: t(lang, "buyEducation") },
+    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
     { id: MENU_ACTIONS.CHECK_BALANCE, title: t(lang, "checkBalance") },
-    { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
   ]);
   await sendButtons(phone, t(lang, "menuExpandHint"), [
-    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
     { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
+    { id: MENU_ACTIONS.SUPPORT, title: t(lang, "supportOptions") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
 }

@@ -5,6 +5,10 @@ export type MessageKey =
   | "welcomePersonal"
   | "welcomeGeneric"
   | "whatWouldYouLike"
+  | "mainMenuHeaderPersonal"
+  | "mainMenuHeaderGeneric"
+  | "mainMenuPrompt"
+  | "mainMenuRow2"
   | "tip"
   | "navigationHint"
   | "navigationPrompt"
@@ -215,19 +219,23 @@ const en: Catalog = {
   welcomeGeneric:
     "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
+  mainMenuHeaderPersonal: "Hello *{name}* · Wallet *{balance}*",
+  mainMenuHeaderGeneric: "Hello · Wallet *{balance}*",
+  mainMenuPrompt: "Pick a service:",
+  mainMenuRow2: "More:",
   tip: '_Tip: type naturally, e.g. "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
   navigationHint:
     "_Wrong step? Type *menu*, *cancel*, or *help*. You can switch to airtime or data anytime._",
   navigationPrompt: "Need to go back or switch?",
   walletBalance: "Wallet balance: *{balance}*",
   servicesOptions: "Buy Services",
-  servicesMenu: "Electricity, airtime, data & exams:",
-  moreOptions: "More Options",
-  supportOptions: "Support",
-  moreOptionsMenu: "Wallet, spending & sell airtime:",
+  servicesMenu: "Buy electricity, airtime, data & exams:",
+  moreOptions: "More",
+  supportOptions: "Help",
+  moreOptionsMenu: "Account & extras:",
   supportMenu: "Help & settings:",
   backToMenu: "Main Menu",
-  menuExpandHint: "Need anything else?",
+  menuExpandHint: "Account:",
   buyElectricity: "Buy Electricity",
   checkBalance: "Check Balance",
   fundWallet: "Fund Wallet",
@@ -266,8 +274,7 @@ const en: Catalog = {
   fundWalletFirst: "Fund Wallet",
   canPayFromWallet: "\n\nPay instantly from wallet, or use the secure Paystack link.",
   insufficientWallet: "\n\nWallet balance is low. Pay now with card/USSD, or fund your wallet for one-tap checkout.",
-  walletFirstHint:
-    "Tip: fund your wallet once — then every purchase is one tap. Check *My Spending* anytime to see where your utility money goes.",
+  walletFirstHint: "Fund your wallet for one-tap checkout.",
   choosePayment: "Please choose a payment method.",
   processing: "Processing your electricity purchase...",
   waitingTransfer:
@@ -276,7 +283,7 @@ const en: Catalog = {
   cancelled: "Cancelled. Back to main menu.",
   errorGeneric: "Something went wrong. Please try again or type *help* for assistance.",
   helpText:
-    "*GetPower Help*\n\n*Why GetPower?*\nPay utilities on WhatsApp — one-tap wallet checkout, secure Paystack links, and *My Spending* to track your monthly utility spend.\n\n*Verify account*\nLink your WhatsApp to your BVN + bank for a secure wallet. Tap *More Options* → *Verify Account*.\n\n*Go back anytime*\nType *menu* or tap *Main Menu*.\nType *cancel* to start over.\nType *help* to see this guide.\n\n*Main menu*\n• *Buy Services* — electricity, airtime, data\n• *More Options* — balance, spending, fund wallet, verify\n• *Support* — help, change language\n\n*Switch mid-flow*\nYou don't have to finish a step. Type *buy airtime*, *buy data*, or *buy light* to switch.\n\n*My Spending*\nTap *More Options* → *My Spending* (or type *spending*) for this month's GetPower totals.\n\n*Reminders*\nType *stop promos* to turn off helpful reminders.\n\n*Buy electricity*\n1. Tap *Buy Services* → *Buy Electricity*\n2. Select DISCO → prepaid/postpaid → meter → amount → pay\n\n*Buy airtime / data*\n1. Tap *Buy Services* → *Buy Airtime* or *Buy Data*\n2. Pick network → phone number → amount/plan → pay\n\n*Quick buy (type naturally)*\n\"Buy ₦5000 prepaid IKEDC meter 04212345678\"",
+    "*GetPower Help*\n\n*Main menu*\n• *Sell Airtime* — convert MTN airtime to cash (wallet or bank)\n• *Buy Electricity* — prepaid token or postpaid bill\n• *Buy Airtime / Data* — top up any number\n• *Fund Wallet* — one-tap checkout\n• *More* — exam PINs, spending, verify account\n\n*Sell airtime*\n1. Tap *Sell Airtime* on the main menu\n2. Enter amount → choose payout → Share & Sell to our number\n3. Tap *I've sent airtime* — paid after verification\n\n*Go back anytime*\nType *menu*, *cancel*, or *help*.\n\n*Quick buy (type naturally)*\n\"Buy ₦5000 prepaid IKEDC meter 04212345678\"",
   balanceMessage:
     "Your wallet balance: *{balance}*\n\nFund once for one-tap pay, or use *Pay Now* at checkout.",
   noTransactions: "No electricity transactions yet.",
