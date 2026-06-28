@@ -87,7 +87,12 @@ async function deliverInvoice(
       ref: invoice.reference,
     });
 
-    await sendImage(phone, invoice.qrImageUrl, caption);
+    try {
+      await sendImage(phone, invoice.qrImageUrl, caption);
+    } catch (imgErr) {
+      console.error("QR image send failed:", imgErr);
+      await sendText(phone, `${caption}\n\n${t(lang, "collectImageFallback")}`);
+    }
 
     if (invoice.checkoutUrl) {
       await sendText(phone, t(lang, "collectCheckoutFallback", { url: invoice.checkoutUrl }));

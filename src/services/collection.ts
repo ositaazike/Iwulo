@@ -7,6 +7,7 @@ import { sendText } from "./whatsapp.js";
 import {
   initializePaymentLink,
   initializeVisaQrCharge,
+  isPaystackTestMode,
 } from "./paystack.js";
 import { formatNaira, generateReference } from "../utils/helpers.js";
 import {
@@ -51,6 +52,58 @@ export function isCollectionExpired(metadata: CollectionMetadata): boolean {
   return Date.now() > new Date(metadata.expiresAt).getTime();
 }
 
+async function persistCollectionTx(
+  seller: User,
+  reference: string,
+  amountKobo: number,
+  meta: CollectionMetadata
+): Promise<void> {
+  await prisma.transaction.create({
+    data: {
+      userId: seller.id,
+      reference,
+      type: TransactionType.COLLECTION,
+      status: TransactionStatus.AWAITING_PAYMENT,
+      amountKobo,
+      metadata: meta as unknown as Prisma.InputJsonValue,
+    },
+  });
+}
+
+async function createCheckoutInvoice(
+  seller: User,
+  amountKobo: number,
+  note: string | undefined,
+  expiresAt: Date,
+  metadata: Record<string, unknown>
+): Promise<CollectionInvoiceResult> {
+  const reference = generateReference("GP");
+  const init = await initializePaymentLink({
+    email: payerEmail(reference),
+    amountKobo,
+    reference,
+    metadata,
+  });
+  const checkoutUrl = init.authorization_url;
+  const txMetadata: CollectionMetadata = {
+    note,
+    qrImageUrl: collectionQrUrl(reference),
+    checkoutUrl,
+    paymentChannel: "checkout_link",
+    expiresAt: expiresAt.toISOString(),
+  };
+  await persistCollectionTx(seller, reference, amountKobo, txMetadata);
+
+  return {
+    reference,
+    amountKobo,
+    qrImageUrl: collectionQrUrl(reference),
+    checkoutUrl,
+    paymentChannel: "checkout_link",
+    expiresAt,
+  };
+}
+
 export async function createCollectionInvoice(
   seller: User,
   amountKobo: number,
@@ -63,67 +116,41 @@ export async function createCollectionInvoice(
     throw new Error("KYC_REQUIRED");
   }
 
-  const reference = generateReference("GP");
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
   const metadata = paystackMetadata(seller);
-  const payer = payerEmail(reference);
 
-  let paymentChannel: CollectionMetadata["paymentChannel"] = "visa_qr";
-  let qrImageUrl: string | undefined;
-  let checkoutUrl: string | undefined;
-
-  try {
-    const qr = await initializeVisaQrCharge({
-      email: payer,
-      amountKobo,
-      reference,
-      metadata,
-    });
-    if (qr.url) {
-      qrImageUrl = qr.url;
-    } else {
-      throw new Error("Visa QR URL missing");
+  // Visa QR is not available in Paystack test mode — use checkout link + hosted QR PNG.
+  if (!isPaystackTestMode()) {
+    const reference = generateReference("GP");
+    try {
+      const qr = await initializeVisaQrCharge({
+        email: payerEmail(reference),
+        amountKobo,
+        reference,
+        metadata,
+      });
+      if (qr.url) {
+        const txMetadata: CollectionMetadata = {
+          note,
+          qrImageUrl: qr.url,
+          paymentChannel: "visa_qr",
+          expiresAt: expiresAt.toISOString(),
+        };
+        await persistCollectionTx(seller, reference, amountKobo, txMetadata);
+        return {
+          reference,
+          amountKobo,
+          qrImageUrl: qr.url,
+          paymentChannel: "visa_qr",
+          expiresAt,
+        };
+      }
+    } catch (err) {
+      console.warn("Visa QR charge failed, falling back to checkout link:", err);
     }
-  } catch (err) {
-    console.warn("Visa QR charge failed, falling back to checkout link:", err);
-    paymentChannel = "checkout_link";
-    const init = await initializePaymentLink({
-      email: payer,
-      amountKobo,
-      reference,
-      metadata,
-    });
-    checkoutUrl = init.authorization_url;
-    qrImageUrl = collectionQrUrl(reference);
   }
 
-  const txMetadata: CollectionMetadata = {
-    note,
-    qrImageUrl,
-    checkoutUrl,
-    paymentChannel,
-    expiresAt: expiresAt.toISOString(),
-  };
-
-  await prisma.transaction.create({
-    data: {
-      userId: seller.id,
-      reference,
-      type: TransactionType.COLLECTION,
-      status: TransactionStatus.AWAITING_PAYMENT,
-      amountKobo,
-      metadata: txMetadata as unknown as Prisma.InputJsonValue,
-    },
-  });
-
-  return {
-    reference,
-    amountKobo,
-    qrImageUrl,
-    checkoutUrl,
-    paymentChannel,
-    expiresAt,
-  };
+  return createCheckoutInvoice(seller, amountKobo, note, expiresAt, metadata);
 }
 
 export async function completeCollection(

@@ -33,6 +33,10 @@ function paystackHeaders(): Record<string, string> {
   };
 }
 
+export function isPaystackTestMode(): boolean {
+  return env.PAYSTACK_SECRET_KEY.startsWith("sk_test");
+}
+
 async function paystackRequest<T>(
   method: string,
   path: string,

@@ -251,6 +251,7 @@ export type MessageKey =
   | "collectMinAmount"
   | "collectQrCaption"
   | "collectCheckoutFallback"
+  | "collectImageFallback"
   | "collectShareHint"
   | "collectNewAmount"
   | "collectCancelInvoice"
@@ -553,6 +554,7 @@ const en: Catalog = {
   collectMinAmount: "Minimum collection is *{min}*.",
   collectQrCaption: "*{amount}* · Ref {ref}\n\nCustomer scans with their bank app. Expires in 30 min.",
   collectCheckoutFallback: "Or pay here:\n{url}",
+  collectImageFallback: "Tap the payment link below if the QR image did not appear.",
   collectShareHint: "Show this QR to your customer. You'll get a receipt when they pay.",
   collectNewAmount: "New amount",
   collectCancelInvoice: "Cancel invoice",
