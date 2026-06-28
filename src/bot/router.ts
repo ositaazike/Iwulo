@@ -251,6 +251,11 @@ async function handleIdle(
     return;
   }
 
+  if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
+    await startSellAirtimeFlow(phone, user, sessionId);
+    return;
+  }
+
   if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {
     await startAirtimeFlow(phone, user, sessionId);
     return;
@@ -299,11 +304,6 @@ async function handleIdle(
 
   if (input === MENU_ACTIONS.MY_SPENDING || inputMatchesIntent(input, "spending")) {
     await sendSpendingSummaryToUser(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
-    await startSellAirtimeFlow(phone, user, sessionId);
     return;
   }
 

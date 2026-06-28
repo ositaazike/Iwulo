@@ -75,7 +75,17 @@ export const INTENT_KEYWORDS: Record<string, string[]> = {
 };
 
 export function inputMatchesIntent(input: string, intent: keyof typeof INTENT_KEYWORDS): boolean {
-  const normalized = input.toLowerCase().trim();
+  const normalized = input.toLowerCase().trim().replace(/_/g, " ");
+  if (intent === "airtime" && matchesIntentKeywords(normalized, "sell_airtime")) {
+    return false;
+  }
+  return matchesIntentKeywords(normalized, intent);
+}
+
+function matchesIntentKeywords(
+  normalized: string,
+  intent: keyof typeof INTENT_KEYWORDS
+): boolean {
   return INTENT_KEYWORDS[intent].some((kw) => normalized.includes(kw));
 }
 

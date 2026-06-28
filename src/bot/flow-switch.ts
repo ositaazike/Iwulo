@@ -75,12 +75,12 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
 
   if (!isText) return null;
 
-  const input = rawInput.toLowerCase();
+  const input = rawInput.toLowerCase().replace(/_/g, " ");
   if (inputMatchesIntent(input, "main_menu")) return "main_menu";
+  if (inputMatchesIntent(input, "sell_airtime")) return "sell_airtime";
   if (inputMatchesIntent(input, "airtime")) return "airtime";
   if (inputMatchesIntent(input, "data")) return "data";
   if (inputMatchesIntent(input, "education")) return "education";
-  if (inputMatchesIntent(input, "sell_airtime")) return "sell_airtime";
   if (inputMatchesIntent(input, "buy")) return "electricity";
   if (inputMatchesIntent(input, "services")) return "services_menu";
   if (inputMatchesIntent(input, "more")) return "more_options";
