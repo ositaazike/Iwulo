@@ -143,11 +143,58 @@ export interface PaystackWebhookEvent {
     status: string;
     customer?: { email: string };
     metadata?: Record<string, unknown>;
+    transfer_code?: string;
   };
 }
 
 export function parsePaystackWebhook(rawBody: string): PaystackWebhookEvent {
   return JSON.parse(rawBody) as PaystackWebhookEvent;
+}
+
+export interface TransferRecipientData {
+  recipient_code: string;
+  details: { account_number: string; bank_name: string };
+}
+
+export async function createTransferRecipient(params: {
+  name: string;
+  accountNumber: string;
+  bankCode: string;
+}): Promise<TransferRecipientData> {
+  const response = await paystackRequest<TransferRecipientData>(
+    "POST",
+    "/transferrecipient",
+    {
+      type: "nuban",
+      name: params.name,
+      account_number: params.accountNumber,
+      bank_code: params.bankCode,
+      currency: "NGN",
+    }
+  );
+  return response.data;
+}
+
+export interface TransferInitData {
+  transfer_code: string;
+  reference: string;
+  status: string;
+}
+
+export async function initiateTransfer(params: {
+  amountKobo: number;
+  recipientCode: string;
+  reason: string;
+  reference: string;
+}): Promise<TransferInitData> {
+  const response = await paystackRequest<TransferInitData>("POST", "/transfer", {
+    source: "balance",
+    amount: params.amountKobo,
+    recipient: params.recipientCode,
+    reason: params.reason,
+    reference: params.reference,
+  });
+  return response.data;
 }
 
 export interface PaystackBank {

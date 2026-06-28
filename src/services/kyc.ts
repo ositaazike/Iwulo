@@ -166,6 +166,7 @@ export async function markBankVerified(
       kycBankCode: params.bankCode,
       kycBankName: params.bankName,
       kycBankAccountLast4: params.accountNumber.slice(-4),
+      kycBankAccountNumber: params.accountNumber,
     },
   });
 }

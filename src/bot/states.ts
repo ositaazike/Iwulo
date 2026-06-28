@@ -6,6 +6,7 @@ export const MENU_ACTIONS = {
   BUY_ELECTRICITY: "buy_electricity",
   BUY_AIRTIME: "buy_airtime",
   BUY_DATA: "buy_data",
+  BUY_EDUCATION: "buy_education",
   CHECK_BALANCE: "check_balance",
   FUND_WALLET: "fund_wallet",
   HISTORY: "history",
@@ -25,6 +26,10 @@ export const MENU_ACTIONS = {
   PAY_LINK: "pay_link",
   PAY_TRANSFER: "pay_transfer",
   MY_SPENDING: "my_spending",
+  SELL_AIRTIME: "sell_airtime",
+  PAYOUT_WALLET: "payout_wallet",
+  PAYOUT_BANK: "payout_bank",
+  AIRTIME_SENT: "airtime_sent",
   VERIFY_ACCOUNT: "verify_account",
   KYC_CONFIRM_YES: "kyc_confirm_yes",
   KYC_CONFIRM_NO: "kyc_confirm_no",
@@ -36,5 +41,8 @@ export const AMOUNT_BUTTON_PREFIX = "amount_";
 export const DISCO_LIST_PREFIX = "disco_";
 export const TELCO_LIST_PREFIX = "telco_";
 export const DATA_PLAN_PREFIX = "data_plan_";
+export const EDUCATION_EXAM_PREFIX = "edu_exam_";
+export const EDUCATION_PLAN_PREFIX = "edu_plan_";
+export const SELL_TELCO_PREFIX = "sell_telco_";
 export const LANG_PREFIX = "lang_";
 export const BANK_LIST_PREFIX = "bank_";

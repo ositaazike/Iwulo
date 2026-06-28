@@ -28,6 +28,18 @@ function buildReviewText(lang: Language, context: SessionContext, balance: numbe
       balance: formatNaira(balance),
     });
   }
+  if (context.productType === "education") {
+    const jambLine = context.jambProfileId
+      ? `\nProfile ID: ${context.jambProfileId}`
+      : "";
+    return t(lang, "educationOrderSummary", {
+      exam: context.educationExamName ?? "",
+      plan: context.planName ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+      jambLine,
+    });
+  }
   return t(lang, "orderSummary", {
     disco: context.discoName ?? "",
     meter: context.meterNumber ?? "",

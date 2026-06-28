@@ -25,6 +25,12 @@ export interface DataVariation {
   amountNaira: number;
 }
 
+export interface JambVerificationResult {
+  success: boolean;
+  customerName?: string;
+  error?: string;
+}
+
 export interface BillProvider {
   verifyMeter(params: {
     serviceId: string;
@@ -59,6 +65,21 @@ export interface BillProvider {
   }): Promise<PurchaseResult>;
 
   getDataVariations(serviceId: string): Promise<DataVariation[]>;
+
+  verifyJambProfile(params: {
+    profileId: string;
+    variationCode: string;
+  }): Promise<JambVerificationResult>;
+
+  purchaseEducation(params: {
+    serviceId: string;
+    variationCode: string;
+    phone: string;
+    requestId: string;
+    billersCode?: string;
+    quantity?: number;
+    amountNaira: number;
+  }): Promise<PurchaseResult>;
 
   requeryTransaction(requestId: string): Promise<PurchaseResult>;
 }

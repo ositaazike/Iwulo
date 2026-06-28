@@ -112,6 +112,25 @@ export type MessageKey =
   | "dataOrderSummary"
   | "airtimeDelivered"
   | "dataDelivered"
+  | "buyEducation"
+  | "servicesMenuMore"
+  | "selectEducationExam"
+  | "chooseExam"
+  | "selectEducationHint"
+  | "invalidEducationExam"
+  | "loadingEducationPlans"
+  | "educationPlansUnavailable"
+  | "selectEducationPlan"
+  | "selectEducationPlanHint"
+  | "invalidEducationPlan"
+  | "enterJambProfile"
+  | "enterJambProfileHint"
+  | "verifyingJambProfile"
+  | "jambProfileVerified"
+  | "jambProfileFailed"
+  | "confirmJambProfile"
+  | "educationOrderSummary"
+  | "educationDelivered"
   | "payWithLink"
   | "payNow"
   | "payLinkTitle"
@@ -160,7 +179,31 @@ export type MessageKey =
   | "kycWalletLimitReached"
   | "kycStatusNone"
   | "kycStatusSummary"
-  | "kycEnterBvnForBank";
+  | "kycEnterBvnForBank"
+  | "sellAirtime"
+  | "selectSellTelco"
+  | "selectSellTelcoHint"
+  | "enterSellAirtimeAmount"
+  | "airtimeSellDisabled"
+  | "airtimeSellKycRequired"
+  | "airtimeSellMinAmount"
+  | "airtimeSellMaxAmount"
+  | "airtimeSellDailyLimit"
+  | "airtimeSellPendingOrder"
+  | "airtimeSellQuote"
+  | "payoutWallet"
+  | "payoutBank"
+  | "airtimeSellChoosePayout"
+  | "airtimeSellInstructions"
+  | "airtimeSellConfirmSent"
+  | "airtimeSent"
+  | "airtimeSellTapSent"
+  | "airtimeSellSubmitted"
+  | "airtimeSellPaidWallet"
+  | "airtimeSellBankPending"
+  | "airtimeSellRejected"
+  | "airtimeSellPaidBank"
+  | "airtimeSellBankFailedWallet";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -178,7 +221,7 @@ const en: Catalog = {
   navigationPrompt: "Need to go back or switch?",
   walletBalance: "Wallet balance: *{balance}*",
   servicesOptions: "Buy Services",
-  servicesMenu: "Electricity, airtime & data:",
+  servicesMenu: "Electricity, airtime, data & exams:",
   moreOptions: "More Options",
   supportOptions: "Support",
   moreOptionsMenu: "Wallet, spending & verification:",
@@ -301,9 +344,30 @@ const en: Catalog = {
     "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
   dataDelivered:
     "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+  buyEducation: "Exam PIN",
+  servicesMenuMore: "More services:",
+  selectEducationExam: "Select exam body:",
+  chooseExam: "Choose exam",
+  selectEducationHint: 'Pick WAEC or JAMB from the list, or type *waec* / *jamb*.',
+  invalidEducationExam: "Invalid selection. Please choose from the list.",
+  loadingEducationPlans: "Loading exam PIN plans...",
+  educationPlansUnavailable: "Exam PIN plans are unavailable right now. Please try again later.",
+  selectEducationPlan: "Select PIN type:",
+  selectEducationPlanHint: "Please pick a plan from the list.",
+  invalidEducationPlan: "Invalid plan. Please try again.",
+  enterJambProfile: "Enter your *JAMB Profile ID* (from the JAMB portal):",
+  enterJambProfileHint: "Profile ID must be at least 8 digits. Sandbox test ID: 0123456789",
+  verifyingJambProfile: "Verifying JAMB Profile ID...",
+  jambProfileVerified: "Profile verified ✅\n\nName: *{name}*\nProfile ID: {profileId}\n\nContinue to payment?",
+  jambProfileFailed: "Could not verify that Profile ID. Check it on the JAMB portal and try again.",
+  confirmJambProfile: "Profile ID *{profileId}* entered.\n\nContinue to payment?",
+  educationOrderSummary:
+    "*Order Summary*\n\nExam: {exam}\nPlan: {plan}\nAmount: *{amount}*\nWallet: {balance}{jambLine}",
+  educationDelivered:
+    "*Exam PIN Delivered* ✅\n\nExam: {exam}\nPlan: {plan}\nAmount: {amount}\n\n*PIN:* {pin}\n\nRef: {ref}\n\nThank you for using GetPower!",
   mySpending: "My Spending",
   spendingSummary:
-    "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n\n*Total: {total}*",
+    "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n🎓 Exams: {education} ({eduCount})\n\n*Total: {total}*",
   noSpendingThisMonth:
     "No completed purchases on GetPower this month yet.\n\nBuy light, airtime, or data — we'll track your spending here.",
   spendingRecommendationUp:
@@ -365,6 +429,40 @@ const en: Catalog = {
   kycStatusSummary:
     "Verification: *{status}*\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
   kycEnterBvnForBank: "Re-enter your *11-digit BVN* to link your bank account:",
+  sellAirtime: "Sell Airtime",
+  selectSellTelco: "Select the network you want to sell from:",
+  selectSellTelcoHint: "Pick your network from the list.",
+  enterSellAirtimeAmount:
+    "How much airtime will you transfer? (face value)\n\nWe pay *{rate}* of face value after verification.",
+  airtimeSellDisabled: "Airtime buyback is not available right now. Please try again later.",
+  airtimeSellKycRequired:
+    "Verify your account (BVN + bank) before selling airtime. Tap *Verify Account* below.",
+  airtimeSellMinAmount: "Minimum sell amount is ₦100.",
+  airtimeSellMaxAmount: "Maximum per transaction is ₦5,000. Try a smaller amount.",
+  airtimeSellDailyLimit: "You've reached today's sell limit. Try again tomorrow.",
+  airtimeSellPendingOrder: "You already have a pending sell order. Wait for it to complete first.",
+  airtimeSellQuote:
+    "*Sell quote*\n\nNetwork: {telco}\nFace value: {face}\nYou receive: *{payout}* ({rate})\n\nChoose payout method:",
+  payoutWallet: "GetPower Wallet",
+  payoutBank: "Bank Account",
+  airtimeSellChoosePayout: "Choose *GetPower Wallet* or *Bank Account* for your payout.",
+  airtimeSellInstructions:
+    "*Send airtime to us*\n\nNetwork: {telco}\nAmount: *{face}*\nCollection number: *{collection}*\n\n{hint}\n\nYou'll receive *{payout}* after we verify.\nRef: {ref}",
+  airtimeSellConfirmSent: "After you've sent the airtime, tap the button below.",
+  airtimeSent: "I've sent airtime",
+  airtimeSellTapSent: 'Tap *"I\'ve sent airtime"* once you have transferred the airtime.',
+  airtimeSellSubmitted:
+    "*Sell order submitted* ⏳\n\nNetwork: {telco}\nFace value: {face}\nPayout: {payout}\nRef: {ref}\n\nWe're verifying your transfer. You'll be notified when paid.",
+  airtimeSellPaidWallet:
+    "*Airtime sell paid* ✅\n\n*{payout}* credited to your GetPower wallet.\n\nFace value sold: {face}\nRef: {ref}",
+  airtimeSellBankPending:
+    "*Bank transfer initiated* ⏳\n\n*{payout}* is on its way to {bank}.\nRef: {ref}\n\nYou'll get a confirmation when it lands.",
+  airtimeSellRejected:
+    "*Sell order cancelled*\n\nWe could not verify airtime for {face}.\nRef: {ref}\n\nIf you sent airtime, contact support with your ref.",
+  airtimeSellPaidBank:
+    "*Airtime sell paid* ✅\n\n*{payout}* sent to your bank.\n\nFace value sold: {face}\nRef: {ref}",
+  airtimeSellBankFailedWallet:
+    "Bank transfer failed — *{payout}* credited to your GetPower wallet instead.\nRef: {ref}",
 };
 
 const yo: Catalog = {

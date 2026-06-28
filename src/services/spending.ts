@@ -5,6 +5,7 @@ const UTILITY_TYPES = [
   TransactionType.ELECTRICITY,
   TransactionType.AIRTIME,
   TransactionType.DATA,
+  TransactionType.EDUCATION,
 ] as const;
 
 export interface CategorySpend {
@@ -17,6 +18,7 @@ export interface MonthlySpending {
   electricity: CategorySpend;
   airtime: CategorySpend;
   data: CategorySpend;
+  education: CategorySpend;
   grandTotalKobo: number;
   totalCount: number;
 }
@@ -68,6 +70,7 @@ export async function getMonthlySpending(
     electricity: emptyCategory(),
     airtime: emptyCategory(),
     data: emptyCategory(),
+    education: emptyCategory(),
     grandTotalKobo: 0,
     totalCount: 0,
   };
@@ -78,7 +81,9 @@ export async function getMonthlySpending(
         ? result.electricity
         : tx.type === TransactionType.AIRTIME
           ? result.airtime
-          : result.data;
+          : tx.type === TransactionType.EDUCATION
+            ? result.education
+            : result.data;
     bucket.count += 1;
     bucket.totalKobo += tx.amountKobo;
     result.grandTotalKobo += tx.amountKobo;

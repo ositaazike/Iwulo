@@ -29,10 +29,18 @@ export function getDiscoByServiceId(serviceId: string): Disco | undefined {
 
 export type MeterType = "prepaid" | "postpaid";
 
-export type ProductType = "electricity" | "airtime" | "data";
+export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell";
 
 export interface SessionContext {
   productType?: ProductType;
+  faceValueKobo?: number;
+  payoutMethod?: "wallet" | "bank";
+  sellerPhone?: string;
+  educationExamId?: string;
+  educationExamName?: string;
+  jambProfileId?: string;
+  jambProfileName?: string;
+  quantity?: number;
   discoId?: string;
   serviceId?: string;
   discoName?: string;

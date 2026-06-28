@@ -54,6 +54,21 @@ import {
   handleTelecomEnterAmount,
 } from "./telecom-router.js";
 import {
+  startEducationFlow,
+  handleSelectEducation,
+  handleSelectEducationPlan,
+  handleEnterJambProfile,
+  handleConfirmJambProfile,
+} from "./education-router.js";
+import {
+  startSellAirtimeFlow,
+  handleSelectSellTelco,
+  handleEnterSellAmount,
+  handleSelectSellPayout,
+  handleAwaitingAirtimeTransfer,
+} from "./airtime-sell-router.js";
+import { handleAdminCommand } from "./admin-commands.js";
+import {
   formatAddressLine,
   getUserLanguage,
   inputMatchesIntent,
@@ -136,7 +151,8 @@ export async function sendServicesMenu(phone: string, user: User) {
     { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
     { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
   ]);
-  await sendButtons(phone, t(lang, "backToMenu"), [
+  await sendButtons(phone, t(lang, "servicesMenuMore"), [
+    { id: MENU_ACTIONS.BUY_EDUCATION, title: t(lang, "buyEducation") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
 }
@@ -149,6 +165,7 @@ export async function sendMoreOptionsMenu(phone: string, user: User) {
     { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
   ]);
   await sendButtons(phone, t(lang, "menuExpandHint"), [
+    { id: MENU_ACTIONS.SELL_AIRTIME, title: t(lang, "sellAirtime") },
     { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
@@ -245,6 +262,14 @@ async function handleIdle(
   }
 
   if (
+    input === MENU_ACTIONS.BUY_EDUCATION ||
+    inputMatchesIntent(input, "education")
+  ) {
+    await startEducationFlow(phone, user, sessionId);
+    return;
+  }
+
+  if (
     input === MENU_ACTIONS.BUY_ELECTRICITY ||
     inputMatchesIntent(input, "buy")
   ) {
@@ -274,6 +299,11 @@ async function handleIdle(
 
   if (input === MENU_ACTIONS.MY_SPENDING || inputMatchesIntent(input, "spending")) {
     await sendSpendingSummaryToUser(phone, user);
+    return;
+  }
+
+  if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
+    await startSellAirtimeFlow(phone, user, sessionId);
     return;
   }
 
@@ -859,7 +889,15 @@ export async function sendHistoryToUser(phone: string, user: User) {
   const transactions = await prisma.transaction.findMany({
     where: {
       userId: user.id,
-      type: { in: [TransactionType.ELECTRICITY, TransactionType.AIRTIME, TransactionType.DATA] },
+      type: {
+        in: [
+          TransactionType.ELECTRICITY,
+          TransactionType.AIRTIME,
+          TransactionType.DATA,
+          TransactionType.EDUCATION,
+          TransactionType.AIRTIME_SELL,
+        ],
+      },
     },
     orderBy: { createdAt: "desc" },
     take: 5,
@@ -878,11 +916,16 @@ export async function sendHistoryToUser(phone: string, user: User) {
     const label =
       meta.telcoName ??
       meta.discoName ??
-      (tx.type === TransactionType.AIRTIME
+      meta.educationExamName ??
+      (tx.type === TransactionType.AIRTIME_SELL
+        ? "Sell Airtime"
+        : tx.type === TransactionType.AIRTIME
         ? "Airtime"
         : tx.type === TransactionType.DATA
           ? "Data"
-          : "Electricity");
+          : tx.type === TransactionType.EDUCATION
+            ? "Exam PIN"
+            : "Electricity");
     return `• ${date} — ${label} — ${formatNaira(tx.amountKobo)} — ${status}${tokenInfo}`;
   });
 
@@ -895,6 +938,9 @@ async function sendHistory(phone: string, user: User) {
 
 export async function routeMessage(msg: InboundMessage): Promise<void> {
   const phone = msg.from;
+
+  if (await handleAdminCommand(msg)) return;
+
   let user = await getOrCreateUser(phone, msg.profileName);
   if (msg.profileName) {
     await syncUserDisplayName(user.id, msg.profileName);
@@ -971,6 +1017,30 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.SELECT_DATA_PLAN:
         await handleSelectDataPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_EDUCATION:
+        await handleSelectEducation(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_EDUCATION_PLAN:
+        await handleSelectEducationPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.ENTER_JAMB_PROFILE:
+        await handleEnterJambProfile(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CONFIRM_JAMB_PROFILE:
+        await handleConfirmJambProfile(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_SELL_TELCO:
+        await handleSelectSellTelco(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.ENTER_SELL_AMOUNT:
+        await handleEnterSellAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_SELL_PAYOUT:
+        await handleSelectSellPayout(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.AWAITING_AIRTIME_TRANSFER:
+        await handleAwaitingAirtimeTransfer(phone, user, session.id, msg, context);
         break;
       case ConversationState.ENTER_AMOUNT:
         await handleEnterAmount(phone, user, session.id, msg, context);

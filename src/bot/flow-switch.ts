@@ -13,6 +13,14 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.SELECT_TELCO,
   ConversationState.ENTER_RECIPIENT_PHONE,
   ConversationState.SELECT_DATA_PLAN,
+  ConversationState.SELECT_EDUCATION,
+  ConversationState.SELECT_EDUCATION_PLAN,
+  ConversationState.ENTER_JAMB_PROFILE,
+  ConversationState.CONFIRM_JAMB_PROFILE,
+  ConversationState.SELECT_SELL_TELCO,
+  ConversationState.ENTER_SELL_AMOUNT,
+  ConversationState.SELECT_SELL_PAYOUT,
+  ConversationState.AWAITING_AIRTIME_TRANSFER,
   ConversationState.ENTER_AMOUNT,
   ConversationState.REVIEW_ORDER,
   ConversationState.FUND_WALLET,
@@ -32,6 +40,8 @@ type SwitchAction =
   | "electricity"
   | "airtime"
   | "data"
+  | "education"
+  | "sell_airtime"
   | "balance"
   | "fund"
   | "history"
@@ -53,6 +63,8 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.BUY_ELECTRICITY) return "electricity";
   if (rawInput === MENU_ACTIONS.BUY_AIRTIME) return "airtime";
   if (rawInput === MENU_ACTIONS.BUY_DATA) return "data";
+  if (rawInput === MENU_ACTIONS.BUY_EDUCATION) return "education";
+  if (rawInput === MENU_ACTIONS.SELL_AIRTIME) return "sell_airtime";
   if (rawInput === MENU_ACTIONS.CHECK_BALANCE) return "balance";
   if (rawInput === MENU_ACTIONS.FUND_WALLET) return "fund";
   if (rawInput === MENU_ACTIONS.HISTORY) return "history";
@@ -67,6 +79,8 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (inputMatchesIntent(input, "main_menu")) return "main_menu";
   if (inputMatchesIntent(input, "airtime")) return "airtime";
   if (inputMatchesIntent(input, "data")) return "data";
+  if (inputMatchesIntent(input, "education")) return "education";
+  if (inputMatchesIntent(input, "sell_airtime")) return "sell_airtime";
   if (inputMatchesIntent(input, "buy")) return "electricity";
   if (inputMatchesIntent(input, "services")) return "services_menu";
   if (inputMatchesIntent(input, "more")) return "more_options";
@@ -134,6 +148,16 @@ export async function tryFlowSwitch(
     case "data":
       await telecom.startDataFlow(phone, user, session.id);
       return true;
+    case "education": {
+      const education = await import("./education-router.js");
+      await education.startEducationFlow(phone, user, session.id);
+      return true;
+    }
+    case "sell_airtime": {
+      const sell = await import("./airtime-sell-router.js");
+      await sell.startSellAirtimeFlow(phone, user, session.id);
+      return true;
+    }
     case "balance":
       await sendText(
         phone,

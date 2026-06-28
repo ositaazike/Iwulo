@@ -6,10 +6,11 @@ import { deliverTelecom } from "./telecom.js";
 export function transactionTypeFromContext(context: SessionContext): TransactionType {
   if (context.productType === "airtime") return TransactionType.AIRTIME;
   if (context.productType === "data") return TransactionType.DATA;
+  if (context.productType === "education") return TransactionType.EDUCATION;
   return TransactionType.ELECTRICITY;
 }
 
-export function buildOrderMetadata(context: SessionContext): Record<string, string | undefined> {
+export function buildOrderMetadata(context: SessionContext): Record<string, string | number | undefined> {
   const base = {
     productType: context.productType ?? "electricity",
     serviceId: context.serviceId,
@@ -21,10 +22,14 @@ export function buildOrderMetadata(context: SessionContext): Record<string, stri
     meterNumber: context.meterNumber,
     meterType: context.meterType,
     customerName: context.customerName,
+    educationExamId: context.educationExamId,
+    educationExamName: context.educationExamName,
+    jambProfileId: context.jambProfileId,
+    quantity: context.quantity,
   };
   return Object.fromEntries(
     Object.entries(base).filter(([, v]) => v !== undefined)
-  ) as Record<string, string | undefined>;
+  ) as Record<string, string | number | undefined>;
 }
 
 export async function fulfillOrder(
@@ -39,6 +44,11 @@ export async function fulfillOrder(
   }
   if (type === TransactionType.AIRTIME || type === TransactionType.DATA) {
     await deliverTelecom(userId, phone, reference);
+    return;
+  }
+  if (type === TransactionType.EDUCATION) {
+    const { deliverEducation } = await import("./education.js");
+    await deliverEducation(userId, phone, reference);
   }
 }
 

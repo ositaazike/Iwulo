@@ -4,6 +4,10 @@ import {
   verifyPaystackSignature,
 } from "../services/paystack.js";
 import { handlePaystackChargeSuccess } from "../services/electricity.js";
+import {
+  handleTransferFailed,
+  handleTransferSuccess,
+} from "../services/airtime-buy.js";
 import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
 
 interface PaystackRequest extends FastifyRequest {
@@ -45,6 +49,14 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
           phone: phoneFromEmail ?? (event.data.metadata?.phone as string | undefined),
           metadata: event.data.metadata,
         });
+      }
+
+      if (event.event === "transfer.success" && event.data.status === "success") {
+        await handleTransferSuccess(event.data.reference);
+      }
+
+      if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
+        await handleTransferFailed(event.data.reference);
       }
     } catch (err) {
       console.error("Paystack webhook error:", err);

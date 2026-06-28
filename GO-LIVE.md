@@ -323,6 +323,14 @@ VTPASS_SANDBOX=true
 PORT=3000
 ADMIN_PHONE=234XXXXXXXXXX
 
+# Airtime-to-cash buyback (MTN Share & Sell)
+AIRTIME_BUY_ENABLED=false
+AIRTIME_BUY_MTN_PHONE=
+AIRTIME_BUY_MTN_RATE_BPS=8200
+AIRTIME_BUY_MIN_KOBO=10000
+AIRTIME_BUY_MAX_KOBO=500000
+AIRTIME_BUY_DAILY_MAX_KOBO=2000000
+
 # AI (optional)
 AI_PROVIDER=auto
 GEMINI_API_KEY=
@@ -330,7 +338,67 @@ GEMINI_MODEL=gemini-2.0-flash
 AI_ENABLED=true
 ```
 
-`ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts.
+`ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts and **airtime sell confirmations** (`confirm SELL_xxx` / `reject SELL_xxx`).
+
+---
+
+## Airtime-to-cash buyback (MTN Share & Sell)
+
+Users can sell excess MTN airtime to GetPower via WhatsApp. You verify manually on your collection SIM, then pay them via wallet or Paystack bank transfer.
+
+### Before enabling
+
+1. **Dedicated MTN line** with Share & Sell enabled and a known PIN
+2. **Paystack Transfers** enabled on your business account (for bank payout)
+3. Users must complete **BVN + bank KYC** before selling
+
+### Environment variables
+
+```env
+AIRTIME_BUY_ENABLED=true
+AIRTIME_BUY_MTN_PHONE=2348012345678
+AIRTIME_BUY_MTN_RATE_BPS=8200
+AIRTIME_BUY_MIN_KOBO=10000
+AIRTIME_BUY_MAX_KOBO=500000
+AIRTIME_BUY_DAILY_MAX_KOBO=2000000
+```
+
+| Variable | Example | Purpose |
+|----------|---------|---------|
+| `AIRTIME_BUY_ENABLED` | `true` | Feature flag |
+| `AIRTIME_BUY_MTN_PHONE` | `23480...` | Your MTN collection SIM (international format) |
+| `AIRTIME_BUY_MTN_RATE_BPS` | `8200` | Pay 82% of face value (8200 basis points) |
+| `AIRTIME_BUY_MIN_KOBO` | `10000` | Minimum ₦100 per sell |
+| `AIRTIME_BUY_MAX_KOBO` | `500000` | Maximum ₦5,000 per sell (start conservative) |
+| `AIRTIME_BUY_DAILY_MAX_KOBO` | `2000000` | Per-user daily payout cap (₦20,000) |
+
+### User flow
+
+1. **More Options** → **Sell Airtime**
+2. Enter face value (e.g. ₦1,000)
+3. Choose **GetPower Wallet** or **Bank Account** payout
+4. Share & Sell airtime to your collection number (`*321*{number}*{amount}*PIN#`)
+5. Tap **I've sent airtime**
+
+### Admin verification
+
+When a user submits, you receive a WhatsApp alert on `ADMIN_PHONE`. Check your collection SIM balance / transfer log, then reply:
+
+```
+confirm SELL_GP_xxxxxxxx
+reject SELL_GP_xxxxxxxx
+```
+
+- **Wallet payout:** instant credit after `confirm`
+- **Bank payout:** Paystack transfer initiated; webhook completes or falls back to wallet on failure
+
+### Test checklist
+
+- [ ] Sell with `AIRTIME_BUY_ENABLED=true` and a valid MTN collection number
+- [ ] KYC gate blocks unverified users
+- [ ] Admin `confirm` credits wallet
+- [ ] Admin `reject` notifies user, no payout
+- [ ] Bank payout completes via Paystack `transfer.success` webhook
 
 ---
 

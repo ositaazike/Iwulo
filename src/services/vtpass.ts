@@ -2,6 +2,7 @@ import { env, vtpassBaseUrl } from "../config/env.js";
 import type {
   BillProvider,
   DataVariation,
+  JambVerificationResult,
   MeterVerificationResult,
   PurchaseResult,
 } from "./bill-provider.js";
@@ -78,7 +79,7 @@ function extractToken(data: unknown): string | undefined {
   const content = d.content as Record<string, unknown> | undefined;
   if (!content) return undefined;
 
-  const tokenFields = ["token", "Token", "purchased_code", "mainToken"];
+  const tokenFields = ["token", "Token", "purchased_code", "Purchased_Code", "mainToken", "cards"];
   for (const field of tokenFields) {
     if (typeof content[field] === "string") return content[field] as string;
   }
@@ -223,6 +224,10 @@ export class VtpassProvider implements BillProvider {
   }
 
   async getDataVariations(serviceId: string): Promise<DataVariation[]> {
+    return this.getServiceVariations(serviceId);
+  }
+
+  async getServiceVariations(serviceId: string): Promise<DataVariation[]> {
     const res = await fetch(
       `${vtpassBaseUrl}/api/service-variations?serviceID=${encodeURIComponent(serviceId)}`,
       { method: "GET", headers: authHeaders() }
@@ -247,6 +252,75 @@ export class VtpassProvider implements BillProvider {
         amountNaira: parseFloat(v.variation_amount ?? "0") || 0,
       }))
       .filter((v) => v.amountNaira > 0);
+  }
+
+  async verifyJambProfile(params: {
+    profileId: string;
+    variationCode: string;
+  }): Promise<JambVerificationResult> {
+    const body = {
+      billersCode: params.profileId.trim(),
+      serviceID: "jamb",
+      type: params.variationCode,
+    };
+
+    const res = await fetch(`${vtpassBaseUrl}/api/merchant-verify`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(body),
+    });
+
+    const data = (await res.json()) as VtpassResponse & {
+      content?: { Customer_Name?: string; Name?: string };
+    };
+
+    if (data.code === "000") {
+      return {
+        success: true,
+        customerName: data.content?.Customer_Name ?? data.content?.Name,
+      };
+    }
+
+    return {
+      success: false,
+      error:
+        data.response_description ??
+        "Could not verify JAMB Profile ID. Check the ID and try again.",
+    };
+  }
+
+  async purchaseEducation(params: {
+    serviceId: string;
+    variationCode: string;
+    phone: string;
+    requestId: string;
+    billersCode?: string;
+    quantity?: number;
+    amountNaira: number;
+  }): Promise<PurchaseResult> {
+    const body: Record<string, string | number> = {
+      request_id: params.requestId,
+      serviceID: params.serviceId,
+      variation_code: params.variationCode,
+      amount: params.amountNaira,
+      phone: params.phone,
+    };
+
+    if (params.billersCode) {
+      body.billersCode = params.billersCode;
+    }
+    if (params.quantity && params.quantity > 1) {
+      body.quantity = params.quantity;
+    }
+
+    const res = await fetch(`${vtpassBaseUrl}/api/pay`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(body),
+    });
+
+    const data = (await res.json()) as VtpassResponse;
+    return mapPurchaseResult(data);
   }
 
   async requeryTransaction(requestId: string): Promise<PurchaseResult> {

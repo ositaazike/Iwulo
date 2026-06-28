@@ -16,10 +16,18 @@ enum ConversationState {
   SELECT_TELCO
   ENTER_RECIPIENT_PHONE
   SELECT_DATA_PLAN
+  SELECT_EDUCATION
+  SELECT_EDUCATION_PLAN
+  ENTER_JAMB_PROFILE
+  CONFIRM_JAMB_PROFILE
   ENTER_AMOUNT
   REVIEW_ORDER
   FUND_WALLET
   PROCESSING
+  SELECT_SELL_TELCO
+  ENTER_SELL_AMOUNT
+  SELECT_SELL_PAYOUT
+  AWAITING_AIRTIME_TRANSFER
   KYC_ENTER_BVN
   KYC_CONFIRM_DOB
   KYC_CONFIRM_IDENTITY
@@ -38,12 +46,15 @@ enum TransactionType {
   ELECTRICITY
   AIRTIME
   DATA
+  EDUCATION
+  AIRTIME_SELL
 }
 
 enum TransactionStatus {
   PENDING
   AWAITING_PAYMENT
   PAID
+  AWAITING_VERIFICATION
   PROCESSING
   COMPLETED
   FAILED
@@ -67,6 +78,7 @@ model User {
   kycBankCode          String?
   kycBankName          String?
   kycBankAccountLast4  String?
+  kycBankAccountNumber String?
   marketingOptOut      Boolean               @default(false)
   lastProactiveNudgeAt DateTime?
   lastInboundAt        DateTime?

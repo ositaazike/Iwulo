@@ -45,6 +45,8 @@ export async function sendSpendingSummaryToUser(phone: string, user: User) {
     airCount: String(spending.airtime.count),
     data: formatNaira(spending.data.totalKobo),
     dataCount: String(spending.data.count),
+    education: formatNaira(spending.education.totalKobo),
+    eduCount: String(spending.education.count),
     total: formatNaira(spending.grandTotalKobo),
   });
 

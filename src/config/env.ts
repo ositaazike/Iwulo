@@ -20,6 +20,40 @@ const envSchema = z.object({
     .optional()
     .transform((v) => (v ? parseInt(v, 10) : 3000)),
   ADMIN_PHONE: z.string().optional(),
+  AIRTIME_BUY_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  AIRTIME_BUY_MTN_PHONE: z.string().optional(),
+  /** Pay seller this fraction of face value (8200 = 82%). */
+  AIRTIME_BUY_MTN_RATE_BPS: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 8200;
+      return Number.isFinite(n) && n > 0 && n <= 10000 ? n : 8200;
+    }),
+  AIRTIME_BUY_MIN_KOBO: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 10_000;
+      return Number.isFinite(n) && n > 0 ? n : 10_000;
+    }),
+  AIRTIME_BUY_MAX_KOBO: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 500_000;
+      return Number.isFinite(n) && n > 0 ? n : 500_000;
+    }),
+  AIRTIME_BUY_DAILY_MAX_KOBO: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 2_000_000;
+      return Number.isFinite(n) && n > 0 ? n : 2_000_000;
+    }),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z
     .string()
