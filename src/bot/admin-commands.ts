@@ -4,6 +4,7 @@ import {
   confirmAirtimeSell,
   rejectAirtimeSell,
 } from "../services/airtime-buy.js";
+import { simulateKycForTesting } from "../services/kyc.js";
 import { sendText } from "../services/whatsapp.js";
 
 function normalizeRef(raw: string): string {
@@ -44,8 +45,28 @@ export async function handleAdminCommand(msg: InboundMessage): Promise<boolean> 
         "GetPower admin commands:",
         "confirm SELL_xxx — pay seller after airtime received",
         "reject SELL_xxx — cancel sell order",
+        "simulate kyc — mark your number as verified (testing)",
+        "simulate kyc PHONE — verify another number",
       ].join("\n")
     );
+    return true;
+  }
+
+  const simulateKycMatch = lower.match(/^simulate\s+kyc(?:\s+(\d+))?$/i);
+  if (simulateKycMatch) {
+    const target = simulateKycMatch[1] ?? msg.from;
+    try {
+      const user = await simulateKycForTesting(target);
+      await sendText(
+        msg.from,
+        `KYC simulated for *${user.phone}*\nStatus: ${user.kycStatus}\n\nTry *Collect payment* or *invoice 5000*.`
+      );
+    } catch (err) {
+      await sendText(
+        msg.from,
+        err instanceof Error ? err.message : "simulate kyc failed"
+      );
+    }
     return true;
   }
 

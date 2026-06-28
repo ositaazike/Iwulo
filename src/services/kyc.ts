@@ -183,3 +183,27 @@ export function wouldExceedWalletLimit(user: User, creditKobo: number): boolean 
 export function walletLimitMessageAmount(status: KycStatus): number {
   return getWalletLimitKobo(status);
 }
+
+/** Test-only: mark user as fully verified without Paystack BVN flow. */
+export async function simulateKycForTesting(phone: string): Promise<User> {
+  const normalized = phone.replace(/\D/g, "");
+  const existing = await prisma.user.findUnique({ where: { phone: normalized } });
+  if (!existing) {
+    throw new Error(`No user for phone ${normalized}. Message the bot first.`);
+  }
+
+  return prisma.user.update({
+    where: { phone: normalized },
+    data: {
+      kycStatus: KycStatus.BANK_VERIFIED,
+      kycVerifiedAt: new Date(),
+      kycMaskedName: existing.kycMaskedName ?? "T*** U***",
+      bvnLast4: existing.bvnLast4 ?? "0000",
+      bvnHash: existing.bvnHash ?? "simulated-kyc-hash",
+      kycBankName: existing.kycBankName ?? "GTBank",
+      kycBankCode: existing.kycBankCode ?? "058",
+      kycBankAccountLast4: existing.kycBankAccountLast4 ?? "1234",
+      onboardingCompletedAt: existing.onboardingCompletedAt ?? new Date(),
+    },
+  });
+}

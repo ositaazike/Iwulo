@@ -21,7 +21,8 @@
     "subscribe:waba": "tsx scripts/subscribe-waba.ts",
     "check:token": "tsx scripts/check-token.ts",
     "diagnose:inbound": "tsx scripts/diagnose-inbound.ts",
-    "fix:inbound": "tsx scripts/fix-inbound.ts"
+    "fix:inbound": "tsx scripts/fix-inbound.ts",
+    "simulate:kyc": "tsx scripts/simulate-kyc.ts"
   },
   "keywords": [
     "whatsapp",
