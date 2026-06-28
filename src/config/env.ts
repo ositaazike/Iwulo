@@ -20,6 +20,7 @@ const envSchema = z.object({
     .optional()
     .transform((v) => (v ? parseInt(v, 10) : 3000)),
   ADMIN_PHONE: z.string().optional(),
+  PUBLIC_BASE_URL: z.string().url().optional(),
   AIRTIME_BUY_ENABLED: z
     .string()
     .optional()

@@ -83,6 +83,7 @@ import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } fr
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
 import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
+import { needsOnboarding, handleOnboarding } from "./onboarding.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import { canFundWallet } from "../services/kyc.js";
@@ -839,9 +840,19 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
     const code = parseLanguageCode(rawInput);
     if (code) {
       user = (await syncLanguageFromMessage(phone, user, rawInput, { notify: true })).user;
-      await sendMainMenu(phone, user);
+      if (needsOnboarding(user)) {
+        await handleOnboarding(phone, user, session.id, rawInput);
+      } else {
+        await sendMainMenu(phone, user);
+      }
       return;
     }
+  }
+
+  if (needsOnboarding(user)) {
+    await updateSession(session.id, { state: ConversationState.ONBOARDING });
+    await handleOnboarding(phone, user, session.id, rawInput);
+    return;
   }
 
   if (session.state !== ConversationState.IDLE && session.state !== ConversationState.PROCESSING) {
@@ -867,6 +878,9 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   try {
     switch (session.state) {
+      case ConversationState.ONBOARDING:
+        await handleOnboarding(phone, user, session.id, rawInput);
+        break;
       case ConversationState.IDLE:
         await handleIdle(phone, user, session.id, msg);
         break;

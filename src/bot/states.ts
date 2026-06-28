@@ -30,6 +30,7 @@ export const MENU_ACTIONS = {
   PAYOUT_WALLET: "payout_wallet",
   PAYOUT_BANK: "payout_bank",
   AIRTIME_SENT: "airtime_sent",
+  ONBOARDING_CONTINUE: "onboarding_continue",
   VERIFY_ACCOUNT: "verify_account",
   KYC_CONFIRM_YES: "kyc_confirm_yes",
   KYC_CONFIRM_NO: "kyc_confirm_no",

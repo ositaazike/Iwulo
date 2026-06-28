@@ -340,6 +340,14 @@ AI_ENABLED=true
 
 `ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts and **airtime sell confirmations** (`confirm SELL_xxx` / `reject SELL_xxx`).
 
+`PUBLIC_BASE_URL` = HTTPS base URL for Terms and Privacy links in onboarding (e.g. `https://getpower-api-production.up.railway.app`). Defaults from `WEBHOOK_CALLBACK_URL` if omitted.
+
+**Legal pages (after deploy):**
+- Terms: `{PUBLIC_BASE_URL}/legal/terms`
+- Privacy: `{PUBLIC_BASE_URL}/legal/privacy`
+
+Review and customize `legal/terms.md` and `legal/privacy.md` with your lawyer before going live.
+
 ---
 
 ## Airtime-to-cash buyback (MTN Share & Sell)

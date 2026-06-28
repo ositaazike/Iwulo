@@ -21,6 +21,7 @@ COPY prisma ./prisma/
 RUN npm ci --omit=dev && npm run db:generate
 
 COPY --from=builder /app/dist ./dist
+COPY legal ./legal/
 
 EXPOSE 3000
 

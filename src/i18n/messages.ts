@@ -23,6 +23,10 @@ export type MessageKey =
   | "menuDescLanguage"
   | "menuDescMainMenu"
   | "buyElectricityShort"
+  | "onboardingIntroPersonal"
+  | "onboardingIntroGeneric"
+  | "onboardingContinue"
+  | "onboardingLegalLinks"
   | "tip"
   | "navigationHint"
   | "navigationPrompt"
@@ -233,8 +237,8 @@ const en: Catalog = {
   welcomeGeneric:
     "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
-  mainMenuHeaderPersonal: "Hello *{name}*\nWallet *{balance}*",
-  mainMenuHeaderGeneric: "Wallet *{balance}*",
+  mainMenuHeaderPersonal: "Hello *{name}*\nYour wallet balance is *{balance}*",
+  mainMenuHeaderGeneric: "Your wallet balance is *{balance}*",
   mainMenuPrompt: "Pick a service:",
   mainMenuRow2: "More:",
   getStarted: "Get started",
@@ -251,6 +255,12 @@ const en: Catalog = {
   menuDescLanguage: "Change language",
   menuDescMainMenu: "Back to services",
   buyElectricityShort: "Electricity",
+  onboardingIntroPersonal:
+    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\nWe work with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers.\n\nTerms: {termsUrl}\nPrivacy: {privacyUrl}\n\nTap *Continue* to agree and get started.",
+  onboardingIntroGeneric:
+    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\nWe work with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers.\n\nTerms: {termsUrl}\nPrivacy: {privacyUrl}\n\nTap *Continue* to agree and get started.",
+  onboardingContinue: "Continue",
+  onboardingLegalLinks: "Terms: {termsUrl}\nPrivacy: {privacyUrl}",
   tip: 'Type *menu* anytime. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
   navigationHint: "Type *menu* or *cancel*.",
   navigationPrompt: "Type *menu* to go back.",
@@ -311,7 +321,7 @@ const en: Catalog = {
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
     "*GetPower*\n\n• *Sell Airtime* — airtime to cash\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
-  balanceMessage: "Wallet: *{balance}*",
+  balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
   settingUpWallet: "Setting up your wallet account...",
