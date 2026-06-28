@@ -1,0 +1,756 @@
+import type { Language } from "./types.js";
+
+export type MessageKey =
+  | "welcome"
+  | "welcomePersonal"
+  | "welcomeGeneric"
+  | "whatWouldYouLike"
+  | "tip"
+  | "navigationHint"
+  | "navigationPrompt"
+  | "walletBalance"
+  | "servicesOptions"
+  | "servicesMenu"
+  | "moreOptions"
+  | "supportOptions"
+  | "moreOptionsMenu"
+  | "supportMenu"
+  | "backToMenu"
+  | "menuExpandHint"
+  | "buyElectricity"
+  | "checkBalance"
+  | "fundWallet"
+  | "history"
+  | "help"
+  | "changeLanguage"
+  | "cancel"
+  | "prepaid"
+  | "postpaid"
+  | "selectDisco"
+  | "chooseDisco"
+  | "selectDiscoHint"
+  | "invalidDisco"
+  | "meterTypePrompt"
+  | "enterMeter"
+  | "enterMeterAgain"
+  | "invalidMeter"
+  | "verifyingMeter"
+  | "meterVerified"
+  | "yesContinue"
+  | "reenterMeter"
+  | "confirmMeter"
+  | "enterAmount"
+  | "orChoose"
+  | "customAmount"
+  | "minimumAmount"
+  | "orderSummary"
+  | "payFromWallet"
+  | "payTransfer"
+  | "payViaTransfer"
+  | "fundWalletFirst"
+  | "canPayFromWallet"
+  | "insufficientWallet"
+  | "choosePayment"
+  | "processing"
+  | "waitingTransfer"
+  | "orderProcessing"
+  | "cancelled"
+  | "errorGeneric"
+  | "helpText"
+  | "balanceMessage"
+  | "noTransactions"
+  | "recentTransactions"
+  | "settingUpWallet"
+  | "walletSetupFailed"
+  | "fundWalletTitle"
+  | "fundWalletBody"
+  | "payTransferTitle"
+  | "payTransferBody"
+  | "insufficientBalance"
+  | "paymentFailed"
+  | "allSetOrder"
+  | "selectLanguage"
+  | "languageChanged"
+  | "name"
+  | "address"
+  | "type"
+  | "amount"
+  | "customer"
+  | "tokenDelivered"
+  | "billSuccess"
+  | "transactionError"
+  | "failedVendRefund"
+  | "failedVendPending"
+  | "paymentReceived"
+  | "walletFunded"
+  | "meterVerificationFailed"
+  | "confirmOrReenter"
+  | "selectPrepaidPostpaid"
+  | "gotItBuyElectricity"
+  | "prepaidOrPostpaid"
+  | "chooseAmount"
+  | "wrongMeter"
+  | "buyAirtime"
+  | "buyData"
+  | "selectTelcoAirtime"
+  | "selectTelcoData"
+  | "chooseNetwork"
+  | "selectTelcoHint"
+  | "invalidTelco"
+  | "enterRecipientPhone"
+  | "enterRecipientPhoneHint"
+  | "useMyNumber"
+  | "invalidPhone"
+  | "enterAirtimeAmount"
+  | "loadingDataPlans"
+  | "dataPlansUnavailable"
+  | "selectDataPlan"
+  | "choosePlan"
+  | "selectDataPlanHint"
+  | "invalidDataPlan"
+  | "airtimeOrderSummary"
+  | "dataOrderSummary"
+  | "airtimeDelivered"
+  | "dataDelivered"
+  | "payWithLink"
+  | "payNow"
+  | "payLinkTitle"
+  | "payLinkBody"
+  | "walletFirstHint"
+  | "mySpending"
+  | "spendingSummary"
+  | "noSpendingThisMonth"
+  | "spendingRecommendationUp"
+  | "spendingRecommendationData"
+  | "spendingRecommendationAirtime"
+  | "nudgeElectricityDue"
+  | "nudgeAirtimeDue"
+  | "nudgeWalletLow"
+  | "nudgeSpendTipUp"
+  | "marketingOptOutConfirm"
+  | "verifyAccount"
+  | "kycIntro"
+  | "kycEnterBvn"
+  | "kycInvalidBvn"
+  | "kycVerifyingBvn"
+  | "kycBvnFailed"
+  | "kycPhoneMismatch"
+  | "kycEnterDob"
+  | "kycDobMismatch"
+  | "kycConfirmIdentity"
+  | "kycYesThatsMe"
+  | "kycNotMe"
+  | "kycConfirmPrompt"
+  | "kycPhoneVerified"
+  | "kycLinkBankPrompt"
+  | "selectBank"
+  | "chooseBank"
+  | "otherBanks"
+  | "selectBankHint"
+  | "invalidBank"
+  | "kycEnterAccount"
+  | "kycInvalidAccount"
+  | "kycVerifyingBank"
+  | "kycBankMismatch"
+  | "kycBankFailed"
+  | "kycComplete"
+  | "kycAlreadyVerified"
+  | "kycCancelled"
+  | "kycRequiredForWallet"
+  | "kycWalletLimitReached"
+  | "kycStatusNone"
+  | "kycStatusSummary"
+  | "kycEnterBvnForBank";
+
+type Catalog = Record<MessageKey, string>;
+
+const en: Catalog = {
+  welcome:
+    "Welcome to *GetPower* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
+  welcomePersonal:
+    "Hello *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+  welcomeGeneric:
+    "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+  whatWouldYouLike: "What would you like to do today? Pick an option below.",
+  tip: '_Tip: type naturally, e.g. "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
+  navigationHint:
+    "_Wrong step? Type *menu*, *cancel*, or *help*. You can switch to airtime or data anytime._",
+  navigationPrompt: "Need to go back or switch?",
+  walletBalance: "Wallet balance: *{balance}*",
+  servicesOptions: "Buy Services",
+  servicesMenu: "Electricity, airtime & data:",
+  moreOptions: "More Options",
+  supportOptions: "Support",
+  moreOptionsMenu: "Wallet, spending & verification:",
+  supportMenu: "Help & settings:",
+  backToMenu: "Main Menu",
+  menuExpandHint: "Need anything else?",
+  buyElectricity: "Buy Electricity",
+  checkBalance: "Check Balance",
+  fundWallet: "Fund Wallet",
+  history: "History",
+  help: "Help",
+  changeLanguage: "Language",
+  cancel: "Cancel",
+  prepaid: "Prepaid",
+  postpaid: "Postpaid",
+  selectDisco: "Select your electricity distribution company (DISCO):",
+  chooseDisco: "Choose DISCO",
+  selectDiscoHint: 'Please select a DISCO from the list, or type e.g. "IKEDC" or "Ibadan".',
+  invalidDisco: "Invalid DISCO. Please try again.",
+  meterTypePrompt: "What type of meter do you have?",
+  enterMeter: "Please enter your *{meterType}* meter number for {disco}:",
+  enterMeterAgain: "Please enter your meter number again, or tap Cancel.",
+  invalidMeter: "Invalid meter number. Please enter a valid meter number.",
+  verifyingMeter: "Verifying meter number...",
+  meterVerified: "*Meter Verified*\n\nName: {name}\nDISCO: {disco}\nMeter: {meter}\nType: {type}{address}",
+  yesContinue: "Yes, Continue",
+  reenterMeter: "Re-enter Meter",
+  confirmMeter: "Please confirm or re-enter your meter number.",
+  enterAmount: "How much electricity do you want to {action}?",
+  orChoose: "Or choose:",
+  customAmount: "Custom Amount",
+  minimumAmount: "Minimum amount is ₦100. Please enter a valid amount.",
+  orderSummary: "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
+  payFromWallet: "Pay from Wallet",
+  payWithLink: "Card / USSD",
+  payNow: "Pay Now",
+  payLinkTitle: "*Pay {amount}*",
+  payLinkBody:
+    "Tap the link below to pay with card, USSD, or bank — right from your phone:\n\n{url}\n\nYour order delivers automatically once payment confirms.",
+  payTransfer: "Bank Transfer",
+  payViaTransfer: "Pay via Transfer",
+  fundWalletFirst: "Fund Wallet",
+  canPayFromWallet: "\n\nPay instantly from wallet, or use the secure Paystack link.",
+  insufficientWallet: "\n\nWallet balance is low. Pay now with card/USSD, or fund your wallet for one-tap checkout.",
+  walletFirstHint:
+    "Tip: fund your wallet once — then every purchase is one tap. Check *My Spending* anytime to see where your utility money goes.",
+  choosePayment: "Please choose a payment method.",
+  processing: "Processing your electricity purchase...",
+  waitingTransfer:
+    "Waiting for your payment. Once confirmed, we'll notify you automatically.\n\nType *menu* to go back, or *cancel* to start over.",
+  orderProcessing: "Your order is being processed. Please wait...",
+  cancelled: "Cancelled. Back to main menu.",
+  errorGeneric: "Something went wrong. Please try again or type *help* for assistance.",
+  helpText:
+    "*GetPower Help*\n\n*Why GetPower?*\nPay utilities on WhatsApp — one-tap wallet checkout, secure Paystack links, and *My Spending* to track your monthly utility spend.\n\n*Verify account*\nLink your WhatsApp to your BVN + bank for a secure wallet. Tap *More Options* → *Verify Account*.\n\n*Go back anytime*\nType *menu* or tap *Main Menu*.\nType *cancel* to start over.\nType *help* to see this guide.\n\n*Main menu*\n• *Buy Services* — electricity, airtime, data\n• *More Options* — balance, spending, fund wallet, verify\n• *Support* — help, change language\n\n*Switch mid-flow*\nYou don't have to finish a step. Type *buy airtime*, *buy data*, or *buy light* to switch.\n\n*My Spending*\nTap *More Options* → *My Spending* (or type *spending*) for this month's GetPower totals.\n\n*Reminders*\nType *stop promos* to turn off helpful reminders.\n\n*Buy electricity*\n1. Tap *Buy Services* → *Buy Electricity*\n2. Select DISCO → prepaid/postpaid → meter → amount → pay\n\n*Buy airtime / data*\n1. Tap *Buy Services* → *Buy Airtime* or *Buy Data*\n2. Pick network → phone number → amount/plan → pay\n\n*Quick buy (type naturally)*\n\"Buy ₦5000 prepaid IKEDC meter 04212345678\"",
+  balanceMessage:
+    "Your wallet balance: *{balance}*\n\nFund once for one-tap pay, or use *Pay Now* at checkout.",
+  noTransactions: "No electricity transactions yet.",
+  recentTransactions: "*Recent Transactions*\n\n{lines}",
+  settingUpWallet: "Setting up your wallet account...",
+  walletSetupFailed: "Could not set up wallet account. Please try again later or contact support.",
+  fundWalletTitle: "*Fund Your Wallet*",
+  fundWalletBody:
+    "Transfer any amount to:\n\nBank: *{bank}*\nAccount: *{account}*\n\nFunds are credited automatically. Minimum electricity purchase is ₦100.\n\nAfter funding, tap *Buy Electricity* to continue.",
+  payTransferTitle: "*Pay {amount} via Bank Transfer*",
+  payTransferBody:
+    "Bank: *{bank}*\nAccount: *{account}*\n\nTransfer the *exact amount* from your banking app. Your token will be delivered automatically once payment is confirmed.\n\nRef: {ref}\n\nThis account expires in 30 minutes.",
+  insufficientBalance: "Insufficient wallet balance.",
+  paymentFailed: "Payment failed. Insufficient wallet balance.",
+  allSetOrder:
+    "All set! Here's your order:\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: *{amount}*",
+  selectLanguage: "Choose your preferred language / Yàn èdè rẹ / Họrọ asụsụ gị / Zaɓi harshenka:",
+  languageChanged: "Language updated to *{language}* ✅",
+  name: "Name",
+  address: "Address",
+  type: "Type",
+  amount: "Amount",
+  customer: "Customer",
+  tokenDelivered:
+    "*Electricity Token Delivered* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# on your meter to load token.",
+  billSuccess:
+    "*Bill Payment Successful* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+  transactionError: "Transaction error: missing order details. Contact support.",
+  failedVendRefund: "Token delivery failed. *{amount}* has been refunded to your wallet.\n\nRef: {ref}",
+  failedVendPending:
+    "We received your payment but couldn't deliver your {type} yet.\n\nRef: {ref}\n\nOur team has been notified and will resolve this shortly.",
+  paymentReceived: "Payment received! Processing your electricity purchase...",
+  walletFunded:
+    "*Wallet Funded* ✅\n\nAmount: {amount}\nNew balance: *{balance}*\n\nYou can now buy electricity instantly from your wallet.",
+  meterVerificationFailed: "Meter verification failed.",
+  confirmOrReenter: "Please confirm or re-enter your meter number.",
+  selectPrepaidPostpaid: "Please select prepaid or postpaid.",
+  gotItBuyElectricity: "Got it — you want to buy electricity. Which DISCO are you on?",
+  prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
+  chooseAmount: "Choose Amount",
+  wrongMeter: "Wrong Meter",
+  buyAirtime: "Buy Airtime",
+  buyData: "Buy Data",
+  selectTelcoAirtime: "Select network for airtime:",
+  selectTelcoData: "Select network for data bundle:",
+  chooseNetwork: "Choose Network",
+  selectTelcoHint: "Please pick a network from the list (MTN, Glo, Airtel, 9mobile).",
+  invalidTelco: "Invalid network. Please try again.",
+  enterRecipientPhone: "Which phone number should receive this?",
+  enterRecipientPhoneHint: "Tap *Use My Number* or type the phone number (e.g. 08062840136).",
+  useMyNumber: "Use My Number",
+  invalidPhone: "Invalid phone number. Use a Nigerian number like 080XXXXXXXX.",
+  enterAirtimeAmount: "How much airtime do you want to buy?",
+  loadingDataPlans: "Loading data plans...",
+  dataPlansUnavailable: "Data plans are unavailable right now. Please try again later.",
+  selectDataPlan: "Choose a data bundle:",
+  choosePlan: "Choose Plan",
+  selectDataPlanHint: "Please select a data plan from the list.",
+  invalidDataPlan: "Invalid plan. Please select again.",
+  airtimeOrderSummary:
+    "*Airtime Order*\n\nNetwork: {telco}\nPhone: {phone}\nAmount: *{amount}*\n\nWallet balance: {balance}",
+  dataOrderSummary:
+    "*Data Order*\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: *{amount}*\n\nWallet balance: {balance}",
+  airtimeDelivered:
+    "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+  dataDelivered:
+    "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+  mySpending: "My Spending",
+  spendingSummary:
+    "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n\n*Total: {total}*",
+  noSpendingThisMonth:
+    "No completed purchases on GetPower this month yet.\n\nBuy light, airtime, or data — we'll track your spending here.",
+  spendingRecommendationUp:
+    "💡 Your spend is up {pct}% vs last month. Check *My Spending* anytime to stay on top of utility costs.",
+  spendingRecommendationData:
+    "💡 Airtime spend is up {pct}% — a data bundle might save you money on frequent top-ups.",
+  spendingRecommendationAirtime:
+    "💡 You buy electricity often but haven't tried airtime here — top up without leaving WhatsApp.",
+  nudgeElectricityDue:
+    "Based on your usual pattern, you often buy light every ~{usual} days — it's been {days} days. Need a top-up?",
+  nudgeAirtimeDue:
+    "You usually recharge airtime every ~{usual} days — it's been {days} days. Top up in one tap?",
+  nudgeWalletLow:
+    "Your wallet is running low. Fund once for instant one-tap checkout on light, airtime, and data.",
+  nudgeSpendTipUp:
+    "Your GetPower spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
+  marketingOptOutConfirm:
+    "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
+  verifyAccount: "Verify Account",
+  kycIntro:
+    "*Verify your account* 🔐\n\nLink your WhatsApp number to your BVN and bank account. This keeps your wallet secure and unlocks higher limits.\n\nYour BVN is encrypted — we only store a secure hash.",
+  kycEnterBvn: "Enter your *11-digit BVN* (Bank Verification Number):",
+  kycInvalidBvn: "Invalid BVN. Enter exactly *11 digits*, or type *cancel*.",
+  kycVerifyingBvn: "Checking your BVN with Paystack...",
+  kycBvnFailed:
+    "We couldn't verify that BVN. Check the number and try again, or contact support if the issue persists.",
+  kycPhoneMismatch:
+    "The phone on your BVN record doesn't match this WhatsApp number. Enter your *date of birth* to confirm it's you (DD-MM-YYYY, e.g. 15-03-1990):",
+  kycEnterDob: "Enter your date of birth (DD-MM-YYYY):",
+  kycDobMismatch: "Date of birth doesn't match our records. Try again or type *cancel*.",
+  kycConfirmIdentity: "Is this you?\n\n*{name}*\n\nConfirm to continue linking your bank account.",
+  kycYesThatsMe: "Yes, that's me",
+  kycNotMe: "Not me",
+  kycConfirmPrompt: "Tap *Yes, that's me* or *Not me* to continue.",
+  kycPhoneVerified: "Identity confirmed ✅ Now link your bank account.",
+  kycLinkBankPrompt: "Select the bank where your account is linked to your BVN:",
+  selectBank: "Select your bank:",
+  chooseBank: "Choose Bank",
+  otherBanks: "Other Banks",
+  selectBankHint: "Please pick your bank from the list.",
+  invalidBank: "Invalid bank. Please select from the list.",
+  kycEnterAccount: "Enter your *10-digit account number* for *{bank}*:",
+  kycInvalidAccount: "Invalid account number. Enter *10 digits*, or type *cancel*.",
+  kycVerifyingBank: "Verifying your bank account...",
+  kycBankMismatch:
+    "That account doesn't match your BVN. Check the account number and bank, then try again.",
+  kycBankFailed: "Bank verification failed. Please try again later.",
+  kycComplete:
+    "*Account verified* ✅\n\nStatus: *{status}*\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*\n\nYou can now fund your wallet and pay in one tap.",
+  kycAlreadyVerified:
+    "You're already verified ✅\n\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
+  kycCancelled: "Verification cancelled.",
+  kycRequiredForWallet:
+    "Verify your account before funding your wallet. You can still pay per order with *Pay Now* at checkout.\n\nTap *Verify Account* to start — takes about 2 minutes.",
+  kycWalletLimitReached:
+    "This deposit would exceed your wallet limit of *{limit}*. Complete bank verification for a higher limit, or spend from your current balance first.",
+  kycStatusNone:
+    "Verification: *Unverified*\n\nVerify to fund your wallet. Pay-per-order still works via *Pay Now*.",
+  kycStatusSummary:
+    "Verification: *{status}*\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
+  kycEnterBvnForBank: "Re-enter your *11-digit BVN* to link your bank account:",
+};
+
+const yo: Catalog = {
+  ...en,
+  welcomePersonal:
+    "Pẹlẹ o *{name}*! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+  welcomeGeneric:
+    "Pẹlẹ o! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+  whatWouldYouLike: "Kí ni o fẹ́ ṣe lónìí? Yan ọ̀nà kan lókè.",
+  tip: '_Àlàyé: kọ bíi pé "Ra iná ₦5000 prepaid IKEDC mita 04212345678" — tàbí kọ *menu*, *cancel*, tàbí *iranlọwọ*._',
+  navigationHint:
+    "_Àṣìṣe? Kọ *menu*, *fagilé*, tàbí *iranlọwọ*. O lè yí padà sí airtime tàbí data nígbàkúgbà._",
+  navigationPrompt: "Ṣe o fẹ́ padà tàbí yí padà?",
+  walletBalance: "Iye owó wallet: *{balance}*",
+  servicesOptions: "Àwọn Iṣẹ́",
+  servicesMenu: "Iná, airtime àti data:",
+  moreOptions: "Àwọn yòókù:",
+  buyElectricity: "Ra Iná",
+  checkBalance: "Wo Iye Owó",
+  fundWallet: "Fi Owó Sí",
+  history: "Ìtàn",
+  help: "Ìrànlọ́wọ́",
+  changeLanguage: "Èdè",
+  cancel: "Fagilé",
+  prepaid: "Tẹ́lẹ̀",
+  postpaid: "Tó ṣe Sanwó",
+  selectDisco: "Yan ilé-iṣẹ́ iná rẹ (DISCO):",
+  chooseDisco: "Yan DISCO",
+  selectDiscoHint: 'Yan DISCO láti inú àkójọ, tàbí kọ bíi "IKEDC" tàbí "Ibadan".',
+  invalidDisco: "DISCO kò tọ̀nà. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí.",
+  meterTypePrompt: "Irú mita wo ni o ní?",
+  enterMeter: "Jọ̀wọ́ tẹ nọ́mbà mita *{meterType}* rẹ fún {disco}:",
+  enterMeterAgain: "Jọ̀wọ́ tẹ nọ́mbà mita rẹ lẹ́ẹ̀kansí, tàbí tẹ Fagilé.",
+  invalidMeter: "Nọ́mbà mita kò tọ̀nà. Jọ̀wọ́ tẹ nọ́mbà tó tọ̀nà.",
+  verifyingMeter: "N ṣàyẹ̀wò nọ́mbà mita...",
+  meterVerified:
+    "*Mita Ti Jẹ́ Ṣàyẹ̀wò*\n\nOrúkọ: {name}\nDISCO: {disco}\nMita: {meter}\nIrú: {type}{address}",
+  yesContinue: "Bẹ́ẹ̀ni, Tẹ̀síwájú",
+  reenterMeter: "Tẹ Mita Lẹ́ẹ̀kansí",
+  confirmMeter: "Jọ̀wọ́ jẹ́rìísí tàbí tẹ nọ́mbà mita lẹ́ẹ̀kansí.",
+  enterAmount: "Elo iná ni o fẹ́ {action}?",
+  orChoose: "Tàbí yan:",
+  customAmount: "Iye Tìrẹ",
+  minimumAmount: "Iye tó kéré jùlọ ni ₦100. Jọ̀wọ́ tẹ iye tó tọ̀nà.",
+  orderSummary:
+    "*Àkópapọ̀ Àṣẹ*\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIrú: {type}\nIye: *{amount}*\n\nIye wallet: {balance}",
+  payFromWallet: "San Láti Wallet",
+  payTransfer: "Gbigbe Owó",
+  payViaTransfer: "San Nípa Gbigbe",
+  fundWalletFirst: "Fi Owó Sí Wallet",
+  canPayFromWallet: "\n\nO lè san láti wallet rẹ lẹ́sẹ̀kẹsẹ̀.",
+  insufficientWallet: "\n\nOwó wallet kò tó. San nípa gbigbe owó.",
+  choosePayment: "Jọ̀wọ́ yan ọ̀nà ìsanwó.",
+  processing: "N ṣe àṣẹ iná rẹ...",
+  waitingTransfer:
+    "N dúró fún gbigbe owó rẹ. A ó kìyèsi rẹ fúnrararẹ̀.\n\nTẹ *Ra Iná* nígbà tó bá yá, tàbí *Fagilé* láti bẹ̀rẹ̀ lẹ́ẹ̀tun.",
+  orderProcessing: "A ń ṣe àṣẹ rẹ. Jọ̀wọ́ dúró...",
+  cancelled: "Ti fagilé. Padà sí àkójọ àkọ́kọ́.",
+  errorGeneric: "Nǹkan kan ṣẹlẹ̀. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí tàbí kọ *ìrànlọ́wọ́*.",
+  helpText:
+    "*Ìrànlọ́wọ́ GetPower*\n\n1. Tẹ *Ra Iná*\n2. Yan DISCO rẹ\n3. Yan prepaid tàbí postpaid\n4. Tẹ nọ́mbà mita\n5. Jẹ́rìísí àti san\n\nPrepaid: o gba àmì lẹ́sẹ̀kẹsẹ̀.\nPostpaid: a fi ìmúdájú ránṣẹ́ sí ọ.",
+  balanceMessage:
+    "Iye owó wallet rẹ: *{balance}*\n\nFi owó sí wallet láti ra iná pẹ̀lú ìgbà kan.",
+  noTransactions: "Kò sí ìṣowo iná sibẹ̀sibẹ̀.",
+  recentTransactions: "*Àwọn Ìṣowo Tó Ṣẹṣẹ*\n\n{lines}",
+  settingUpWallet: "N ṣètò àkántì wallet rẹ...",
+  walletSetupFailed: "Kò le ṣètò àkántì wallet. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí.",
+  fundWalletTitle: "*Fi Owó Sí Wallet*",
+  fundWalletBody:
+    "Gbe owó sí:\n\nBank: *{bank}*\nÀkántì: *{account}*\n\nA ó fi owó kun fúnrararẹ̀. Iye tó kéré jùlọ ni ₦100.\n\nLẹ́yìn rẹ̀, tẹ *Ra Iná* láti tẹ̀síwájú.",
+  payTransferTitle: "*San {amount} Nípa Gbigbe Owó*",
+  payTransferBody:
+    "Bank: *{bank}*\nÀkántì: *{account}*\n\nGbe *iye náà gangan* láti app banki rẹ. Àmì iná yóò wá fúnrararẹ̀.\n\nRef: {ref}\n\nÀkántì yìí yóò parí ní ìṣẹ́jú 30.",
+  insufficientBalance: "Owó wallet kò tó.",
+  paymentFailed: "Ìsanwó kùnà. Owó wallet kò tó.",
+  allSetOrder:
+    "Ó ti parí! Àṣẹ rẹ:\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: *{amount}*",
+  selectLanguage: "Yan èdè rẹ / Choose your language:",
+  languageChanged: "A ti yí èdè padà sí *{language}* ✅",
+  tokenDelivered:
+    "*Àmì Iná Ti Wá* ⚡\n\nDISCO: {disco}\nMita: {meter}\nIye: {amount}{units}\n*Àmì:*\n{token}\n\nRef: {ref}\n\nPe *100# lórí mita rẹ láti fi sínú.",
+  billSuccess:
+    "*Ìsanwó Bílì Ṣe Àṣeyọrí* ✅\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: {amount}\n\nRef: {ref}\n\nO ṣeun fún lílo GetPower!",
+  transactionError: "Àṣìṣe ìṣowo: àlàyé kò pọ̀. Kàn sí àtìlẹyìn.",
+  failedVendRefund: "Àmì kò lè wá. A ti da *{amount}* padà sí wallet rẹ.\n\nRef: {ref}",
+  failedVendPending:
+    "A gba owó rẹ ṣùgbọ́n a kò lè fi {type} ránṣẹ́ síbẹ̀sibẹ̀.\n\nRef: {ref}\n\nẸgbẹ́ wa ti gba ìkìlọ̀.",
+  paymentReceived: "A ti gba owó! N ṣe àṣẹ iná rẹ...",
+  walletFunded:
+    "*Wallet Ti Gba Owó* ✅\n\nIye: {amount}\nIye tuntun: *{balance}*\n\nO lè ra iná lẹ́sẹ̀kẹsẹ̀ láti wallet rẹ.",
+  meterVerificationFailed: "Ìṣàyẹ̀wò mita kùnà.",
+  selectPrepaidPostpaid: "Jọ̀wọ́ yan prepaid tàbí postpaid.",
+  gotItBuyElectricity: "Ó dára — o fẹ́ ra iná. DISCO wo ni o wà?",
+  prepaidOrPostpaid: "{disco} — mita prepaid tàbí postpaid?",
+  chooseAmount: "Yan Iye",
+  wrongMeter: "Mita Kò Tọ̀nà",
+};
+
+const ig: Catalog = {
+  ...en,
+  welcomePersonal:
+    "Ndewo *{name}*! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+  welcomeGeneric:
+    "Ndewo! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+  whatWouldYouLike: "Kedu ihe ị chọrọ ime taa? Họrọ nhọrọ n'okpuru.",
+  tip: '_Ndụmọdụ: dee ka "Zụta ọkụ ₦5000 prepaid IKEDC mita 04212345678" — ma ọ bụ dee *menu*, *kagbuo*, ma ọ bụ *enyemaka*._',
+  navigationHint:
+    "_Njehie? Dee *menu*, *kagbuo*, ma ọ bụ *enyemaka*. Ị nwere ike ịgbanwe gaa airtime ma ọ bụ data ugbu a._",
+  navigationPrompt: "Ị chọrọ lọghachi ma ọ bụ gbanwe?",
+  walletBalance: "Ego wallet: *{balance}*",
+  servicesOptions: "Ọrụ Ụgwọ",
+  servicesMenu: "Ọkụ, airtime na data:",
+  moreOptions: "Ọzọkwa:",
+  buyElectricity: "Zụta Ọkụ",
+  checkBalance: "Le Ego",
+  fundWallet: "Tinye Ego",
+  history: "Akụkọ",
+  help: "Enyemaka",
+  changeLanguage: "Asụsụ",
+  cancel: "Kagbuo",
+  prepaid: "Prepaid",
+  postpaid: "Postpaid",
+  selectDisco: "Họrọ DISCO gị (ụlọ ikike ọkụ):",
+  chooseDisco: "Họrọ DISCO",
+  selectDiscoHint: 'Họrọ DISCO na ndepụta, ma ọ bụ dee ka "IKEDC" ma ọ bụ "Ibadan".',
+  invalidDisco: "DISCO adịghị mma. Biko nwaa ọzọ.",
+  meterTypePrompt: "Kedu ụdị mita ị nwere?",
+  enterMeter: "Biko tinye nọmba mita *{meterType}* gị maka {disco}:",
+  enterMeterAgain: "Biko tinye nọmba mita gị ọzọ, ma ọ bụ pịa Kagbuo.",
+  invalidMeter: "Nọmba mita adịghị mma. Biko tinye nọmba ziri ezi.",
+  verifyingMeter: "Na-enyocha nọmba mita...",
+  meterVerified:
+    "*Enyochala Mita*\n\nAha: {name}\nDISCO: {disco}\nMita: {meter}\nỤdị: {type}{address}",
+  yesContinue: "Ee, Gaa n'ihu",
+  reenterMeter: "Tinye Mita Ọzọ",
+  confirmMeter: "Biko kwado ma ọ bụ tinye nọmba mita ọzọ.",
+  enterAmount: "Ego ole ka ị chọrọ {action}?",
+  orChoose: "Ma ọ bụ họrọ:",
+  customAmount: "Ego Gị",
+  minimumAmount: "Ego kacha nta bụ ₦100. Biko tinye ego ziri ezi.",
+  orderSummary:
+    "*Nchịkọta Iwu*\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nỤdị: {type}\nEgo: *{amount}*\n\nEgo wallet: {balance}",
+  payFromWallet: "Kwụọ site na Wallet",
+  payTransfer: "Nyefee Bank",
+  payViaTransfer: "Kwụọ site na Nyefee",
+  fundWalletFirst: "Tinye Ego na Wallet",
+  canPayFromWallet: "\n\nỊ nwere ike ịkwụọ site na wallet gị ozugbo.",
+  insufficientWallet: "\n\nEgo wallet ezughị. Kwụọ site na nyefee bank.",
+  choosePayment: "Biko họrọ ụzọ ịkwụ ụgwọ.",
+  processing: "Na-ahazi ịzụta ọkụ gị...",
+  waitingTransfer:
+    "Na-eche nyefee gị. Anyị ga-eme ka ị mara ozugbo.\n\nPịa *Zụta Ọkụ* mgbe ị dị njikere, ma ọ bụ *Kagbuo*.",
+  orderProcessing: "A na-ahazi iwu gị. Biko chere...",
+  cancelled: "Akagburu. Lọghachi na menu isi.",
+  errorGeneric: "Ihe adịghị mma. Biko nwaa ọzọ ma ọ bụ dee *enyemaka*.",
+  helpText:
+    "*Enyemaka GetPower*\n\n1. Pịa *Zụta Ọkụ*\n2. Họrọ DISCO gị\n3. Họrọ prepaid ma ọ bụ postpaid\n4. Tinye nọmba mita\n5. Kwado ma kwụọ\n\nPrepaid: ị na-enweta token ozugbo.\nPostpaid: anyị zitere gị nkwenye.",
+  balanceMessage:
+    "Ego wallet gị: *{balance}*\n\nTinye ego na wallet iji zụta ọkụ na otu pịa.",
+  noTransactions: "Enweghị azụmahịa ọkụ ugbu a.",
+  recentTransactions: "*Azụmahịa Na-adịbeghị Anya*\n\n{lines}",
+  settingUpWallet: "Na-ahazi akaụntụ wallet gị...",
+  walletSetupFailed: "Enweghị ike ịhazi akaụntụ wallet. Biko nwaa ọzọ ma emechaa.",
+  fundWalletTitle: "*Tinye Ego na Wallet*",
+  fundWalletBody:
+    "Nyefee ego ọ bụla na:\n\nBank: *{bank}*\nAkaụntụ: *{account}*\n\nA na-etinye ego ozugbo. Ego kacha nta bụ ₦100.\n\nMgbe ị mechara, pịa *Zụta Ọkụ*.",
+  payTransferTitle: "*Kwụọ {amount} site na Nyefee Bank*",
+  payTransferBody:
+    "Bank: *{bank}*\nAkaụntụ: *{account}*\n\nNyefee *ego ahụ kpọmkwem* site na app banki gị. Token gị ga-abịa ozugbo.\n\nRef: {ref}\n\nAkaụntụ a na-egwụ n'ime nkeji 30.",
+  insufficientBalance: "Ego wallet ezughị.",
+  paymentFailed: "Ịkwụ ụgwọ dara. Ego wallet ezughị.",
+  allSetOrder:
+    "Ọ dịla mma! Iwu gị:\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: *{amount}*",
+  selectLanguage: "Họrọ asụsụ gị / Choose your language:",
+  languageChanged: "Emelitere asụsụ gaa *{language}* ✅",
+  tokenDelivered:
+    "*Enyere Token Ọkụ* ⚡\n\nDISCO: {disco}\nMita: {meter}\nEgo: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nKpọọ *100# na mita gị iji tinye.",
+  billSuccess:
+    "*Ịkwụ Ụgwọ Bill Gara Nkeọma* ✅\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: {amount}\n\nRef: {ref}\n\nDaalụ maka iji GetPower!",
+  transactionError: "Njehie azụmahịa: enweghị ozi zuru ezu. Kpọtụrụ nkwado.",
+  failedVendRefund: "Enyereghị token. Ego *{amount}* laghachiri na wallet gị.\n\nRef: {ref}",
+  failedVendPending:
+    "Anyị natara ego gị mana enweghị ike inye {type} gị ugbu a.\n\nRef: {ref}\n\nNdị otu anyị agọnarị.",
+  paymentReceived: "An natala ego! Na-ahazi ịzụta ọkụ gị...",
+  walletFunded:
+    "*Ego Etinyere na Wallet* ✅\n\nEgo: {amount}\nEgo ọhụrụ: *{balance}*\n\nỊ nwere ike ịzụta ọkụ ozugbo site na wallet gị.",
+  meterVerificationFailed: "Enyocha mita dara.",
+  selectPrepaidPostpaid: "Biko họrọ prepaid ma ọ bụ postpaid.",
+  gotItBuyElectricity: "Ọ dị mma — ị chọrọ ịzụta ọkụ. Kedu DISCO ị nọ?",
+  prepaidOrPostpaid: "{disco} — mita prepaid ma ọ bụ postpaid?",
+  chooseAmount: "Họrọ Ego",
+  wrongMeter: "Mita Ezighi Ezi",
+};
+
+const ha: Catalog = {
+  ...en,
+  welcomePersonal:
+    "Sannu *{name}*! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+  welcomeGeneric:
+    "Sannu! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+  whatWouldYouLike: "Me kuke so ku yi yau? Zaɓi zaɓi a ƙasa.",
+  tip: '_Shawara: rubuta kamar "Sayi wutar ₦5000 prepaid IKEDC mita 04212345678" — ko rubuta *menu*, *soke*, ko *taimako*._',
+  navigationHint:
+    "_Kuskure? Rubuta *menu*, *soke*, ko *taimako*. Kuna iya canza zuwa airtime ko data a kowane lokaci._",
+  navigationPrompt: "Kuna so ku komawa ko canza?",
+  walletBalance: "Ma'auni na wallet: *{balance}*",
+  servicesOptions: "Sayi Sabis",
+  servicesMenu: "Wuta, airtime da data:",
+  moreOptions: "Ƙarin zaɓuɓɓuka:",
+  buyElectricity: "Sayi Wuta",
+  checkBalance: "Duba Kudi",
+  fundWallet: "Cika Wallet",
+  history: "Tarihi",
+  help: "Taimako",
+  changeLanguage: "Harshe",
+  cancel: "Soke",
+  prepaid: "Prepaid",
+  postpaid: "Postpaid",
+  selectDisco: "Zaɓi kamfanin wutar lantarki (DISCO):",
+  chooseDisco: "Zaɓi DISCO",
+  selectDiscoHint: 'Zaɓi DISCO daga jerin, ko rubuta kamar "IKEDC" ko "Ibadan".',
+  invalidDisco: "DISCO bai dace ba. Sake gwadawa.",
+  meterTypePrompt: "Wane irin mita kuke da shi?",
+  enterMeter: "Da fatan za a shigar da lambar mita *{meterType}* don {disco}:",
+  enterMeterAgain: "Sake shigar da lambar mita, ko danna Soke.",
+  invalidMeter: "Lambar mita bai dace ba. Shigar da lamba mai inganci.",
+  verifyingMeter: "Ana tabbatar da lambar mita...",
+  meterVerified:
+    "*An Tabbatar da Mita*\n\nSuna: {name}\nDISCO: {disco}\nMita: {meter}\nNau'i: {type}{address}",
+  yesContinue: "Ee, Ci gaba",
+  reenterMeter: "Sake Shigarwa",
+  confirmMeter: "Tabbatar ko sake shigar da lambar mita.",
+  enterAmount: "Nawa kuke so ku {action}?",
+  orChoose: "Ko zaɓi:",
+  customAmount: "Adadin Kanka",
+  minimumAmount: "Mafi ƙarancin adadi shine ₦100. Shigar da adadi mai inganci.",
+  orderSummary:
+    "*Taƙaitaccen Oda*\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nNau'i: {type}\nAdadi: *{amount}*\n\nMa'auni na wallet: {balance}",
+  payFromWallet: "Biya daga Wallet",
+  payTransfer: "Canja Banki",
+  payViaTransfer: "Biya ta Canja",
+  fundWalletFirst: "Cika Wallet Da Farko",
+  canPayFromWallet: "\n\nKuna iya biya daga wallet nan take.",
+  insufficientWallet: "\n\nMa'auni bai isa ba. Biya ta canja banki.",
+  choosePayment: "Da fatan za a zaɓi hanyar biyan kuɗi.",
+  processing: "Ana sarrafa sayen wutar lantarki...",
+  waitingTransfer:
+    "Ana jiran canjin kuɗi. Za mu sanar da ku da zarar an tabbatar.\n\nDanna *Sayi Wuta* idan kun shirya, ko *Soke*.",
+  orderProcessing: "Ana sarrafa odar ku. Da fatan a jira...",
+  cancelled: "An soke. Komawa babban menu.",
+  errorGeneric: "Wani abu ya faru. Sake gwadawa ko rubuta *taimako*.",
+  helpText:
+    "*Taimakon GetPower*\n\n1. Danna *Sayi Wuta*\n2. Zaɓi DISCO\n3. Zaɓi prepaid ko postpaid\n4. Shigar da lambar mita\n5. Tabbatar da biya\n\nPrepaid: kuna karɓar alama nan take.\nPostpaid: za a aika muku da tabbaci.",
+  balanceMessage:
+    "Ma'auni na wallet: *{balance}*\n\nCika wallet don sayen wutar lantarki da danna guda.",
+  noTransactions: "Babu cinikin wutar lantarki tukuna.",
+  recentTransactions: "*Cinikayya na Kwanan Nan*\n\n{lines}",
+  settingUpWallet: "Ana saita asusun wallet...",
+  walletSetupFailed: "Ba a iya saita asusun wallet ba. Sake gwadawa daga baya.",
+  fundWalletTitle: "*Cika Wallet*",
+  fundWalletBody:
+    "Canja kowane adadi zuwa:\n\nBanki: *{bank}*\nAsusu: *{account}*\n\nAna ƙara kuɗi ta atomatik. Mafi ƙarancin sayayya shine ₦100.\n\nBayan haka, danna *Sayi Wuta*.",
+  payTransferTitle: "*Biya {amount} ta Canja Banki*",
+  payTransferBody:
+    "Banki: *{bank}*\nAsusu: *{account}*\n\nCanja *adadin daidai* daga app na banki. Alamar ku za ta iso ta atomatik.\n\nRef: {ref}\n\nWannan asusu yana ƙarewa cikin minti 30.",
+  insufficientBalance: "Ma'auni bai isa ba.",
+  paymentFailed: "Biyan kuɗi ya gaza. Ma'auni bai isa ba.",
+  allSetOrder:
+    "An shirya! Odar ku:\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: *{amount}*",
+  selectLanguage: "Zaɓi harshenka / Choose your language:",
+  languageChanged: "An sabunta harshe zuwa *{language}* ✅",
+  tokenDelivered:
+    "*An Isar da Alamar Wuta* ⚡\n\nDISCO: {disco}\nMita: {meter}\nAdadi: {amount}{units}\n*Alama:*\n{token}\n\nRef: {ref}\n\nKira *100# a mitar ku don loda.",
+  billSuccess:
+    "*Biyan Bill Ya Yi Nasara* ✅\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: {amount}\n\nRef: {ref}\n\nNa gode da amfani da GetPower!",
+  transactionError: "Kuskuren ciniki: bayanan bai cika ba. Tuntubi tallafi.",
+  failedVendRefund: "Ba a iya isar da alama ba. An mayar da *{amount}* zuwa wallet.\n\nRef: {ref}",
+  failedVendPending:
+    "Mun karɓi kuɗin ku amma ba mu iya isar da {type} ba tukuna.\n\nRef: {ref}\n\nAn sanar da ƙungiyarmu.",
+  paymentReceived: "An karɓi kuɗi! Ana sarrafa sayen wutar lantarki...",
+  walletFunded:
+    "*An Cika Wallet* ✅\n\nAdadi: {amount}\nSabon ma'auni: *{balance}*\n\nKuna iya sayen wutar lantarki nan take daga wallet.",
+  meterVerificationFailed: "Tabbatar da mita ta gaza.",
+  selectPrepaidPostpaid: "Da fatan za a zaɓi prepaid ko postpaid.",
+  gotItBuyElectricity: "An fahimta — kuna so ku sayi wuta. Wane DISCO kuke?",
+  prepaidOrPostpaid: "{disco} — mita prepaid ko postpaid?",
+  chooseAmount: "Zaɓi Adadi",
+  wrongMeter: "Mita Ba Daidai Ba",
+};
+
+const pcm: Catalog = {
+  ...en,
+  welcomePersonal:
+    "How far *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+  welcomeGeneric:
+    "How far! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+  whatWouldYouLike: "Wetin you wan do today? Pick one option below.",
+  tip: '_Tip: type am like "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
+  navigationHint:
+    "_Wrong step? Type *menu*, *cancel*, or *help*. You fit switch to airtime or data anytime._",
+  navigationPrompt: "You wan go back or switch?",
+  walletBalance: "Wallet balance: *{balance}*",
+  servicesOptions: "Buy Services",
+  servicesMenu: "Light, airtime & data:",
+  moreOptions: "More options:",
+  buyElectricity: "Buy Light",
+  checkBalance: "Check Balance",
+  fundWallet: "Fund Wallet",
+  history: "History",
+  help: "Help",
+  changeLanguage: "Language",
+  cancel: "Cancel",
+  prepaid: "Prepaid",
+  postpaid: "Postpaid",
+  selectDisco: "Choose your DISCO (NEPA company):",
+  chooseDisco: "Pick DISCO",
+  selectDiscoHint: 'Pick DISCO from list, or type like "IKEDC" or "Ibadan".',
+  invalidDisco: "DISCO no correct. Try again abeg.",
+  meterTypePrompt: "Which meter you get?",
+  enterMeter: "Abeg enter your *{meterType}* meter number for {disco}:",
+  enterMeterAgain: "Enter meter number again, or tap Cancel.",
+  invalidMeter: "Meter number no correct. Enter valid one.",
+  verifyingMeter: "Dey check meter number...",
+  meterVerified:
+    "*Meter Don Confirm*\n\nName: {name}\nDISCO: {disco}\nMeter: {meter}\nType: {type}{address}",
+  yesContinue: "Yes, Continue",
+  reenterMeter: "Enter Again",
+  confirmMeter: "Confirm am or enter meter again.",
+  enterAmount: "How much light you wan {action}?",
+  orChoose: "Or choose:",
+  customAmount: "Your Amount",
+  minimumAmount: "Minimum na ₦100. Enter correct amount.",
+  orderSummary:
+    "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
+  payFromWallet: "Pay from Wallet",
+  payTransfer: "Bank Transfer",
+  payViaTransfer: "Pay by Transfer",
+  fundWalletFirst: "Fund Wallet First",
+  canPayFromWallet: "\n\nYou fit pay from wallet sharp sharp.",
+  insufficientWallet: "\n\nWallet money no reach. Pay by bank transfer.",
+  choosePayment: "Abeg choose how you wan pay.",
+  processing: "Dey process your light purchase...",
+  waitingTransfer:
+    "Dey wait for your transfer. We go notify you once e confirm.\n\nTap *Buy Light* when ready, or *Cancel*.",
+  orderProcessing: "Your order dey process. Abeg wait...",
+  cancelled: "Don cancel. Back to main menu.",
+  errorGeneric: "Something spoil. Try again or type *help*.",
+  helpText:
+    "*GetPower Help*\n\n1. Tap *Buy Light*\n2. Choose your DISCO\n3. Pick prepaid or postpaid\n4. Enter meter number\n5. Confirm and pay\n\nPrepaid: token go drop sharp.\nPostpaid: we go send confirmation.",
+  balanceMessage:
+    "Your wallet balance: *{balance}*\n\nFund wallet make you buy light with one tap.",
+  noTransactions: "You never buy light before.",
+  recentTransactions: "*Recent Transactions*\n\n{lines}",
+  settingUpWallet: "Dey set up your wallet account...",
+  walletSetupFailed: "Wallet setup fail. Try again later abeg.",
+  fundWalletTitle: "*Fund Your Wallet*",
+  fundWalletBody:
+    "Transfer any amount go:\n\nBank: *{bank}*\nAccount: *{account}*\n\nMoney go enter automatic. Minimum buy na ₦100.\n\nAfter, tap *Buy Light* continue.",
+  payTransferTitle: "*Pay {amount} by Bank Transfer*",
+  payTransferBody:
+    "Bank: *{bank}*\nAccount: *{account}*\n\nTransfer the *exact amount* from your bank app. Token go drop once payment confirm.\n\nRef: {ref}\n\nAccount go expire in 30 minutes.",
+  insufficientBalance: "Wallet money no reach.",
+  paymentFailed: "Payment fail. Wallet money no reach.",
+  allSetOrder:
+    "E don set! Your order:\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: *{amount}*",
+  selectLanguage: "Choose language wey you want:",
+  languageChanged: "Language don change to *{language}* ✅",
+  tokenDelivered:
+    "*Light Token Don Land* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# for your meter load am.",
+  billSuccess:
+    "*Bill Payment Don Work* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+  transactionError: "Transaction wahala: details no complete. Contact support.",
+  failedVendRefund: "Token no drop. We don refund *{amount}* to your wallet.\n\nRef: {ref}",
+  failedVendPending:
+    "We collect your money but token no drop yet.\n\nRef: {ref}\n\nOur team don get alert.",
+  paymentReceived: "Payment don enter! Dey process your light...",
+  walletFunded:
+    "*Wallet Don Get Money* ✅\n\nAmount: {amount}\nNew balance: *{balance}*\n\nYou fit buy light sharp from wallet now.",
+  meterVerificationFailed: "Meter verification fail.",
+  selectPrepaidPostpaid: "Abeg pick prepaid or postpaid.",
+  gotItBuyElectricity: "I hear you — you wan buy light. Which DISCO you dey?",
+  prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
+  chooseAmount: "Pick Amount",
+  wrongMeter: "Wrong Meter",
+};
+
+export const catalogs: Record<Language, Catalog> = { en, yo, ig, ha, pcm };
+
+export type { Catalog };

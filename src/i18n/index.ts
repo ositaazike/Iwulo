@@ -1,0 +1,108 @@
+import type { Language } from "./types.js";
+import { getUserLanguage, t } from "./translate.js";
+import { inferLanguageFromMessage } from "./detect.js";
+
+export { LANGUAGES, DEFAULT_LANGUAGE, isLanguage, type Language } from "./types.js";
+export type { MessageKey } from "./messages.js";
+
+export { getUserLanguage, t } from "./translate.js";
+/** Keywords that trigger menu actions across languages */
+export const INTENT_KEYWORDS: Record<string, string[]> = {
+  buy: [
+    "buy",
+    "electric",
+    "light",
+    "ra iná",
+    "ra ina",
+    "zụta",
+    "zuta",
+    "ọkụ",
+    "oku",
+    "sayi wuta",
+    "buy light",
+  ],
+  airtime: ["airtime", "recharge", "top up", "topup", "fi airtime", "tinye airtime"],
+  data: ["data bundle", "data plan", "buy data", "data subscription", "internet"],
+  balance: ["balance", "wo iye", "le ego", "duba kudi", "check balance"],
+  fund: ["fund", "fi owó", "fi owo", "tinye ego", "cika wallet", "fund wallet"],
+  history: ["history", "ìtàn", "itan", "akụkọ", "akuko", "tarihi"],
+  spending: [
+    "spending",
+    "my spending",
+    "this month",
+    "utility spend",
+    "monthly spend",
+    "summary",
+    "na me i spend",
+  ],
+  verify: ["verify", "verify account", "kyc", "bvn", "link bank", "verify bvn"],
+  help: ["help", "ìrànlọ́wọ́", "iranlowo", "enyemaka", "taimako"],
+  cancel: ["cancel", "fagilé", "fagile", "kagbuo", "soke"],
+  language: ["language", "lang", "èdè", "ede", "asụsụ", "asusu", "harshe", "change language"],
+  main_menu: ["main menu", "menu", "start over", "restart", "home", "padà", "padà sí", "main"],
+  more: ["more options", "more option", "awọn yòókù"],
+  support: ["support", "help me", "taimako", "enyemaka", "ìrànlọ́wọ́"],
+  services: [
+    "services",
+    "buy services",
+    "service",
+    "àwọn iṣẹ́",
+    "awọn ise",
+    "ọrụ",
+    "oru",
+    "sabis",
+    "buy service",
+  ],
+};
+
+export function inputMatchesIntent(input: string, intent: keyof typeof INTENT_KEYWORDS): boolean {
+  const normalized = input.toLowerCase().trim();
+  return INTENT_KEYWORDS[intent].some((kw) => normalized.includes(kw));
+}
+
+export function detectLanguageFromText(text: string): Language | null {
+  return inferLanguageFromMessage(text);
+}
+
+export {
+  inferLanguageFromMessage,
+  inferLanguageFromIntentKeywords,
+  resolveMessageLanguage,
+  parseLanguageCode,
+} from "./detect.js";
+
+export { syncLanguageFromMessage, previewLanguage, type LanguageSyncResult } from "./sync.js";
+
+export function meterAction(lang: Language, meterType: "prepaid" | "postpaid"): string {
+  if (meterType === "prepaid") {
+    return lang === "yo" ? "ra" : lang === "ig" ? "zụta" : lang === "ha" ? "sayi" : "buy";
+  }
+  return lang === "yo" ? "san" : lang === "ig" ? "kwụọ" : lang === "ha" ? "biya" : "pay";
+}
+
+export function formatAddressLine(lang: Language, address?: string): string {
+  if (!address) return "";
+  return `\n${t(lang, "address")}: ${address}\n`;
+}
+
+export function failedVendType(lang: Language, meterType: "prepaid" | "postpaid"): string {
+  return meterType === "prepaid"
+    ? lang === "yo"
+      ? "àmì iná"
+      : lang === "ig"
+        ? "token ọkụ"
+        : lang === "ha"
+          ? "alamar wuta"
+          : "token"
+    : lang === "yo"
+      ? "ìsanwó bílì"
+      : lang === "ig"
+        ? "ịkwụ ụgwọ bill"
+        : lang === "ha"
+          ? "biyan bill"
+          : "bill payment";
+}
+
+export function formatUnitsLine(units?: string): string {
+  return units ? `\nUnits: ${units}\n` : "";
+}
