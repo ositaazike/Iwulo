@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: getpower-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: getpower
+      POSTGRES_PASSWORD: getpower
+      POSTGRES_DB: getpower
+    ports:
+      - "5433:5432"
+    volumes:
+      - getpower_pgdata:/var/lib/postgresql/data
+
+volumes:
+  getpower_pgdata:

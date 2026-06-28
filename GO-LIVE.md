@@ -1,0 +1,371 @@
+# GetPower Go-Live Setup Guide
+
+Complete this checklist in order. Each step tells you exactly what to get, where to paste it, and how to verify.
+
+---
+
+## Overview
+
+```
+Customer (WhatsApp)
+       ↓
+Meta Cloud API  →  YOUR_SERVER/webhooks/whatsapp
+       ↓
+GetPower Bot (Node.js)
+       ↓
+VTpass (electricity) + Paystack (payments)
+       ↓
+PostgreSQL (users, wallet, transactions)
+```
+
+You need a **public HTTPS URL** so Meta and Paystack can reach your server.
+
+---
+
+## Step 0: Local prerequisites
+
+### Install & start database
+
+```powershell
+cd c:\Users\osita.azike\Music\GetPower
+docker compose up -d
+npm run db:push
+```
+
+GetPower uses port **5433** on your machine (not 5432) to avoid conflicting with an existing local PostgreSQL install.
+
+Your `DATABASE_URL` should be:
+`postgresql://getpower:getpower@localhost:5433/getpower`
+
+### Verify everything
+
+```powershell
+npm run setup:check
+```
+
+Fix any ✗ items before continuing.
+
+---
+
+## Step 1: VTpass (electricity vending)
+
+VTpass sells electricity tokens on your behalf. You need a **reseller account** with a funded wallet.
+
+### Sign up
+
+1. Go to [https://vtpass.com](https://vtpass.com) → Register
+2. Complete KYC / account verification
+3. For testing, request **sandbox credentials** from VTpass support or use sandbox mode in dashboard
+
+### Get API keys
+
+1. Log in → **API** or **Developer** section
+2. Copy:
+   - **API Key**
+   - **Public Key**
+
+### Update `.env`
+
+```env
+VTPASS_API_KEY=your_api_key_here
+VTPASS_PUBLIC_KEY=your_public_key_here
+VTPASS_SANDBOX=true
+```
+
+Set `VTPASS_SANDBOX=false` only when going fully live with real money.
+
+### Fund your VTpass wallet
+
+- Sandbox: use test balance provided by VTpass
+- Live: transfer funds to your VTpass wallet — this is what pays for customer tokens
+
+### Verify
+
+```powershell
+npm run setup:check
+```
+
+Should show: `✓ VTpass — API key valid (sandbox)`
+
+---
+
+## Step 2: Paystack (customer payments)
+
+Paystack collects money from customers via bank transfer and virtual accounts.
+
+### Sign up
+
+1. Go to [https://paystack.com](https://paystack.com) → Create account
+2. Complete **business verification** (required for live payments)
+3. For testing, use **Test Mode** keys (start with `sk_test_`)
+
+### Get secret key
+
+1. Dashboard → **Settings** → **API Keys & Webhooks**
+2. Copy **Secret Key** (`sk_test_...` for testing)
+
+### Enable Dedicated Virtual Accounts (wallet feature)
+
+1. Dashboard → **Settings** → **Preferences**
+2. Enable **Dedicated Virtual Accounts** / **Pay with Transfer**
+3. Complete any additional verification Paystack requests
+
+### Update `.env`
+
+```env
+PAYSTACK_SECRET_KEY=sk_test_xxxxxxxx
+PAYSTACK_WEBHOOK_SECRET=
+```
+
+`PAYSTACK_WEBHOOK_SECRET` is optional — if empty, signature verification uses your secret key.
+
+### Verify
+
+```powershell
+npm run setup:check
+```
+
+Should show: `✓ Paystack — API key valid`
+
+---
+
+## Step 3: Meta WhatsApp Business API
+
+This connects your bot to WhatsApp.
+
+### Create Meta app
+
+1. Go to [https://developers.facebook.com](https://developers.facebook.com)
+2. **My Apps** → **Create App** → type: **Business**
+3. Add product: **WhatsApp**
+
+### Get credentials
+
+In **WhatsApp → API Setup**:
+
+| `.env` variable | Where to find it |
+|-----------------|------------------|
+| `WHATSAPP_TOKEN` | Temporary token (24h) or **System User** permanent token |
+| `WHATSAPP_PHONE_NUMBER_ID` | Listed under your test/production phone number |
+| `WHATSAPP_VERIFY_TOKEN` | **You choose this** — any secret string, e.g. `getpower_verify_2026` |
+
+For a **permanent token** (required for production):
+
+1. **Business Settings** → **System Users** → Create system user
+2. Assign WhatsApp assets + `whatsapp_business_messaging` permission
+3. Generate token → paste as `WHATSAPP_TOKEN`
+
+### Add a phone number
+
+- **Development:** use Meta's free test number (can message up to 5 registered test numbers)
+- **Production:** add your business phone number and complete Meta business verification
+
+### Update `.env`
+
+```env
+WHATSAPP_TOKEN=EAAxxxxxxx
+WHATSAPP_PHONE_NUMBER_ID=123456789012345
+WHATSAPP_VERIFY_TOKEN=getpower_verify_2026
+WHATSAPP_APP_SECRET=
+```
+
+`WHATSAPP_APP_SECRET` is optional (from App Settings → Basic).
+
+### Register test numbers (development only)
+
+WhatsApp → **API Setup** → **To** field → add your personal WhatsApp number as a test recipient.
+
+---
+
+## Step 4: Expose your server (HTTPS)
+
+Meta and Paystack require a **public HTTPS URL**. Your laptop is not reachable directly.
+
+### Option A — Local testing with ngrok (fastest)
+
+```powershell
+# Terminal 1: start the bot
+npm run dev
+
+# Terminal 2: expose port 3000
+ngrok http 3000
+```
+
+Copy the `https://xxxx.ngrok-free.app` URL. Your webhooks become:
+
+| Service | Webhook URL |
+|---------|-------------|
+| WhatsApp | `https://xxxx.ngrok-free.app/webhooks/whatsapp` |
+| Paystack | `https://xxxx.ngrok-free.app/webhooks/paystack` |
+
+> ngrok URL changes each restart on free tier. Update webhooks when it changes.
+
+Install ngrok: [https://ngrok.com/download](https://ngrok.com/download)
+
+### Option B — Production deploy (Railway)
+
+1. Push code to GitHub
+2. [https://railway.app](https://railway.app) → New Project → Deploy from GitHub
+3. Add **PostgreSQL** plugin → copy `DATABASE_URL` to env vars
+4. Add all `.env` variables in Railway dashboard
+5. Railway gives you a URL like `https://getpower-production.up.railway.app`
+
+---
+
+## Step 5: Configure webhooks
+
+### WhatsApp webhook
+
+1. Meta Developer → your app → **WhatsApp → Configuration**
+2. Click **Edit** on Webhook
+3. **Callback URL:** `https://YOUR_DOMAIN/webhooks/whatsapp`
+4. **Verify token:** same as `WHATSAPP_VERIFY_TOKEN` in `.env`
+5. Click **Verify and Save**
+6. Subscribe to webhook field: **`messages`**
+
+If verification fails:
+- Server must be running (`npm run dev`)
+- ngrok must be active
+- `WHATSAPP_VERIFY_TOKEN` must match exactly
+
+### Paystack webhook
+
+1. Paystack Dashboard → **Settings** → **API Keys & Webhooks**
+2. **Webhook URL:** `https://YOUR_DOMAIN/webhooks/paystack`
+3. Save
+
+Paystack sends `charge.success` events when customers pay.
+
+---
+
+## Step 6: Start the server
+
+```powershell
+npm run dev
+```
+
+Health check: open `http://localhost:3000/health` — should return `{"status":"ok"}`.
+
+---
+
+## Step 7: End-to-end test
+
+Run the setup check first:
+
+```powershell
+npm run setup:check
+```
+
+### Test 1 — WhatsApp bot responds
+
+1. Send **"hi"** to your WhatsApp business/test number
+2. Expect: welcome menu with Buy Electricity / Check Balance buttons
+
+### Test 2 — Natural language (AI)
+
+Send: `Buy 1000 naira prepaid for IKEDC meter YOUR_TEST_METER`
+
+Use a **VTpass sandbox test meter number** from their documentation.
+
+### Test 3 — Full purchase (sandbox)
+
+1. Tap **Buy Electricity** → select IKEDC → Prepaid
+2. Enter sandbox meter number
+3. Confirm customer name shown
+4. Select amount → **Pay via Transfer**
+5. Transfer exact amount to the Paystack account shown
+6. Expect: token delivered in WhatsApp within ~30 seconds
+
+### Test 4 — Wallet funding
+
+1. Tap **Fund Wallet**
+2. Transfer any amount to your dedicated virtual account
+3. Expect: balance update message
+
+---
+
+## Step 8: Go fully live
+
+When sandbox tests pass:
+
+| Setting | Change |
+|---------|--------|
+| `VTPASS_SANDBOX` | `false` |
+| `PAYSTACK_SECRET_KEY` | Switch to `sk_live_...` |
+| WhatsApp | Complete Meta business verification, use production phone number |
+| VTpass wallet | Fund with real Naira |
+| Deploy | Use Railway/Render with managed Postgres, not ngrok |
+
+---
+
+## Environment variables reference
+
+```env
+# Database
+DATABASE_URL=postgresql://getpower:getpower@localhost:5432/getpower
+
+# WhatsApp (Meta)
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_VERIFY_TOKEN=
+WHATSAPP_APP_SECRET=
+
+# Paystack
+PAYSTACK_SECRET_KEY=
+PAYSTACK_WEBHOOK_SECRET=
+
+# VTpass
+VTPASS_API_KEY=
+VTPASS_PUBLIC_KEY=
+VTPASS_SANDBOX=true
+
+# Server
+PORT=3000
+ADMIN_PHONE=234XXXXXXXXXX
+
+# AI (optional)
+AI_PROVIDER=auto
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.0-flash
+AI_ENABLED=true
+```
+
+`ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| Webhook verification fails | Server running? ngrok active? Verify token matches `.env`? |
+| Bot doesn't reply | Check Meta webhook subscribed to `messages`. Check server logs. |
+| "Meter verification failed" | Wrong sandbox meter? VTpass keys wrong? Wallet empty? |
+| Payment received, no token | Check Paystack webhook URL. Check server logs for VTpass errors. |
+| Gemini 429 quota error | Get `AIzaSy...` key from aistudio.google.com. Bot still works without AI. |
+| Database connection failed | `docker compose up -d` then `npm run db:push` |
+
+---
+
+## Quick command reference
+
+```powershell
+docker compose up -d          # Start PostgreSQL
+npm run db:push               # Create tables
+npm run setup:check           # Verify all credentials
+npm run dev                   # Start bot (development)
+npm run build && npm start    # Start bot (production)
+npx tsx scripts/test-gemini.ts  # Test AI parsing
+```
+
+---
+
+## Your current status
+
+Run this now to see what's left:
+
+```powershell
+npm run setup:check
+```
+
+Replace every `placeholder` value in `.env` with real credentials from the steps above.

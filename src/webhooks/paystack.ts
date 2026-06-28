@@ -1,0 +1,53 @@
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import {
+  parsePaystackWebhook,
+  verifyPaystackSignature,
+} from "../services/paystack.js";
+import { handlePaystackChargeSuccess } from "../services/electricity.js";
+import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
+
+interface PaystackRequest extends FastifyRequest {
+  rawBody?: string | Buffer;
+}
+
+export async function registerPaystackWebhook(app: FastifyInstance): Promise<void> {
+  app.post("/webhooks/paystack", async (request: PaystackRequest, reply) => {
+    const rawBody =
+      typeof request.rawBody === "string"
+        ? request.rawBody
+        : request.rawBody?.toString("utf8") ?? "";
+
+    const signature = request.headers["x-paystack-signature"] as string | undefined;
+
+    if (!rawBody || !verifyPaystackSignature(rawBody, signature)) {
+      return reply.status(401).send("Invalid signature");
+    }
+
+    reply.status(200).send("OK");
+
+    try {
+      const event = parsePaystackWebhook(rawBody);
+      const eventId = `${event.event}_${event.data.reference}_${event.data.amount}`;
+
+      if (await isWebhookProcessed(eventId, "paystack")) return;
+      const marked = await markWebhookProcessed(eventId, "paystack");
+      if (!marked) return;
+
+      if (event.event === "charge.success" && event.data.status === "success") {
+        const email = event.data.customer?.email ?? "";
+        const phoneFromEmail = email.endsWith("@getpower.app")
+          ? email.replace("@getpower.app", "")
+          : undefined;
+
+        await handlePaystackChargeSuccess({
+          reference: event.data.reference,
+          amount: event.data.amount,
+          phone: phoneFromEmail ?? (event.data.metadata?.phone as string | undefined),
+          metadata: event.data.metadata,
+        });
+      }
+    } catch (err) {
+      console.error("Paystack webhook error:", err);
+    }
+  });
+}

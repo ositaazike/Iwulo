@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ConversationState {
+  IDLE
+  SELECT_DISCO
+  SELECT_METER_TYPE
+  ENTER_METER
+  CONFIRM_METER
+  SELECT_TELCO
+  ENTER_RECIPIENT_PHONE
+  SELECT_DATA_PLAN
+  ENTER_AMOUNT
+  REVIEW_ORDER
+  FUND_WALLET
+  PROCESSING
+  KYC_ENTER_BVN
+  KYC_CONFIRM_DOB
+  KYC_CONFIRM_IDENTITY
+  KYC_SELECT_BANK
+  KYC_ENTER_ACCOUNT
+}
+
+enum KycStatus {
+  NONE
+  PHONE_MATCHED
+  BANK_VERIFIED
+}
+
+enum TransactionType {
+  WALLET_FUNDING
+  ELECTRICITY
+  AIRTIME
+  DATA
+}
+
+enum TransactionStatus {
+  PENDING
+  AWAITING_PAYMENT
+  PAID
+  PROCESSING
+  COMPLETED
+  FAILED
+  FAILED_VEND
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  phone                String                @unique
+  language             String                @default("en")
+  displayName          String?
+  paystackCustomerCode String?
+  dvaAccountNumber     String?
+  dvaBankName          String?
+  walletBalanceKobo    Int                   @default(0)
+  kycStatus            KycStatus             @default(NONE)
+  kycVerifiedAt        DateTime?
+  bvnHash              String?
+  bvnLast4             String?
+  kycMaskedName        String?
+  kycBankCode          String?
+  kycBankName          String?
+  kycBankAccountLast4  String?
+  marketingOptOut      Boolean               @default(false)
+  lastProactiveNudgeAt DateTime?
+  lastInboundAt        DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  sessions             ConversationSession[]
+  transactions         Transaction[]
+}
+
+model ConversationSession {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state     ConversationState @default(IDLE)
+  context   Json              @default("{}")
+  expiresAt DateTime
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Transaction {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference       String            @unique
+  type            TransactionType
+  status          TransactionStatus @default(PENDING)
+  amountKobo      Int
+  vtpassRequestId String?
+  token           String?
+  units           String?
+  metadata        Json              @default("{}")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([userId, createdAt])
+}
+
+model ProcessedWebhook {
+  id         String   @id @default(cuid())
+  externalId String   @unique
+  source     String
+  createdAt  DateTime @default(now())
+}

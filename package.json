@@ -1,0 +1,44 @@
+{
+  "name": "getpower",
+  "version": "1.0.0",
+  "description": "WhatsApp bot for Nigerian electricity bill payments",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "setup:check": "tsx scripts/check-setup.ts",
+    "setup:db": "docker compose up -d && npm run db:push",
+    "test:whatsapp": "tsx scripts/test-whatsapp.ts",
+    "send:whatsapp": "tsx scripts/send-test-message.ts",
+    "diagnose:whatsapp": "tsx scripts/diagnose-whatsapp.ts",
+    "subscribe:webhook": "tsx scripts/subscribe-webhook.ts",
+    "subscribe:waba": "tsx scripts/subscribe-waba.ts",
+    "check:token": "tsx scripts/check-token.ts",
+    "diagnose:inbound": "tsx scripts/diagnose-inbound.ts",
+    "fix:inbound": "tsx scripts/fix-inbound.ts"
+  },
+  "keywords": ["whatsapp", "electricity", "nigeria", "vtpass", "paystack"],
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "dotenv": "^16.5.0",
+    "fastify": "^5.3.3",
+    "fastify-raw-body": "^5.0.0",
+    "zod": "^3.25.56"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "prisma": "^6.9.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

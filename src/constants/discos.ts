@@ -1,0 +1,71 @@
+export interface Disco {
+  id: string;
+  name: string;
+  serviceId: string;
+  pilot?: boolean;
+}
+
+export const DISCOS: Disco[] = [
+  { id: "ikedc", name: "Ikeja Electric (IKEDC)", serviceId: "ikeja-electric", pilot: true },
+  { id: "ibedc", name: "Ibadan Electric (IBEDC)", serviceId: "ibadan-electric", pilot: true },
+  { id: "ekedc", name: "Eko Electric (EKEDC)", serviceId: "eko-electric" },
+  { id: "aedc", name: "Abuja Electric (AEDC)", serviceId: "abuja-electric" },
+  { id: "bedc", name: "Benin Electric (BEDC)", serviceId: "benin-electric" },
+  { id: "eedc", name: "Enugu Electric (EEDC)", serviceId: "enugu-electric" },
+  { id: "jed", name: "Jos Electric (JED)", serviceId: "jos-electric" },
+  { id: "kaedco", name: "Kaduna Electric (KAEDCO)", serviceId: "kaduna-electric" },
+  { id: "kedco", name: "Kano Electric (KEDCO)", serviceId: "kano-electric" },
+  { id: "phed", name: "Port Harcourt (PHED)", serviceId: "portharcourt-electric" },
+  { id: "yedc", name: "Yola Electric (YEDC)", serviceId: "yola-electric" },
+];
+
+export function getDiscoById(id: string): Disco | undefined {
+  return DISCOS.find((d) => d.id === id);
+}
+
+export function getDiscoByServiceId(serviceId: string): Disco | undefined {
+  return DISCOS.find((d) => d.serviceId === serviceId);
+}
+
+export type MeterType = "prepaid" | "postpaid";
+
+export type ProductType = "electricity" | "airtime" | "data";
+
+export interface SessionContext {
+  productType?: ProductType;
+  discoId?: string;
+  serviceId?: string;
+  discoName?: string;
+  telcoId?: string;
+  telcoName?: string;
+  recipientPhone?: string;
+  variationCode?: string;
+  planName?: string;
+  dataPlans?: Array<{ variationCode: string; name: string; amountKobo: number }>;
+  meterType?: MeterType;
+  meterNumber?: string;
+  customerName?: string;
+  customerAddress?: string;
+  amountKobo?: number;
+  pendingTransactionRef?: string;
+  paymentAccountNumber?: string;
+  paymentBankName?: string;
+  paymentMethod?: "link" | "transfer";
+  /** Transient — cleared after KYC completes. Never persisted on User. */
+  kycBvn?: string;
+  kycFirstName?: string;
+  kycLastName?: string;
+  kycDob?: string;
+  kycBankCode?: string;
+  kycBankName?: string;
+  kycPhoneMatched?: boolean;
+  kycBankLinkOnly?: boolean;
+  /** ISO timestamp — last inbound message from the customer. */
+  lastActivityAt?: string;
+  /** ISO timestamp — last idle navigation nudge sent for the current wait. */
+  lastNavigationNudgeAt?: string;
+}
+
+export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;
+
+export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;

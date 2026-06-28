@@ -1,0 +1,214 @@
+import "dotenv/config";
+
+interface Check {
+  name: string;
+  ok: boolean;
+  detail: string;
+  action?: string;
+}
+
+const checks: Check[] = [];
+
+function isSet(key: string, minLen = 3): boolean {
+  const v = process.env[key]?.trim();
+  return !!v && v.length >= minLen && !v.includes("placeholder");
+}
+
+function add(name: string, ok: boolean, detail: string, action?: string) {
+  checks.push({ name, ok, detail, action });
+}
+
+async function checkDatabase(): Promise<void> {
+  if (!process.env.DATABASE_URL) {
+    add("Database", false, "DATABASE_URL not set", "Set DATABASE_URL in .env");
+    return;
+  }
+
+  try {
+    const { PrismaClient } = await import("@prisma/client");
+    const prisma = new PrismaClient();
+    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$disconnect();
+    add("Database", true, "PostgreSQL connection OK");
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    add(
+      "Database",
+      false,
+      `Cannot connect: ${msg.slice(0, 120)}`,
+      "Run: docker compose up -d && npm run db:push"
+    );
+  }
+}
+
+async function checkPaystack(): Promise<void> {
+  const key = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (!key || key.includes("placeholder")) {
+    add("Paystack", false, "PAYSTACK_SECRET_KEY not configured", "Get key from paystack.com → Settings → API Keys");
+    return;
+  }
+
+  try {
+    const res = await fetch("https://api.paystack.co/balance", {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (res.ok) {
+      add("Paystack", true, "API key valid");
+    } else {
+      add("Paystack", false, `API returned ${res.status}`, "Check your secret key (sk_test_ or sk_live_)");
+    }
+  } catch (err) {
+    add("Paystack", false, "Network error reaching Paystack", "Check internet connection");
+  }
+}
+
+async function checkVtpass(): Promise<void> {
+  const apiKey = process.env.VTPASS_API_KEY?.trim();
+  const publicKey = process.env.VTPASS_PUBLIC_KEY?.trim();
+  if (!apiKey || apiKey.includes("placeholder") || !publicKey || publicKey.includes("placeholder")) {
+    add("VTpass", false, "VTPASS_API_KEY or VTPASS_PUBLIC_KEY not configured", "Get keys from vtpass.com → API");
+    return;
+  }
+
+  const sandbox = process.env.VTPASS_SANDBOX !== "false";
+  const base = sandbox ? "https://sandbox.vtpass.com" : "https://vtpass.com";
+
+  try {
+    const res = await fetch(`${base}/api/service-variations?serviceID=ikeja-electric`, {
+      headers: {
+        "api-key": apiKey,
+        "public-key": publicKey,
+      },
+    });
+    if (res.ok) {
+      add("VTpass", true, `API key valid (${sandbox ? "sandbox" : "live"})`);
+    } else {
+      add("VTpass", false, `API returned ${res.status}`, "Verify keys at vtpass.com; use sandbox for testing");
+    }
+  } catch (err) {
+    add("VTpass", false, "Network error reaching VTpass", "Check internet connection");
+  }
+}
+
+async function checkWhatsApp(): Promise<void> {
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
+
+  if (!token || token.includes("placeholder")) {
+    add("WhatsApp token", false, "WHATSAPP_TOKEN not configured", "Meta Developer → WhatsApp → API Setup → Generate token");
+  } else {
+    add("WhatsApp token", true, "Set");
+  }
+
+  if (!phoneId || phoneId.includes("placeholder")) {
+    add("WhatsApp phone ID", false, "WHATSAPP_PHONE_NUMBER_ID not configured", "Meta Developer → WhatsApp → API Setup → Phone number ID");
+  } else {
+    add("WhatsApp phone ID", true, "Set");
+  }
+
+  if (!verifyToken) {
+    add("WhatsApp verify token", false, "WHATSAPP_VERIFY_TOKEN not set", "Choose any secret string; same value goes in Meta webhook config");
+  } else {
+    add("WhatsApp verify token", true, "Set");
+  }
+
+  if (token && !token.includes("placeholder") && phoneId && !phoneId.includes("placeholder")) {
+    try {
+      const res = await fetch(`https://graph.facebook.com/v25.0/${phoneId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        add("WhatsApp API", true, "Token + phone number ID verified with Meta");
+      } else {
+        const body = await res.text();
+        add("WhatsApp API", false, `Meta API error ${res.status}`, body.slice(0, 100) || "Regenerate token in Meta dashboard");
+      }
+    } catch {
+      add("WhatsApp API", false, "Could not reach Meta Graph API", "Check internet connection");
+    }
+  }
+}
+
+function checkAi(): void {
+  const gemini = process.env.GEMINI_API_KEY?.trim();
+  const openai = process.env.OPENAI_API_KEY?.trim();
+  const enabled = process.env.AI_ENABLED !== "false";
+
+  if (!enabled) {
+    add("AI (optional)", true, "Disabled — rule-based parser active");
+    return;
+  }
+
+  if (gemini && !gemini.includes("placeholder")) {
+    const looksValid = gemini.startsWith("AIzaSy") || gemini.length > 20;
+    add(
+      "AI Gemini (optional)",
+      looksValid,
+      looksValid ? "Key configured" : "Key format may be wrong (expect AIzaSy... from aistudio.google.com)",
+      !looksValid ? "Get key from aistudio.google.com/apikey" : undefined
+    );
+  } else if (openai) {
+    add("AI OpenAI (optional)", true, "Key configured");
+  } else {
+    add("AI (optional)", true, "No LLM key — rule-based parser will handle messages");
+  }
+}
+
+function checkServer(): void {
+  const port = process.env.PORT ?? "3000";
+  add("Server port", true, `Will listen on port ${port}`);
+  add(
+    "Webhooks needed",
+    false,
+    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack`,
+    "Use ngrok http 3000 for local testing, or deploy to Railway/Render for production"
+  );
+}
+
+async function main() {
+  console.log("\nGetPower Go-Live Setup Check\n" + "=".repeat(40));
+
+  add("Database URL", isSet("DATABASE_URL"), isSet("DATABASE_URL") ? "Set" : "Missing");
+  await checkDatabase();
+  await checkWhatsApp();
+  await checkVtpass();
+  await checkPaystack();
+  checkAi();
+  checkServer();
+
+  let pass = 0;
+  let fail = 0;
+
+  for (const c of checks) {
+    const icon = c.ok ? "✓" : "✗";
+    console.log(`\n${icon} ${c.name}`);
+    console.log(`  ${c.detail}`);
+    if (c.action) console.log(`  → ${c.action}`);
+    if (c.ok) pass++;
+    else fail++;
+  }
+
+  const requiredFails = checks.filter(
+    (c) =>
+      !c.ok &&
+      !c.name.includes("optional") &&
+      !c.name.includes("Webhooks")
+  ).length;
+
+  console.log("\n" + "=".repeat(40));
+  console.log(`Results: ${pass} passed, ${fail} issues`);
+  if (requiredFails === 0) {
+    console.log("\nCore services look ready. Configure webhooks and run: npm run dev");
+  } else {
+    console.log(`\n${requiredFails} required item(s) need attention before go-live.`);
+    console.log("See GO-LIVE.md for step-by-step instructions.\n");
+  }
+
+  process.exit(requiredFails > 0 ? 1 : 0);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
