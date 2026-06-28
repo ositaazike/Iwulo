@@ -68,7 +68,11 @@ export interface SessionContext {
   kycBankName?: string;
   kycPhoneMatched?: boolean;
   kycBankLinkOnly?: boolean;
-  /** ISO timestamp — last inbound message from the customer. */
+  onboardingStep?: number;
+  kycStep?: number;
+  kycTotalSteps?: number;
+  collectionNote?: string;
+  pendingCollectionRef?: string;
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;

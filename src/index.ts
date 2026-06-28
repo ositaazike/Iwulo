@@ -5,6 +5,7 @@ import { prisma, disconnectDb } from "./db/client.js";
 import { registerWhatsAppWebhook } from "./webhooks/whatsapp.js";
 import { registerPaystackWebhook } from "./webhooks/paystack.js";
 import { registerLegalRoutes } from "./routes/legal.js";
+import { registerCollectionQrRoutes } from "./routes/collection-qr.js";
 import { startNavigationIdleChecker } from "./bot/navigation-idle.js";
 import { startProactiveNudgeChecker } from "./jobs/proactive-nudges.js";
 
@@ -28,6 +29,7 @@ async function start() {
   await registerWhatsAppWebhook(app);
   await registerPaystackWebhook(app);
   await registerLegalRoutes(app);
+  await registerCollectionQrRoutes(app);
 
   await app.listen({ port: env.PORT, host: "0.0.0.0" });
   console.log(`GetPower server running on port ${env.PORT}`);

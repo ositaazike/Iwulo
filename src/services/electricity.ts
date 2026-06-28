@@ -450,6 +450,9 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.EDUCATION) {
       const { processEducationPayment } = await import("./education.js");
       await processEducationPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.COLLECTION) {
+      const { completeCollection } = await import("./collection.js");
+      await completeCollection(reference, amountKobo);
     } else if (
       tx.type === TransactionType.WALLET_FUNDING &&
       tx.status !== TransactionStatus.COMPLETED

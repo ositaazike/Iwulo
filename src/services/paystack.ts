@@ -22,6 +22,8 @@ interface ChargeData {
   account_number?: string;
   bank?: { name: string; slug: string };
   account_expires_at?: string;
+  qr_code?: string;
+  url?: string;
 }
 
 function paystackHeaders(): Record<string, string> {
@@ -107,6 +109,28 @@ export async function initializePaymentLink(params: {
     body
   );
   return response.data;
+}
+
+export async function initializeVisaQrCharge(params: {
+  email: string;
+  amountKobo: number;
+  reference: string;
+  metadata?: Record<string, unknown>;
+}): Promise<ChargeData> {
+  const response = await paystackRequest<ChargeData>("POST", "/charge", {
+    email: params.email,
+    amount: params.amountKobo,
+    reference: params.reference,
+    currency: "NGN",
+    metadata: params.metadata,
+    qr: { provider: "visa" },
+  });
+  return response.data;
+}
+
+export async function generateCheckoutQrPng(checkoutUrl: string): Promise<Buffer> {
+  const QRCode = await import("qrcode");
+  return QRCode.toBuffer(checkoutUrl, { type: "png", margin: 2, width: 512 });
 }
 
 export async function initializeBankTransferCharge(params: {

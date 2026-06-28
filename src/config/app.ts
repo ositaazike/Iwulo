@@ -19,3 +19,7 @@ export function termsUrl(): string {
 export function privacyUrl(): string {
   return `${publicBaseUrl()}/legal/privacy`;
 }
+
+export function collectionQrUrl(reference: string): string {
+  return `${publicBaseUrl()}/pay/qr/${encodeURIComponent(reference)}`;
+}

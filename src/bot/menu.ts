@@ -25,6 +25,11 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       description: t(lang, "menuDescSell"),
     },
     {
+      id: MENU_ACTIONS.COLLECT_PAYMENT,
+      title: t(lang, "collectPayment"),
+      description: t(lang, "menuDescCollect"),
+    },
+    {
       id: MENU_ACTIONS.BUY_ELECTRICITY,
       title: t(lang, "buyElectricityShort"),
       description: t(lang, "menuDescElectricity"),
@@ -112,6 +117,7 @@ export async function routeMenuAction(
   rawInput: string,
   handlers: {
     startSellAirtimeFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
+    startCollectFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startAirtimeFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startDataFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startEducationFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
@@ -133,6 +139,10 @@ export async function routeMenuAction(
 
   if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
     await handlers.startSellAirtimeFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.COLLECT_PAYMENT || inputMatchesIntent(input, "collect")) {
+    await handlers.startCollectFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {

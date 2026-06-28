@@ -6,6 +6,7 @@ import { DISCOS, getDiscoById, type SessionContext } from "../constants/discos.j
 export const AI_INTENTS = [
   "buy_electricity",
   "fund_wallet",
+  "collect_payment",
   "check_balance",
   "history",
   "help",
@@ -104,11 +105,11 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}
 
-Supported intents: buy_electricity, fund_wallet, check_balance, history, help, cancel, confirm, unknown.
+Supported intents: buy_electricity, fund_wallet, collect_payment, check_balance, history, help, cancel, confirm, unknown.
 
 DISCO ids (use exactly these): ${discoList}
 
-Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter.
+Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment.
 
 Rules:
 - Never invent meter numbers. Only extract numbers explicitly in the message.
@@ -139,6 +140,34 @@ export function ruleBasedInterpret(
   }
   if (/\b(fund|top up|topup|add money|deposit)\b.*\b(wallet)?\b/i.test(lower) || lower === "fund wallet") {
     return { intent: "fund_wallet", confidence: 0.85 };
+  }
+  const isCollectIntent =
+    /\b(invoice|collect payment|collect|receive payment|payment link|qr code|receive money|generate invoice)\b/i.test(
+      lower
+    );
+  if (isCollectIntent) {
+    let collectAmount: number | undefined;
+    const amountPatterns = [
+      /(?:₦|ngn|n)\s*([\d,]+(?:\.\d{1,2})?)\s*(?:k|thousand)?/i,
+      /\b([\d,]+)\s*(?:k|thousand)\b/i,
+      /\b(?:invoice|collect|receive)\s*(?:for|of)?\s*(?:₦|ngn|n)?\s*([\d,]+)/i,
+    ];
+    for (const pattern of amountPatterns) {
+      const m = lower.match(pattern);
+      if (m) {
+        let val = parseFloat(m[1].replace(/,/g, ""));
+        if (/k|thousand/.test(m[0]) && val < 1000) val *= 1000;
+        if (val >= 100) {
+          collectAmount = val;
+          break;
+        }
+      }
+    }
+    return {
+      intent: "collect_payment",
+      amountNaira: collectAmount,
+      confidence: collectAmount ? 0.9 : 0.85,
+    };
   }
   if (/\b(history|transactions|receipt|last token|previous purchase)\b/i.test(lower)) {
     return { intent: "history", confidence: 0.85 };
@@ -205,6 +234,9 @@ export function ruleBasedInterpret(
 
   if (state === ConversationState.ENTER_METER && meterNumber) {
     return { intent: "buy_electricity", meterNumber, confidence: 0.9 };
+  }
+  if (state === ConversationState.COLLECT_ENTER_AMOUNT && amountNaira) {
+    return { intent: "collect_payment", amountNaira, confidence: 0.9 };
   }
   if (state === ConversationState.ENTER_AMOUNT && amountNaira) {
     return { intent: "buy_electricity", amountNaira, confidence: 0.9 };

@@ -48,6 +48,11 @@ import {
 
 } from "./router.js";
 
+import {
+  startCollectFlow,
+  createCollectInvoiceFromAmount,
+} from "./collection-router.js";
+
 import { MENU_ACTIONS, DISCO_LIST_PREFIX } from "./states.js";
 
 
@@ -137,6 +142,32 @@ export async function tryAiNavigation(
     case "fund_wallet":
 
       await handleFundWalletFlow(phone, user, session.id);
+
+      return true;
+
+
+
+    case "collect_payment":
+
+      if (ai.amountNaira && ai.amountNaira >= 100) {
+
+        await createCollectInvoiceFromAmount(
+
+          phone,
+
+          user,
+
+          session.id,
+
+          Math.round(ai.amountNaira * 100)
+
+        );
+
+        return true;
+
+      }
+
+      await startCollectFlow(phone, user, session.id);
 
       return true;
 

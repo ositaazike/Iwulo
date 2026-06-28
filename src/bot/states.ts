@@ -31,11 +31,16 @@ export const MENU_ACTIONS = {
   PAYOUT_BANK: "payout_bank",
   AIRTIME_SENT: "airtime_sent",
   ONBOARDING_CONTINUE: "onboarding_continue",
+  ONBOARDING_NEXT: "onboarding_next",
+  ONBOARDING_TERMS: "onboarding_terms",
+  ONBOARDING_PRIVACY: "onboarding_privacy",
   VERIFY_ACCOUNT: "verify_account",
   KYC_CONFIRM_YES: "kyc_confirm_yes",
   KYC_CONFIRM_NO: "kyc_confirm_no",
   CONFIRM_PAY: "confirm_pay",
   USE_MY_NUMBER: "use_my_number",
+  COLLECT_PAYMENT: "collect_payment",
+  COLLECT_NEW: "collect_new",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";

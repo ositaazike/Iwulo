@@ -1,69 +1,123 @@
-import type { User } from "@prisma/client";
-import { prisma } from "../db/client.js";
+import { ConversationState, type User } from "@prisma/client";
+import type { SessionContext } from "../constants/discos.js";
 import { privacyUrl, termsUrl } from "../config/app.js";
-import { getUserLanguage, t, type Language } from "../i18n/index.js";
-import { sendButtons } from "../services/whatsapp.js";
+import { updateSession, resetSession, getSession, getContext } from "../db/session.js";
+import { completeOnboarding, needsOnboarding } from "./onboarding-store.js";
+import { getUserLanguage, t } from "../i18n/index.js";
+import { sendButtons, sendList, sendText } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
+import { stepHeader, withTrustFooter } from "./progress-ui.js";
 import { MENU_ACTIONS } from "./states.js";
 
-export function needsOnboarding(user: User): boolean {
-  return !user.onboardingCompletedAt;
+export { needsOnboarding, completeOnboarding } from "./onboarding-store.js";
+
+const ONBOARDING_STEPS = 2;
+
+async function finishOnboarding(phone: string, user: User, sessionId: string): Promise<User> {
+  const updated = await completeOnboarding(user.id);
+  await resetSession(sessionId);
+  const { sendMainMenuToUser } = await import("./menu.js");
+  await sendMainMenuToUser(phone, updated);
+  return updated;
 }
 
-export async function completeOnboarding(userId: string): Promise<User> {
-  return prisma.user.update({
-    where: { id: userId },
-    data: { onboardingCompletedAt: new Date() },
-  });
-}
-
-export async function sendOnboarding(phone: string, user: User) {
+export async function sendOnboardingWelcome(phone: string, user: User) {
   const lang = getUserLanguage(user);
   const name = firstNameFromProfile(user.displayName);
+  const header = stepHeader(lang, "onboardingWelcomeTitle", 1, ONBOARDING_STEPS);
   const body = name
-    ? t(lang, "onboardingIntroPersonal", {
-        name,
-        termsUrl: termsUrl(),
-        privacyUrl: privacyUrl(),
-      })
-    : t(lang, "onboardingIntroGeneric", {
-        termsUrl: termsUrl(),
-        privacyUrl: privacyUrl(),
-      });
+    ? t(lang, "onboardingWelcomePersonal", { name })
+    : t(lang, "onboardingWelcomeGeneric");
 
-  await sendButtons(phone, body, [
-    { id: MENU_ACTIONS.ONBOARDING_CONTINUE, title: t(lang, "onboardingContinue") },
+  await sendButtons(phone, `${header}\n\n${body}`, [
+    { id: MENU_ACTIONS.ONBOARDING_NEXT, title: t(lang, "onboardingNext") },
   ]);
+}
+
+export async function sendOnboardingConsent(phone: string, user: User) {
+  const lang = getUserLanguage(user);
+  const header = stepHeader(lang, "onboardingConsentTitle", 2, ONBOARDING_STEPS);
+  const body = withTrustFooter(lang, t(lang, "onboardingConsentBody"), "onboardingTrustFooter");
+  const disclaimer = t(lang, "onboardingConsentDisclaimer");
+
+  await sendList(
+    phone,
+    `${header}\n\n${body}\n\n${disclaimer}`,
+    t(lang, "onboardingReview"),
+    [
+      {
+        title: t(lang, "onboardingLegalSection"),
+        rows: [
+          {
+            id: MENU_ACTIONS.ONBOARDING_TERMS,
+            title: t(lang, "onboardingTermsRow"),
+            description: t(lang, "menuDescTerms"),
+          },
+          {
+            id: MENU_ACTIONS.ONBOARDING_PRIVACY,
+            title: t(lang, "onboardingPrivacyRow"),
+            description: t(lang, "menuDescPrivacy"),
+          },
+          {
+            id: MENU_ACTIONS.ONBOARDING_CONTINUE,
+            title: t(lang, "onboardingContinue"),
+            description: t(lang, "menuDescAgreeContinue"),
+          },
+        ],
+      },
+    ]
+  );
+}
+
+export async function startOnboarding(phone: string, user: User, sessionId: string, context: SessionContext) {
+  await updateSession(sessionId, {
+    state: ConversationState.ONBOARDING,
+    context: { ...context, onboardingStep: 1 },
+  });
+  await sendOnboardingWelcome(phone, user);
 }
 
 export async function handleOnboarding(
   phone: string,
   user: User,
   sessionId: string,
-  rawInput: string
+  rawInput: string,
+  step: number
 ): Promise<User | null> {
   const lang = getUserLanguage(user);
+  const input = rawInput.trim();
 
-  if (rawInput === MENU_ACTIONS.ONBOARDING_CONTINUE) {
-    const updated = await completeOnboarding(user.id);
-    const { resetSession } = await import("../db/session.js");
-    const { sendMainMenuToUser } = await import("./menu.js");
-    await resetSession(sessionId);
-    await sendMainMenuToUser(phone, updated);
-    return updated;
+  if (input === MENU_ACTIONS.ONBOARDING_TERMS) {
+    await sendText(phone, t(lang, "onboardingLegalLinks", { termsUrl: termsUrl(), privacyUrl: privacyUrl() }));
+    await sendOnboardingConsent(phone, user);
+    return null;
   }
 
-  if (rawInput.toLowerCase().includes("terms") || rawInput.toLowerCase().includes("privacy")) {
-    const { sendText } = await import("../services/whatsapp.js");
-    await sendText(
-      phone,
-      t(lang, "onboardingLegalLinks", {
-        termsUrl: termsUrl(),
-        privacyUrl: privacyUrl(),
-      })
-    );
+  if (input === MENU_ACTIONS.ONBOARDING_PRIVACY) {
+    await sendText(phone, t(lang, "onboardingPrivacyLink", { privacyUrl: privacyUrl() }));
+    await sendOnboardingConsent(phone, user);
+    return null;
   }
 
-  await sendOnboarding(phone, user);
+  if (step === 1 && input === MENU_ACTIONS.ONBOARDING_NEXT) {
+    const session = await getSession(user.id);
+    const ctx = getContext(session);
+    await updateSession(sessionId, {
+      state: ConversationState.ONBOARDING,
+      context: { ...ctx, onboardingStep: 2 },
+    });
+    await sendOnboardingConsent(phone, user);
+    return null;
+  }
+
+  if (step >= 2 && input === MENU_ACTIONS.ONBOARDING_CONTINUE) {
+    return finishOnboarding(phone, user, sessionId);
+  }
+
+  if (step === 1) {
+    await sendOnboardingWelcome(phone, user);
+  } else {
+    await sendOnboardingConsent(phone, user);
+  }
   return null;
 }

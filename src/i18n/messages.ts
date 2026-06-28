@@ -23,10 +23,25 @@ export type MessageKey =
   | "menuDescLanguage"
   | "menuDescMainMenu"
   | "buyElectricityShort"
-  | "onboardingIntroPersonal"
-  | "onboardingIntroGeneric"
+  | "onboardingWelcomeTitle"
+  | "onboardingWelcomePersonal"
+  | "onboardingWelcomeGeneric"
+  | "onboardingNext"
+  | "onboardingConsentTitle"
+  | "onboardingConsentBody"
+  | "onboardingTrustFooter"
+  | "onboardingConsentDisclaimer"
+  | "onboardingReview"
+  | "onboardingLegalSection"
+  | "onboardingTermsRow"
+  | "onboardingPrivacyRow"
+  | "menuDescTerms"
+  | "menuDescPrivacy"
+  | "menuDescAgreeContinue"
   | "onboardingContinue"
   | "onboardingLegalLinks"
+  | "onboardingPrivacyLink"
+  | "trustFooter"
   | "tip"
   | "navigationHint"
   | "navigationPrompt"
@@ -170,6 +185,8 @@ export type MessageKey =
   | "nudgeSpendTipUp"
   | "marketingOptOutConfirm"
   | "verifyAccount"
+  | "kycFlowTitle"
+  | "kycTrustFooter"
   | "kycIntro"
   | "kycEnterBvn"
   | "kycInvalidBvn"
@@ -225,7 +242,21 @@ export type MessageKey =
   | "airtimeSellBankPending"
   | "airtimeSellRejected"
   | "airtimeSellPaidBank"
-  | "airtimeSellBankFailedWallet";
+  | "airtimeSellBankFailedWallet"
+  | "collectPayment"
+  | "menuDescCollect"
+  | "collectEnterAmount"
+  | "collectCustomAmountHint"
+  | "collectInvalidAmount"
+  | "collectMinAmount"
+  | "collectQrCaption"
+  | "collectCheckoutFallback"
+  | "collectShareHint"
+  | "collectNewAmount"
+  | "collectCancelInvoice"
+  | "collectKycRequired"
+  | "collectionPaid"
+  | "collectionExpired";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -255,12 +286,29 @@ const en: Catalog = {
   menuDescLanguage: "Change language",
   menuDescMainMenu: "Back to services",
   buyElectricityShort: "Electricity",
-  onboardingIntroPersonal:
-    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\nWe work with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers.\n\nTerms: {termsUrl}\nPrivacy: {privacyUrl}\n\nTap *Continue* to agree and get started.",
-  onboardingIntroGeneric:
-    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\nWe work with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers.\n\nTerms: {termsUrl}\nPrivacy: {privacyUrl}\n\nTap *Continue* to agree and get started.",
+  onboardingWelcomeTitle: "Complete onboarding",
+  onboardingWelcomePersonal:
+    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout",
+  onboardingWelcomeGeneric:
+    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout",
+  onboardingNext: "Next",
+  onboardingConsentTitle: "Complete onboarding",
+  onboardingConsentBody:
+    "GetPower works with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers. Transactions are wallet-secured, protected by multiple layers of security, and your data is handled in line with NDPC requirements.",
+  onboardingTrustFooter: "GetPower — secure bills & payments on WhatsApp.",
+  onboardingConsentDisclaimer:
+    "By tapping *Continue*, you agree to our Terms of Service and Privacy Policy.",
+  onboardingReview: "Review",
+  onboardingLegalSection: "Legal",
+  onboardingTermsRow: "Terms of Service",
+  onboardingPrivacyRow: "Privacy Policy",
+  menuDescTerms: "Read our terms",
+  menuDescPrivacy: "Read our privacy policy",
+  menuDescAgreeContinue: "Agree and get started",
   onboardingContinue: "Continue",
   onboardingLegalLinks: "Terms: {termsUrl}\nPrivacy: {privacyUrl}",
+  onboardingPrivacyLink: "Privacy Policy: {privacyUrl}",
+  trustFooter: "Managed by GetPower. Secure payments on WhatsApp.",
   tip: 'Type *menu* anytime. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
   navigationHint: "Type *menu* or *cancel*.",
   navigationPrompt: "Type *menu* to go back.",
@@ -429,6 +477,8 @@ const en: Catalog = {
   marketingOptOutConfirm:
     "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
   verifyAccount: "Verify Account",
+  kycFlowTitle: "Account details",
+  kycTrustFooter: "GetPower is NDPC-compliant — your personal data is protected.",
   kycIntro: "*Verify account*\n\nLink BVN + bank to fund wallet and sell airtime.",
   kycEnterBvn: "Enter your *11-digit BVN* (Bank Verification Number):",
   kycInvalidBvn: "Invalid BVN. Enter exactly *11 digits*, or type *cancel*.",
@@ -495,6 +545,20 @@ const en: Catalog = {
   airtimeSellRejected: "Sell cancelled · {face} · Ref {ref}",
   airtimeSellPaidBank: "Paid *{payout}* to bank · Ref {ref}",
   airtimeSellBankFailedWallet: "Bank failed — *{payout}* added to wallet · Ref {ref}",
+  collectPayment: "Collect payment",
+  menuDescCollect: "QR invoice for customers",
+  collectEnterAmount: "*Collect payment*\n\nHow much should the customer pay? Pick an amount or type e.g. *5000*.",
+  collectCustomAmountHint: "Type the amount in Naira (e.g. *3500*). Minimum ₦100.",
+  collectInvalidAmount: "Invalid amount. Enter at least *₦100*, or pick from the list.",
+  collectMinAmount: "Minimum collection is *{min}*.",
+  collectQrCaption: "*{amount}* · Ref {ref}\n\nCustomer scans with their bank app. Expires in 30 min.",
+  collectCheckoutFallback: "Or pay here:\n{url}",
+  collectShareHint: "Show this QR to your customer. You'll get a receipt when they pay.",
+  collectNewAmount: "New amount",
+  collectCancelInvoice: "Cancel invoice",
+  collectKycRequired: "Verify your account first to receive payments into your wallet.",
+  collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
+  collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",
 };
 
 const yo: Catalog = {

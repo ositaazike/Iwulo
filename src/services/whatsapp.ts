@@ -49,7 +49,12 @@ async function sendPayload(to: string, payload: Record<string, unknown>): Promis
 
   if (!res.ok) {
     const errText = await res.text();
-    console.error("WhatsApp send failed:", res.status, errText);
+    console.error("WhatsApp send failed:", res.status, "to:", to, errText);
+    if (errText.includes("131030")) {
+      console.error(
+        "→ Number not in Meta test recipient list. Add it in Meta → WhatsApp → API Setup → Manage phone number list (max 5 in dev mode)."
+      );
+    }
     throw new Error(`WhatsApp API error: ${res.status}`);
   }
 }
@@ -58,6 +63,16 @@ export async function sendText(to: string, text: string): Promise<void> {
   await sendPayload(to, {
     type: "text",
     text: { body: text },
+  });
+}
+
+export async function sendImage(to: string, imageUrl: string, caption?: string): Promise<void> {
+  const image: Record<string, unknown> = { link: imageUrl };
+  if (caption) image.caption = caption.slice(0, 1024);
+
+  await sendPayload(to, {
+    type: "image",
+    image,
   });
 }
 

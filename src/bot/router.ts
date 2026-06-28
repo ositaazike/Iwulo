@@ -67,6 +67,11 @@ import {
   handleSelectSellPayout,
   handleAwaitingAirtimeTransfer,
 } from "./airtime-sell-router.js";
+import {
+  startCollectFlow,
+  handleCollectAmount,
+  createCollectInvoiceFromAmount,
+} from "./collection-router.js";
 import { handleAdminCommand } from "./admin-commands.js";
 import {
   formatAddressLine,
@@ -83,7 +88,7 @@ import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } fr
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
 import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
-import { needsOnboarding, handleOnboarding } from "./onboarding.js";
+import { needsOnboarding, handleOnboarding, startOnboarding } from "./onboarding.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import { canFundWallet } from "../services/kyc.js";
@@ -181,6 +186,7 @@ async function handleIdle(
 
   const handled = await routeMenuAction(phone, user, sessionId, input, {
     startSellAirtimeFlow,
+    startCollectFlow,
     startAirtimeFlow,
     startDataFlow,
     startEducationFlow,
@@ -841,7 +847,13 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
     if (code) {
       user = (await syncLanguageFromMessage(phone, user, rawInput, { notify: true })).user;
       if (needsOnboarding(user)) {
-        await handleOnboarding(phone, user, session.id, rawInput);
+        const ctx = getContext(session);
+        const step = ctx.onboardingStep ?? 1;
+        if (session.state !== ConversationState.ONBOARDING) {
+          await startOnboarding(phone, user, session.id, ctx);
+        } else {
+          await handleOnboarding(phone, user, session.id, rawInput, step);
+        }
       } else {
         await sendMainMenu(phone, user);
       }
@@ -850,8 +862,13 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   }
 
   if (needsOnboarding(user)) {
-    await updateSession(session.id, { state: ConversationState.ONBOARDING });
-    await handleOnboarding(phone, user, session.id, rawInput);
+    const ctx = getContext(session);
+    const step = ctx.onboardingStep ?? 1;
+    if (session.state !== ConversationState.ONBOARDING) {
+      await startOnboarding(phone, user, session.id, ctx);
+    } else {
+      await handleOnboarding(phone, user, session.id, rawInput, step);
+    }
     return;
   }
 
@@ -878,11 +895,17 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   try {
     switch (session.state) {
-      case ConversationState.ONBOARDING:
-        await handleOnboarding(phone, user, session.id, rawInput);
+      case ConversationState.ONBOARDING: {
+        const step = context.onboardingStep ?? 1;
+        const updated = await handleOnboarding(phone, user, session.id, rawInput, step);
+        if (updated) user = updated;
         break;
+      }
       case ConversationState.IDLE:
         await handleIdle(phone, user, session.id, msg);
+        break;
+      case ConversationState.COLLECT_ENTER_AMOUNT:
+        await handleCollectAmount(phone, user, session.id, msg, context);
         break;
       case ConversationState.SELECT_DISCO:
         await handleSelectDisco(phone, user, session.id, msg);

@@ -18,7 +18,10 @@ import {
 import { sendButtons, sendList, sendText, type InboundMessage } from "../services/whatsapp.js";
 import { formatNaira } from "../utils/helpers.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
+import { stepHeader, withTrustFooter } from "./progress-ui.js";
 import { BANK_LIST_PREFIX, MENU_ACTIONS } from "./states.js";
+
+const KYC_STEPS = 4;
 
 function langOf(user: User): Language {
   return getUserLanguage(user);
@@ -28,7 +31,20 @@ function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
 }
 
-async function sendBankList(phone: string, user: User) {
+function kycScreen(
+  lang: Language,
+  step: number,
+  body: string,
+  total: number = KYC_STEPS
+): string {
+  return withTrustFooter(
+    lang,
+    `${stepHeader(lang, "kycFlowTitle", step, total)}\n\n${body}`,
+    "kycTrustFooter"
+  );
+}
+
+async function sendBankList(phone: string, user: User, step: number, total: number) {
   const lang = langOf(user);
   const banks = await listNigerianBanks();
   const popularCodes = new Set(["058", "057", "011", "033", "044", "032", "035", "214", "100004", "999992"]);
@@ -52,35 +68,52 @@ async function sendBankList(phone: string, user: User) {
     });
   }
 
-  await sendList(phone, t(lang, "selectBank"), t(lang, "chooseBank"), sections);
+  await sendList(
+    phone,
+    kycScreen(lang, step, t(lang, "kycLinkBankPrompt"), total),
+    t(lang, "chooseBank"),
+    sections
+  );
 }
 
-async function promptBankStep(phone: string, user: User, sessionId: string, context: SessionContext) {
+async function promptBankStep(
+  phone: string,
+  user: User,
+  sessionId: string,
+  context: SessionContext,
+  step = 3
+) {
+  const total = context.kycTotalSteps ?? KYC_STEPS;
   await updateSession(sessionId, {
     state: ConversationState.KYC_SELECT_BANK,
-    context,
+    context: { ...context, kycStep: step, kycTotalSteps: total },
   });
-  await sendText(phone, t(langOf(user), "kycLinkBankPrompt"));
-  await sendBankList(phone, user);
+  await sendBankList(phone, user, step, total);
 }
 
 async function promptIdentityConfirm(
   phone: string,
   user: User,
   sessionId: string,
-  context: SessionContext
+  context: SessionContext,
+  step = 2
 ) {
   const lang = langOf(user);
   const masked = maskName(context.kycFirstName ?? "", context.kycLastName ?? "");
+  const total = context.kycTotalSteps ?? KYC_STEPS;
   await updateSession(sessionId, {
     state: ConversationState.KYC_CONFIRM_IDENTITY,
-    context,
+    context: { ...context, kycStep: step, kycTotalSteps: total },
   });
-  await sendButtons(phone, t(lang, "kycConfirmIdentity", { name: masked }), [
-    { id: MENU_ACTIONS.KYC_CONFIRM_YES, title: t(lang, "kycYesThatsMe") },
-    { id: MENU_ACTIONS.KYC_CONFIRM_NO, title: t(lang, "kycNotMe") },
-    { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
-  ]);
+  await sendButtons(
+    phone,
+    kycScreen(lang, step, t(lang, "kycConfirmIdentity", { name: masked }), total),
+    [
+      { id: MENU_ACTIONS.KYC_CONFIRM_YES, title: t(lang, "kycYesThatsMe") },
+      { id: MENU_ACTIONS.KYC_CONFIRM_NO, title: t(lang, "kycNotMe") },
+      { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+    ]
+  );
 }
 
 export async function startKycFlow(phone: string, user: User, sessionId: string) {
@@ -101,18 +134,17 @@ export async function startKycFlow(phone: string, user: User, sessionId: string)
   if (user.kycStatus === KycStatus.PHONE_MATCHED) {
     await updateSession(sessionId, {
       state: ConversationState.KYC_ENTER_BVN,
-      context: { kycPhoneMatched: true, kycBankLinkOnly: true },
+      context: { kycPhoneMatched: true, kycBankLinkOnly: true, kycStep: 1, kycTotalSteps: 3 },
     });
-    await sendText(phone, t(lang, "kycEnterBvnForBank"));
+    await sendText(phone, kycScreen(lang, 1, t(lang, "kycEnterBvnForBank"), 3));
     return;
   }
 
   await updateSession(sessionId, {
     state: ConversationState.KYC_ENTER_BVN,
-    context: { kycPhoneMatched: false },
+    context: { kycPhoneMatched: false, kycStep: 1, kycTotalSteps: KYC_STEPS },
   });
-  await sendText(phone, t(lang, "kycIntro"));
-  await sendText(phone, t(lang, "kycEnterBvn"));
+  await sendText(phone, kycScreen(lang, 1, t(lang, "kycEnterBvn")));
 }
 
 export async function handleKycEnterBvn(
@@ -133,7 +165,8 @@ export async function handleKycEnterBvn(
   }
 
   if (!isValidBvn(input)) {
-    await sendText(phone, t(lang, "kycInvalidBvn"));
+    const total = context.kycTotalSteps ?? KYC_STEPS;
+    await sendText(phone, kycScreen(lang, context.kycStep ?? 1, t(lang, "kycInvalidBvn"), total));
     return;
   }
 
@@ -148,6 +181,7 @@ export async function handleKycEnterBvn(
       kycLastName: resolved.last_name,
       kycDob: resolved.dob,
       kycPhoneMatched: phonesMatch(user.phone, resolved.mobile),
+      kycTotalSteps: context.kycTotalSteps ?? KYC_STEPS,
     };
 
     if (context.kycBankLinkOnly) {
@@ -155,21 +189,20 @@ export async function handleKycEnterBvn(
         await sendText(phone, t(lang, "kycBvnFailed"));
         return;
       }
-      await promptBankStep(phone, user, sessionId, nextContext);
+      await promptBankStep(phone, user, sessionId, nextContext, 2);
       return;
     }
 
     if (nextContext.kycPhoneMatched) {
-      await promptIdentityConfirm(phone, user, sessionId, nextContext);
+      await promptIdentityConfirm(phone, user, sessionId, nextContext, 2);
       return;
     }
 
     await updateSession(sessionId, {
       state: ConversationState.KYC_CONFIRM_DOB,
-      context: nextContext,
+      context: { ...nextContext, kycStep: 2 },
     });
-    await sendText(phone, t(lang, "kycPhoneMismatch"));
-    await sendText(phone, t(lang, "kycEnterDob"));
+    await sendText(phone, kycScreen(lang, 2, `${t(lang, "kycPhoneMismatch")}\n\n${t(lang, "kycEnterDob")}`));
   } catch (err) {
     console.error("BVN resolve failed:", err);
     await sendText(phone, t(lang, "kycBvnFailed"));
@@ -194,12 +227,13 @@ export async function handleKycConfirmDob(
   }
 
   if (!context.kycDob || !dobMatches(input, context.kycDob)) {
-    await sendText(phone, t(lang, "kycDobMismatch"));
+    const total = context.kycTotalSteps ?? KYC_STEPS;
+    await sendText(phone, kycScreen(lang, context.kycStep ?? 2, t(lang, "kycDobMismatch"), total));
     return;
   }
 
   context.kycPhoneMatched = true;
-  await promptIdentityConfirm(phone, user, sessionId, context);
+  await promptIdentityConfirm(phone, user, sessionId, context, 3);
 }
 
 export async function handleKycConfirmIdentity(
@@ -238,7 +272,8 @@ export async function handleKycConfirmIdentity(
       lastName: context.kycLastName,
     });
     await sendText(phone, t(lang, "kycPhoneVerified"));
-    await promptBankStep(phone, user, sessionId, context);
+    const bankStep = (context.kycStep ?? 2) + 1;
+    await promptBankStep(phone, user, sessionId, context, bankStep);
   } catch (err) {
     console.error("KYC phone match save failed:", err);
     await sendText(phone, t(lang, "errorGeneric"));
@@ -254,6 +289,8 @@ export async function handleKycSelectBank(
 ) {
   const lang = langOf(user);
   const input = getInput(msg);
+  const step = context.kycStep ?? 3;
+  const total = context.kycTotalSteps ?? KYC_STEPS;
 
   if (input === MENU_ACTIONS.CANCEL) {
     await resetSession(sessionId);
@@ -264,7 +301,7 @@ export async function handleKycSelectBank(
 
   if (!input.startsWith(BANK_LIST_PREFIX)) {
     await sendText(phone, t(lang, "selectBankHint"));
-    await sendBankList(phone, user);
+    await sendBankList(phone, user, step, total);
     return;
   }
 
@@ -273,19 +310,21 @@ export async function handleKycSelectBank(
   const bank = banks.find((b) => b.code === bankCode);
   if (!bank) {
     await sendText(phone, t(lang, "invalidBank"));
-    await sendBankList(phone, user);
+    await sendBankList(phone, user, step, total);
     return;
   }
 
+  const accountStep = total;
   await updateSession(sessionId, {
     state: ConversationState.KYC_ENTER_ACCOUNT,
     context: {
       ...context,
       kycBankCode: bank.code,
       kycBankName: bank.name,
+      kycStep: accountStep,
     },
   });
-  await sendText(phone, t(lang, "kycEnterAccount", { bank: bank.name }));
+  await sendText(phone, kycScreen(lang, accountStep, t(lang, "kycEnterAccount", { bank: bank.name }), total));
 }
 
 export async function handleKycEnterAccount(
@@ -306,7 +345,9 @@ export async function handleKycEnterAccount(
   }
 
   if (!isValidAccountNumber(input)) {
-    await sendText(phone, t(lang, "kycInvalidAccount"));
+    const total = context.kycTotalSteps ?? KYC_STEPS;
+    const step = context.kycStep ?? total;
+    await sendText(phone, kycScreen(lang, step, t(lang, "kycInvalidAccount"), total));
     return;
   }
 
