@@ -29,6 +29,10 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.KYC_CONFIRM_IDENTITY,
   ConversationState.KYC_SELECT_BANK,
   ConversationState.KYC_ENTER_ACCOUNT,
+  ConversationState.COLLECT_ENTER_AMOUNT,
+  ConversationState.CRYPTO_SELECT_NETWORK,
+  ConversationState.CRYPTO_ENTER_AMOUNT,
+  ConversationState.CRYPTO_CONFIRM,
 ]);
 
 type SwitchAction =
@@ -42,6 +46,7 @@ type SwitchAction =
   | "data"
   | "education"
   | "sell_airtime"
+  | "sell_crypto"
   | "balance"
   | "fund"
   | "history"
@@ -65,6 +70,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.BUY_DATA) return "data";
   if (rawInput === MENU_ACTIONS.BUY_EDUCATION) return "education";
   if (rawInput === MENU_ACTIONS.SELL_AIRTIME) return "sell_airtime";
+  if (rawInput === MENU_ACTIONS.SELL_CRYPTO) return "sell_crypto";
   if (rawInput === MENU_ACTIONS.CHECK_BALANCE) return "balance";
   if (rawInput === MENU_ACTIONS.FUND_WALLET) return "fund";
   if (rawInput === MENU_ACTIONS.HISTORY) return "history";
@@ -78,6 +84,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   const input = rawInput.toLowerCase().replace(/_/g, " ");
   if (inputMatchesIntent(input, "main_menu")) return "main_menu";
   if (inputMatchesIntent(input, "sell_airtime")) return "sell_airtime";
+  if (inputMatchesIntent(input, "sell_crypto")) return "sell_crypto";
   if (inputMatchesIntent(input, "airtime")) return "airtime";
   if (inputMatchesIntent(input, "data")) return "data";
   if (inputMatchesIntent(input, "education")) return "education";
@@ -156,6 +163,11 @@ export async function tryFlowSwitch(
     case "sell_airtime": {
       const sell = await import("./airtime-sell-router.js");
       await sell.startSellAirtimeFlow(phone, user, session.id);
+      return true;
+    }
+    case "sell_crypto": {
+      const crypto = await import("./crypto-router.js");
+      await crypto.startCryptoFlow(phone, user, session.id);
       return true;
     }
     case "balance":

@@ -76,6 +76,16 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v !== "false"),
+  QUIDAX_RAMP_PRIVATE_KEY: z.string().optional(),
+  QUIDAX_WEBHOOK_SECRET: z.string().optional(),
+  QUIDAX_RAMP_BASE_URL: z
+    .string()
+    .optional()
+    .transform((v) => v ?? "https://ramp-be.quidax.io/api/v1/merchants"),
+  CRYPTO_OFFRAMP_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -99,3 +109,7 @@ export const paystackBaseUrl = "https://api.paystack.co";
 
 export const whatsappGraphApiVersion = "v25.0";
 export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+
+export function isCryptoOfframpEnabled(): boolean {
+  return env.CRYPTO_OFFRAMP_ENABLED === true && !!env.QUIDAX_RAMP_PRIVATE_KEY;
+}

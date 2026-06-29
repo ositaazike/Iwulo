@@ -410,6 +410,52 @@ reject SELL_GP_xxxxxxxx
 
 ---
 
+## Step 8: Quidax Ramp (Sell crypto → Naira to bank)
+
+GetPower can let verified users sell USDT via Quidax Ramp; NGN is paid to their **KYC-linked bank account** (not the GetPower wallet).
+
+### Partner onboarding (required before live)
+
+1. Apply at [quidax.io/c/ramp](https://www.quidax.io/c/ramp/) and complete merchant KYB
+2. Obtain sandbox then production credentials:
+   - `x-private-key` → `QUIDAX_RAMP_PRIVATE_KEY`
+   - Webhook secret → `QUIDAX_WEBHOOK_SECRET`
+3. Register webhook URL in the Quidax dashboard:
+
+```
+https://getpower-api-production.up.railway.app/webhooks/quidax
+```
+
+### Environment variables (Railway)
+
+| Variable | Example | Notes |
+|----------|---------|-------|
+| `CRYPTO_OFFRAMP_ENABLED` | `true` | Hides menu when `false` |
+| `QUIDAX_RAMP_PRIVATE_KEY` | `sk_...` | From Quidax Ramp dashboard |
+| `QUIDAX_WEBHOOK_SECRET` | `whsec_...` | For `x-ramp-signature` verification |
+| `QUIDAX_RAMP_BASE_URL` | `https://ramp-be.quidax.io/api/v1/merchants` | Default if omitted |
+
+### User flow
+
+1. Main menu → **Sell crypto** (requires BVN + bank verification)
+2. Pick network: BEP20 (BSC) or TRC20 (Tron)
+3. Enter USDT amount → confirm quote
+4. Send USDT to the deposit address shown (30 min window)
+5. Quidax webhook updates status; NGN sent to user's verified bank
+
+Natural language: `sell usdt`, `sell crypto`, `convert crypto to naira`
+
+### Test checklist
+
+- [ ] `CRYPTO_OFFRAMP_ENABLED=true` with sandbox keys on Railway
+- [ ] Webhook URL registered in Quidax dashboard
+- [ ] KYC-verified user gets deposit address after confirm
+- [ ] `sell_transaction.successful` webhook marks transaction complete and notifies user
+- [ ] Unverified user blocked with Verify account prompt
+- [ ] Duplicate webhook does not double-notify
+
+---
+
 ## Troubleshooting
 
 | Problem | Fix |

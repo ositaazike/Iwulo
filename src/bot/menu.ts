@@ -4,6 +4,7 @@ import { sendList, type WhatsAppListRow } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
+import { isCryptoOfframpEnabled } from "../config/env.js";
 
 function langOf(user: User): Language {
   return getUserLanguage(user);
@@ -18,7 +19,7 @@ export function mainMenuHeader(lang: Language, user: User): string {
 }
 
 function mainMenuRows(lang: Language): WhatsAppListRow[] {
-  return [
+  const rows: WhatsAppListRow[] = [
     {
       id: MENU_ACTIONS.SELL_AIRTIME,
       title: t(lang, "sellAirtime"),
@@ -29,6 +30,17 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       title: t(lang, "collectPayment"),
       description: t(lang, "menuDescCollect"),
     },
+  ];
+
+  if (isCryptoOfframpEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.SELL_CRYPTO,
+      title: t(lang, "sellCrypto"),
+      description: t(lang, "menuDescCrypto"),
+    });
+  }
+
+  rows.push(
     {
       id: MENU_ACTIONS.BUY_ELECTRICITY,
       title: t(lang, "buyElectricityShort"),
@@ -68,8 +80,10 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       id: MENU_ACTIONS.HELP,
       title: t(lang, "help"),
       description: t(lang, "menuDescHelp"),
-    },
-  ];
+    }
+  );
+
+  return rows;
 }
 
 /** Xara-style single list menu — one message, one tap to any service. */
@@ -118,6 +132,7 @@ export async function routeMenuAction(
   handlers: {
     startSellAirtimeFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startCollectFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
+    startCryptoFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startAirtimeFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startDataFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startEducationFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
@@ -143,6 +158,10 @@ export async function routeMenuAction(
   }
   if (input === MENU_ACTIONS.COLLECT_PAYMENT || inputMatchesIntent(input, "collect")) {
     await handlers.startCollectFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.SELL_CRYPTO || inputMatchesIntent(input, "sell_crypto")) {
+    await handlers.startCryptoFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {

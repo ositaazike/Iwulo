@@ -53,6 +53,11 @@ import {
   createCollectInvoiceFromAmount,
 } from "./collection-router.js";
 
+import {
+  startCryptoFlow,
+  startCryptoFlowWithAmount,
+} from "./crypto-router.js";
+
 import { MENU_ACTIONS, DISCO_LIST_PREFIX } from "./states.js";
 
 
@@ -168,6 +173,32 @@ export async function tryAiNavigation(
       }
 
       await startCollectFlow(phone, user, session.id);
+
+      return true;
+
+
+
+    case "sell_crypto":
+
+      if (ai.amountNaira && ai.amountNaira >= 1) {
+
+        await startCryptoFlowWithAmount(
+
+          phone,
+
+          user,
+
+          session.id,
+
+          String(ai.amountNaira)
+
+        );
+
+        return true;
+
+      }
+
+      await startCryptoFlow(phone, user, session.id);
 
       return true;
 

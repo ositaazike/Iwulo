@@ -41,6 +41,9 @@ export const MENU_ACTIONS = {
   USE_MY_NUMBER: "use_my_number",
   COLLECT_PAYMENT: "collect_payment",
   COLLECT_NEW: "collect_new",
+  SELL_CRYPTO: "sell_crypto",
+  CRYPTO_CONFIRM_YES: "crypto_confirm_yes",
+  CRYPTO_CONFIRM_NO: "crypto_confirm_no",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";
@@ -52,3 +55,4 @@ export const EDUCATION_PLAN_PREFIX = "edu_plan_";
 export const SELL_TELCO_PREFIX = "sell_telco_";
 export const LANG_PREFIX = "lang_";
 export const BANK_LIST_PREFIX = "bank_";
+export const CRYPTO_NETWORK_PREFIX = "crypto_net_";

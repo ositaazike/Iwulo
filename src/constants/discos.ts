@@ -73,6 +73,10 @@ export interface SessionContext {
   kycTotalSteps?: number;
   collectionNote?: string;
   pendingCollectionRef?: string;
+  cryptoNetwork?: "bep20" | "trc20";
+  cryptoFromAmount?: string;
+  cryptoExpectedNgn?: string;
+  cryptoStep?: number;
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;

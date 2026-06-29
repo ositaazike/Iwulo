@@ -72,6 +72,12 @@ import {
   handleCollectAmount,
   createCollectInvoiceFromAmount,
 } from "./collection-router.js";
+import {
+  startCryptoFlow,
+  handleCryptoSelectNetwork,
+  handleCryptoEnterAmount,
+  handleCryptoConfirm,
+} from "./crypto-router.js";
 import { handleAdminCommand } from "./admin-commands.js";
 import {
   formatAddressLine,
@@ -187,6 +193,7 @@ async function handleIdle(
   const handled = await routeMenuAction(phone, user, sessionId, input, {
     startSellAirtimeFlow,
     startCollectFlow,
+    startCryptoFlow,
     startAirtimeFlow,
     startDataFlow,
     startEducationFlow,
@@ -906,6 +913,15 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.COLLECT_ENTER_AMOUNT:
         await handleCollectAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CRYPTO_SELECT_NETWORK:
+        await handleCryptoSelectNetwork(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CRYPTO_ENTER_AMOUNT:
+        await handleCryptoEnterAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CRYPTO_CONFIRM:
+        await handleCryptoConfirm(phone, user, session.id, msg, context);
         break;
       case ConversationState.SELECT_DISCO:
         await handleSelectDisco(phone, user, session.id, msg);

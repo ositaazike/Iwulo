@@ -7,6 +7,7 @@ export const AI_INTENTS = [
   "buy_electricity",
   "fund_wallet",
   "collect_payment",
+  "sell_crypto",
   "check_balance",
   "history",
   "help",
@@ -105,11 +106,11 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}
 
-Supported intents: buy_electricity, fund_wallet, collect_payment, check_balance, history, help, cancel, confirm, unknown.
+Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, unknown.
 
 DISCO ids (use exactly these): ${discoList}
 
-Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment.
+Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto.
 
 Rules:
 - Never invent meter numbers. Only extract numbers explicitly in the message.
@@ -167,6 +168,22 @@ export function ruleBasedInterpret(
       intent: "collect_payment",
       amountNaira: collectAmount,
       confidence: collectAmount ? 0.9 : 0.85,
+    };
+  }
+  if (
+    /\b(sell crypto|sell usdt|convert crypto|crypto to naira|convert usdt|off.?ramp)\b/i.test(
+      lower
+    )
+  ) {
+    let usdtAmount: number | undefined;
+    const usdtMatch = lower.match(/\b([\d]+(?:\.\d+)?)\s*usdt\b/i);
+    if (usdtMatch) {
+      usdtAmount = parseFloat(usdtMatch[1]);
+    }
+    return {
+      intent: "sell_crypto",
+      amountNaira: usdtAmount,
+      confidence: usdtAmount ? 0.9 : 0.85,
     };
   }
   if (/\b(history|transactions|receipt|last token|previous purchase)\b/i.test(lower)) {

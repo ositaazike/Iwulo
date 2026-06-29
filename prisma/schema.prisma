@@ -35,6 +35,9 @@ enum ConversationState {
   KYC_ENTER_ACCOUNT
   ONBOARDING
   COLLECT_ENTER_AMOUNT
+  CRYPTO_SELECT_NETWORK
+  CRYPTO_ENTER_AMOUNT
+  CRYPTO_CONFIRM
 }
 
 enum KycStatus {
@@ -51,6 +54,7 @@ enum TransactionType {
   EDUCATION
   AIRTIME_SELL
   COLLECTION
+  CRYPTO_OFFRAMP
 }
 
 enum TransactionStatus {
@@ -78,6 +82,8 @@ model User {
   bvnHash              String?
   bvnLast4             String?
   kycMaskedName        String?
+  kycFirstName         String?
+  kycLastName          String?
   kycBankCode          String?
   kycBankName          String?
   kycBankAccountLast4  String?

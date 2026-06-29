@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import { prisma, disconnectDb } from "./db/client.js";
 import { registerWhatsAppWebhook } from "./webhooks/whatsapp.js";
 import { registerPaystackWebhook } from "./webhooks/paystack.js";
+import { registerQuidaxWebhook } from "./webhooks/quidax.js";
 import { registerLegalRoutes } from "./routes/legal.js";
 import { registerCollectionQrRoutes } from "./routes/collection-qr.js";
 import { startNavigationIdleChecker } from "./bot/navigation-idle.js";
@@ -17,7 +18,7 @@ async function start() {
     global: false,
     encoding: "utf8",
     runFirst: true,
-    routes: ["/webhooks/paystack"],
+    routes: ["/webhooks/paystack", "/webhooks/quidax"],
   });
 
   app.get("/health", async () => ({
@@ -28,6 +29,7 @@ async function start() {
 
   await registerWhatsAppWebhook(app);
   await registerPaystackWebhook(app);
+  await registerQuidaxWebhook(app);
   await registerLegalRoutes(app);
   await registerCollectionQrRoutes(app);
 

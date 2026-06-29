@@ -155,7 +155,40 @@ function checkAi(): void {
   }
 }
 
-function checkServer(): void {
+async function checkQuidax(): Promise<void> {
+  const enabled = process.env.CRYPTO_OFFRAMP_ENABLED === "true";
+  const key = process.env.QUIDAX_RAMP_PRIVATE_KEY?.trim();
+
+  if (!enabled) {
+    add("Quidax crypto (optional)", true, "CRYPTO_OFFRAMP_ENABLED=false — Sell crypto menu hidden");
+    return;
+  }
+
+  if (!key) {
+    add(
+      "Quidax crypto",
+      false,
+      "CRYPTO_OFFRAMP_ENABLED=true but QUIDAX_RAMP_PRIVATE_KEY is empty",
+      "Add your Ramp x-private-key to .env, then run: npm run test:quidax"
+    );
+    return;
+  }
+
+  try {
+    const { getSellQuote } = await import("../src/services/ramp/quidax.js");
+    const quote = await getSellQuote({ token: "usdt", tokenAmount: "10", network: "trc20" });
+    add("Quidax crypto", true, `API OK — 10 USDT ≈ ₦${quote.to_amount} (trc20)`);
+    add(
+      "Quidax webhook",
+      false,
+      "Register in Quidax dashboard: https://getpower-api-production.up.railway.app/webhooks/quidax",
+      "Use same secret as private key for x-ramp-signature if no separate webhook secret"
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    add("Quidax crypto", false, `API error: ${msg.slice(0, 120)}`, "Run: npm run test:quidax");
+  }
+}
   const port = process.env.PORT ?? "3000";
   add("Server port", true, `Will listen on port ${port}`);
   add(
@@ -174,6 +207,7 @@ async function main() {
   await checkWhatsApp();
   await checkVtpass();
   await checkPaystack();
+  await checkQuidax();
   checkAi();
   checkServer();
 
@@ -193,7 +227,8 @@ async function main() {
     (c) =>
       !c.ok &&
       !c.name.includes("optional") &&
-      !c.name.includes("Webhooks")
+      !c.name.includes("Webhooks") &&
+      c.name !== "Quidax webhook"
   ).length;
 
   console.log("\n" + "=".repeat(40));

@@ -22,7 +22,8 @@
     "check:token": "tsx scripts/check-token.ts",
     "diagnose:inbound": "tsx scripts/diagnose-inbound.ts",
     "fix:inbound": "tsx scripts/fix-inbound.ts",
-    "simulate:kyc": "tsx scripts/simulate-kyc.ts"
+    "simulate:kyc": "tsx scripts/simulate-kyc.ts",
+    "test:quidax": "tsx scripts/test-quidax.ts"
   },
   "keywords": [
     "whatsapp",

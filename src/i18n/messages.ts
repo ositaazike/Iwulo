@@ -257,7 +257,25 @@ export type MessageKey =
   | "collectCancelInvoice"
   | "collectKycRequired"
   | "collectionPaid"
-  | "collectionExpired";
+  | "collectionExpired"
+  | "sellCrypto"
+  | "menuDescCrypto"
+  | "cryptoSelectNetwork"
+  | "cryptoNetworkBep20"
+  | "cryptoNetworkTrc20"
+  | "cryptoEnterAmount"
+  | "cryptoInvalidNetwork"
+  | "cryptoInvalidAmount"
+  | "cryptoConfirmQuote"
+  | "cryptoDepositInstructions"
+  | "cryptoDepositTag"
+  | "cryptoDepositHint"
+  | "cryptoTapConfirm"
+  | "cryptoKycRequired"
+  | "cryptoOfframpDisabled"
+  | "cryptoOfframpProcessing"
+  | "cryptoOfframpPaidBank"
+  | "cryptoOfframpFailed";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -561,6 +579,26 @@ const en: Catalog = {
   collectKycRequired: "Verify your account first to receive payments into your wallet.",
   collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
   collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",
+  sellCrypto: "Sell crypto",
+  menuDescCrypto: "Convert USDT to Naira",
+  cryptoSelectNetwork: "Which network is your USDT on?",
+  cryptoNetworkBep20: "BEP20 (BSC)",
+  cryptoNetworkTrc20: "TRC20 (Tron)",
+  cryptoEnterAmount: "How much *USDT* do you want to sell?\n\nNetwork: *{network}*\nType the amount (min {min} USDT).",
+  cryptoInvalidNetwork: "Pick a network from the list.",
+  cryptoInvalidAmount: "Enter a valid amount (minimum *{min} USDT*).",
+  cryptoConfirmQuote:
+    "You send *{amount} USDT* ({network})\nYou receive ~*{ngn}*\nPayout: *{bank}* ****{last4}\n\nConfirm to get your deposit address.",
+  cryptoDepositInstructions:
+    "*Send USDT now*\n\nAmount: *{amount} USDT*\nNetwork: *{network}* (only this network)\n\nAddress:\n`{address}`\n\nYou receive ~*{ngn}* to *{bank}* ****{last4}\nRef: {ref}\n\nExpires in 30 minutes.",
+  cryptoDepositTag: "Memo / Tag: `{tag}`",
+  cryptoDepositHint: "We'll notify you when your crypto is received and when Naira is sent to your bank.",
+  cryptoTapConfirm: "Tap *Yes, continue* to get your deposit address.",
+  cryptoKycRequired: "Verify your account (BVN + bank) first to sell crypto and receive Naira in your bank.",
+  cryptoOfframpDisabled: "Sell crypto is not available right now. Try again later.",
+  cryptoOfframpProcessing: "Crypto deposit received — processing your *{amount} USDT* sell.\nRef {ref}",
+  cryptoOfframpPaidBank: "*Naira sent* ✅\n\n*{amount}* sent to your *{bank}* account ending *{last4}*\nRef {ref}",
+  cryptoOfframpFailed: "Crypto sell failed · Ref {ref}\n{reason}",
 };
 
 const yo: Catalog = {
