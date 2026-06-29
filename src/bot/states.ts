@@ -47,6 +47,7 @@ export const MENU_ACTIONS = {
   CRYPTO_CONFIRM_NO: "crypto_confirm_no",
   VOICE_CONFIRM_YES: "voice_confirm_yes",
   VOICE_CONFIRM_NO: "voice_confirm_no",
+  SHIP_PARCEL: "ship_parcel",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";
@@ -61,3 +62,4 @@ export const BANK_LIST_PREFIX = "bank_";
 export const CRYPTO_NETWORK_PREFIX = "crypto_net_";
 export const GIFT_CARD_BRAND_PREFIX = "gift_brand_";
 export const GIFT_CARD_PLAN_PREFIX = "gift_plan_";
+export const SHIP_SIZE_PREFIX = "ship_size_";

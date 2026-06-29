@@ -66,6 +66,13 @@ import {
   handleSelectGiftCardPlan,
 } from "./giftcard-router.js";
 import {
+  startShipFlow,
+  handleShipSelectSize,
+  handleShipEnterPickup,
+  handleShipEnterDropoff,
+  handleShipReviewQuote,
+} from "./logistics-router.js";
+import {
   startSellAirtimeFlow,
   handleSelectSellTelco,
   handleEnterSellAmount,
@@ -203,6 +210,7 @@ async function handleIdle(
     startDataFlow,
     startEducationFlow,
     startGiftCardFlow,
+    startShipFlow,
     startElectricityFlow,
     startKycFlow,
     handleFundWallet,
@@ -655,6 +663,9 @@ async function initiatePaymentLink(
   }
 }
 
+/** Used by feature routers (e.g. logistics) that collect payment via Paystack link. */
+export const initiatePaymentLinkForContext = initiatePaymentLink;
+
 async function initiateTransferPayment(
   phone: string,
   user: User,
@@ -970,6 +981,18 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.SELECT_GIFT_CARD_PLAN:
         await handleSelectGiftCardPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_SELECT_SIZE:
+        await handleShipSelectSize(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_ENTER_PICKUP:
+        await handleShipEnterPickup(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_ENTER_DROPOFF:
+        await handleShipEnterDropoff(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_REVIEW_QUOTE:
+        await handleShipReviewQuote(phone, user, session.id, msg, context);
         break;
       case ConversationState.ENTER_JAMB_PROFILE:
         await handleEnterJambProfile(phone, user, session.id, msg, context);

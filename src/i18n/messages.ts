@@ -302,7 +302,23 @@ export type MessageKey =
   | "selectGiftCardPlanHint"
   | "invalidGiftCardPlan"
   | "giftCardOrderSummary"
-  | "giftCardDelivered";
+  | "giftCardDelivered"
+  | "shipParcel"
+  | "menuDescShip"
+  | "shipDisabled"
+  | "shipSelectSize"
+  | "shipChooseSize"
+  | "shipInvalidSize"
+  | "shipEnterPickup"
+  | "shipEnterDropoff"
+  | "shipInvalidAddress"
+  | "shipQuoteFailed"
+  | "shipQuoteSummary"
+  | "shipProcessing"
+  | "shipBookingConfirmed"
+  | "shipStatusPickedUp"
+  | "shipStatusInTransit"
+  | "shipStatusDelivered";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -656,6 +672,25 @@ const en: Catalog = {
     "*Gift card order*\n\nBrand: {brand}\nPlan: {plan}\nAmount: {amount}\n\nWallet balance: {balance}",
   giftCardDelivered:
     "*Gift card ready* 🎁\n\nBrand: *{brand}*\nPlan: {plan}\nAmount: {amount}\n\n*Code / PIN:*\n{code}\n\nRef: {ref}\n\nKeep this code safe — do not share publicly.",
+  shipParcel: "Ship parcel",
+  menuDescShip: "Send a package — pickup to delivery",
+  shipDisabled:
+    "Parcel shipping is in preview. Set LOGISTICS_ENABLED=true to try the mock flow. Type *menu* for other services.",
+  shipSelectSize: "What size is your parcel?",
+  shipChooseSize: "Choose size",
+  shipInvalidSize: "Pick a size from the list.",
+  shipEnterPickup: "Where should we pick up?\n\nSend the full address (or a voice note).",
+  shipEnterDropoff: "Where are we delivering to?\n\nSend the full address.",
+  shipInvalidAddress: "Please send a fuller address (street, area, city).",
+  shipQuoteFailed: "We couldn't get a quote. Try again from *menu*.",
+  shipQuoteSummary:
+    "*Shipping quote* (mock)\n\nFrom: {pickup}\nTo: {dropoff}\nSize: {size}\nFee: *{amount}*\nPartner: {partner}\nETA: {eta}\n\nWallet: {balance}",
+  shipProcessing: "Payment received. Booking pickup with partner…",
+  shipBookingConfirmed:
+    "*Parcel booked*\n\nTracking: *{trackingRef}*\nCourier: {partner}\nETA: {eta}\n\nFrom: {pickup}\nTo: {dropoff}\nPaid: {amount}\n\nStatus updates will arrive here.",
+  shipStatusPickedUp: "📦 *Picked up* — {trackingRef}\nYour parcel is with the rider.",
+  shipStatusInTransit: "🚚 *In transit* — {trackingRef}\nOn the way to destination.",
+  shipStatusDelivered: "✅ *Delivered* — {trackingRef}\nParcel handed over. Thank you for using iwulo.",
 };
 
 const yo: Catalog = {

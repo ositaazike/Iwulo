@@ -40,6 +40,10 @@ enum ConversationState {
   CRYPTO_CONFIRM
   SELECT_GIFT_CARD_BRAND
   SELECT_GIFT_CARD_PLAN
+  SHIP_SELECT_SIZE
+  SHIP_ENTER_PICKUP
+  SHIP_ENTER_DROPOFF
+  SHIP_REVIEW_QUOTE
 }
 
 enum KycStatus {
@@ -58,6 +62,7 @@ enum TransactionType {
   COLLECTION
   CRYPTO_OFFRAMP
   GIFT_CARD
+  SHIP_PARCEL
 }
 
 enum TransactionStatus {

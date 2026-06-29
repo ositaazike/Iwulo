@@ -112,6 +112,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  LOGISTICS_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -149,4 +153,8 @@ export function isVoiceNotesEnabled(): boolean {
 
 export function isGiftCardsEnabled(): boolean {
   return env.GIFT_CARDS_ENABLED === true;
+}
+
+export function isLogisticsEnabled(): boolean {
+  return env.LOGISTICS_ENABLED === true;
 }

@@ -4,7 +4,7 @@ import { sendList, type WhatsAppListRow } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
-import { isCryptoOfframpEnabled, isGiftCardsEnabled } from "../config/env.js";
+import { isCryptoOfframpEnabled, isGiftCardsEnabled, isLogisticsEnabled } from "../config/env.js";
 
 function langOf(user: User): Language {
   return getUserLanguage(user);
@@ -45,6 +45,14 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       id: MENU_ACTIONS.BUY_GIFT_CARD,
       title: t(lang, "buyGiftCard"),
       description: t(lang, "menuDescGiftCard"),
+    });
+  }
+
+  if (isLogisticsEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.SHIP_PARCEL,
+      title: t(lang, "shipParcel"),
+      description: t(lang, "menuDescShip"),
     });
   }
 
@@ -145,6 +153,7 @@ export async function routeMenuAction(
     startDataFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startEducationFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startGiftCardFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
+    startShipFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startElectricityFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startKycFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     handleFundWallet: (phone: string, user: User, sessionId: string) => Promise<void>;
@@ -187,6 +196,10 @@ export async function routeMenuAction(
   }
   if (input === MENU_ACTIONS.BUY_GIFT_CARD || inputMatchesIntent(input, "gift_card")) {
     await handlers.startGiftCardFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.SHIP_PARCEL || inputMatchesIntent(input, "ship_parcel")) {
+    await handlers.startShipFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_ELECTRICITY || inputMatchesIntent(input, "buy")) {

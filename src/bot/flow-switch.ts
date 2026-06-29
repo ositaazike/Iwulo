@@ -35,6 +35,10 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.CRYPTO_SELECT_NETWORK,
   ConversationState.CRYPTO_ENTER_AMOUNT,
   ConversationState.CRYPTO_CONFIRM,
+  ConversationState.SHIP_SELECT_SIZE,
+  ConversationState.SHIP_ENTER_PICKUP,
+  ConversationState.SHIP_ENTER_DROPOFF,
+  ConversationState.SHIP_REVIEW_QUOTE,
 ]);
 
 type SwitchAction =
@@ -48,6 +52,7 @@ type SwitchAction =
   | "data"
   | "education"
   | "gift_card"
+  | "ship_parcel"
   | "sell_airtime"
   | "sell_crypto"
   | "balance"
@@ -73,6 +78,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.BUY_DATA) return "data";
   if (rawInput === MENU_ACTIONS.BUY_EDUCATION) return "education";
   if (rawInput === MENU_ACTIONS.BUY_GIFT_CARD) return "gift_card";
+  if (rawInput === MENU_ACTIONS.SHIP_PARCEL) return "ship_parcel";
   if (rawInput === MENU_ACTIONS.SELL_AIRTIME) return "sell_airtime";
   if (rawInput === MENU_ACTIONS.SELL_CRYPTO) return "sell_crypto";
   if (rawInput === MENU_ACTIONS.CHECK_BALANCE) return "balance";
@@ -93,6 +99,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (inputMatchesIntent(input, "data")) return "data";
   if (inputMatchesIntent(input, "education")) return "education";
   if (inputMatchesIntent(input, "gift_card")) return "gift_card";
+  if (inputMatchesIntent(input, "ship_parcel")) return "ship_parcel";
   if (inputMatchesIntent(input, "buy")) return "electricity";
   if (inputMatchesIntent(input, "services")) return "services_menu";
   if (inputMatchesIntent(input, "more")) return "more_options";
@@ -168,6 +175,11 @@ export async function tryFlowSwitch(
     case "gift_card": {
       const giftcard = await import("./giftcard-router.js");
       await giftcard.startGiftCardFlow(phone, user, session.id);
+      return true;
+    }
+    case "ship_parcel": {
+      const logistics = await import("./logistics-router.js");
+      await logistics.startShipFlow(phone, user, session.id);
       return true;
     }
     case "sell_airtime": {

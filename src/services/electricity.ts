@@ -454,6 +454,9 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.GIFT_CARD) {
       const { processGiftCardPayment } = await import("./giftcard.js");
       await processGiftCardPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.SHIP_PARCEL) {
+      const { processShipParcelPayment } = await import("./logistics-mock.js");
+      await processShipParcelPayment(reference, tx.user.phone);
     } else if (tx.type === TransactionType.COLLECTION) {
       const { completeCollection } = await import("./collection.js");
       await completeCollection(reference, amountKobo);

@@ -8,6 +8,7 @@ export function transactionTypeFromContext(context: SessionContext): Transaction
   if (context.productType === "data") return TransactionType.DATA;
   if (context.productType === "education") return TransactionType.EDUCATION;
   if (context.productType === "gift_card") return TransactionType.GIFT_CARD;
+  if (context.productType === "ship_parcel") return TransactionType.SHIP_PARCEL;
   return TransactionType.ELECTRICITY;
 }
 
@@ -28,6 +29,11 @@ export function buildOrderMetadata(context: SessionContext): Record<string, stri
     jambProfileId: context.jambProfileId,
     giftCardBrandId: context.giftCardBrandId,
     giftCardBrandName: context.giftCardBrandName,
+    shipPickup: context.shipPickup,
+    shipDropoff: context.shipDropoff,
+    shipSizeLabel: context.shipSizeLabel,
+    shipPartner: context.shipPartner,
+    shipEta: context.shipEta,
     quantity: context.quantity,
   };
   return Object.fromEntries(
@@ -57,6 +63,11 @@ export async function fulfillOrder(
   if (type === TransactionType.GIFT_CARD) {
     const { deliverGiftCard } = await import("./giftcard.js");
     await deliverGiftCard(userId, phone, reference);
+    return;
+  }
+  if (type === TransactionType.SHIP_PARCEL) {
+    const { deliverShipParcel } = await import("./logistics-mock.js");
+    await deliverShipParcel(userId, phone, reference);
   }
 }
 
