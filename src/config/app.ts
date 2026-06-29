@@ -1,3 +1,4 @@
+import { BRAND_EMAIL_DOMAIN } from "./brand.js";
 import { env } from "./env.js";
 
 /** Public HTTPS base URL for legal pages and links in WhatsApp messages. */
@@ -9,7 +10,7 @@ export function publicBaseUrl(): string {
   if (webhook) {
     return webhook.replace(/\/webhooks\/whatsapp\/?$/i, "");
   }
-  return "https://getpower.app";
+  return `https://${BRAND_EMAIL_DOMAIN}`;
 }
 
 export function termsUrl(): string {

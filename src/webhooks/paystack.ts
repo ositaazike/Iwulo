@@ -8,6 +8,7 @@ import {
   handleTransferFailed,
   handleTransferSuccess,
 } from "../services/airtime-buy.js";
+import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
 
 interface PaystackRequest extends FastifyRequest {
@@ -39,9 +40,7 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
 
       if (event.event === "charge.success" && event.data.status === "success") {
         const email = event.data.customer?.email ?? "";
-        const phoneFromEmail = email.endsWith("@getpower.app")
-          ? email.replace("@getpower.app", "")
-          : undefined;
+        const phoneFromEmail = parsePhoneFromBrandEmail(email) ?? undefined;
 
         await handlePaystackChargeSuccess({
           reference: event.data.reference,

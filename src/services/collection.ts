@@ -1,4 +1,5 @@
 import { TransactionStatus, TransactionType, type User, type Prisma } from "@prisma/client";
+import { brandEmail } from "../config/brand.js";
 import { collectionQrUrl } from "../config/app.js";
 import { prisma } from "../db/client.js";
 import { updateUserWallet } from "../db/session.js";
@@ -37,7 +38,7 @@ export interface CollectionInvoiceResult {
 }
 
 function payerEmail(reference: string): string {
-  return `payer+${reference.toLowerCase()}@getpower.app`;
+  return brandEmail(`payer+${reference.toLowerCase()}`);
 }
 
 function paystackMetadata(seller: User): Record<string, unknown> {
@@ -77,7 +78,7 @@ async function createCheckoutInvoice(
   expiresAt: Date,
   metadata: Record<string, unknown>
 ): Promise<CollectionInvoiceResult> {
-  const reference = generateReference("GP");
+  const reference = generateReference("IW");
   const init = await initializePaymentLink({
     email: payerEmail(reference),
     amountKobo,
@@ -121,7 +122,7 @@ export async function createCollectionInvoice(
 
   // Visa QR is not available in Paystack test mode — use checkout link + hosted QR PNG.
   if (!isPaystackTestMode()) {
-    const reference = generateReference("GP");
+    const reference = generateReference("IW");
     try {
       const qr = await initializeVisaQrCharge({
         email: payerEmail(reference),

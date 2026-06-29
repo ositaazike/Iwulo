@@ -286,17 +286,33 @@ export type MessageKey =
   | "voiceLowConfidence"
   | "voiceTryAgain"
   | "meterLabel"
-  | "onboardingVoiceTip";
+  | "onboardingVoiceTip"
+  | "buyGiftCard"
+  | "menuDescGiftCard"
+  | "loadingGiftCardBrands"
+  | "selectGiftCardBrand"
+  | "chooseGiftCard"
+  | "selectGiftCardBrandHint"
+  | "invalidGiftCardBrand"
+  | "loadingGiftCardPlans"
+  | "giftCardsUnavailable"
+  | "giftCardPlansUnavailable"
+  | "selectGiftCardPlan"
+  | "chooseGiftCardPlan"
+  | "selectGiftCardPlanHint"
+  | "invalidGiftCardPlan"
+  | "giftCardOrderSummary"
+  | "giftCardDelivered";
 
 type Catalog = Record<MessageKey, string>;
 
 const en: Catalog = {
   welcome:
-    "Welcome to *GetPower* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
+    "Welcome to *iwulo* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
   welcomePersonal:
-    "Hello *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+    "Hello *{name}*! 👋\n\nWelcome to *iwulo* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   welcomeGeneric:
-    "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+    "Hello! 👋\n\nWelcome to *iwulo* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
   mainMenuHeaderPersonal: "Hello *{name}*\nYour wallet balance is *{balance}*",
   mainMenuHeaderGeneric: "Your wallet balance is *{balance}*",
@@ -312,20 +328,20 @@ const en: Catalog = {
   menuDescExam: "WAEC and JAMB PINs",
   menuDescSpending: "This month's totals",
   menuDescVerify: "BVN and bank link",
-  menuDescHelp: "How GetPower works",
+  menuDescHelp: "How iwulo works",
   menuDescLanguage: "Change language",
   menuDescMainMenu: "Back to services",
   buyElectricityShort: "Electricity",
   onboardingWelcomeTitle: "Complete onboarding",
   onboardingWelcomePersonal:
-    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
+    "Hello *{name}*! Welcome to *iwulo*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
   onboardingWelcomeGeneric:
-    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
+    "Welcome to *iwulo*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
   onboardingConsentBody:
-    "GetPower works with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers. Transactions are wallet-secured, protected by multiple layers of security, and your data is handled in line with NDPC requirements.",
-  onboardingTrustFooter: "GetPower — secure bills & payments on WhatsApp.",
+    "iwulo works with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers. Transactions are wallet-secured, protected by multiple layers of security, and your data is handled in line with NDPC requirements.",
+  onboardingTrustFooter: "iwulo — secure bills & payments on WhatsApp.",
   onboardingConsentDisclaimer:
     "By tapping *Continue*, you agree to our Terms of Service and Privacy Policy.",
   onboardingReview: "Review",
@@ -338,7 +354,7 @@ const en: Catalog = {
   onboardingContinue: "Continue",
   onboardingLegalLinks: "Terms: {termsUrl}\nPrivacy: {privacyUrl}",
   onboardingPrivacyLink: "Privacy Policy: {privacyUrl}",
-  trustFooter: "Managed by GetPower. Secure payments on WhatsApp.",
+  trustFooter: "Managed by iwulo. Secure payments on WhatsApp.",
   tip: 'Type *menu* anytime — or send a *voice note*. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
   navigationHint: "Type *menu* or *cancel*.",
   navigationPrompt: "Type *menu* to go back.",
@@ -398,7 +414,7 @@ const en: Catalog = {
   cancelled: "Cancelled.",
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*GetPower*\n\n• *Sell Airtime* — airtime to cash\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
+    "*iwulo*\n\n• *Sell Airtime* — airtime to cash\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
   balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
@@ -424,7 +440,7 @@ const en: Catalog = {
   tokenDelivered:
     "*Electricity Token Delivered* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# on your meter to load token.",
   billSuccess:
-    "*Bill Payment Successful* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Bill Payment Successful* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   transactionError: "Transaction error: missing order details. Contact support.",
   failedVendRefund: "Token delivery failed. *{amount}* has been refunded to your wallet.\n\nRef: {ref}",
   failedVendPending:
@@ -462,9 +478,9 @@ const en: Catalog = {
   dataOrderSummary:
     "*Data Order*\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: *{amount}*\n\nWallet balance: {balance}",
   airtimeDelivered:
-    "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   dataDelivered:
-    "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   buyEducation: "Exam PIN",
   servicesMenuMore: "More services:",
   selectEducationExam: "Select exam body:",
@@ -485,10 +501,10 @@ const en: Catalog = {
   educationOrderSummary:
     "*Order Summary*\n\nExam: {exam}\nPlan: {plan}\nAmount: *{amount}*\nWallet: {balance}{jambLine}",
   educationDelivered:
-    "*Exam PIN Delivered* ✅\n\nExam: {exam}\nPlan: {plan}\nAmount: {amount}\n\n*PIN:* {pin}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Exam PIN Delivered* ✅\n\nExam: {exam}\nPlan: {plan}\nAmount: {amount}\n\n*PIN:* {pin}\n\nRef: {ref}\n\nThank you for using iwulo!",
   mySpending: "My Spending",
   spendingSummary:
-    "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n🎓 Exams: {education} ({eduCount})\n\n*Total: {total}*",
+    "*Your iwulo spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n🎓 Exams: {education} ({eduCount})\n\n*Total: {total}*",
   noSpendingThisMonth: "No purchases this month yet.",
   spendingRecommendationUp:
     "💡 Your spend is up {pct}% vs last month. Check *My Spending* anytime to stay on top of utility costs.",
@@ -503,12 +519,12 @@ const en: Catalog = {
   nudgeWalletLow:
     "Your wallet is running low. Fund once for instant one-tap checkout on light, airtime, and data.",
   nudgeSpendTipUp:
-    "Your GetPower spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
+    "Your iwulo spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
   marketingOptOutConfirm:
     "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
   verifyAccount: "Verify Account",
   kycFlowTitle: "Account details",
-  kycTrustFooter: "GetPower is NDPC-compliant — your personal data is protected.",
+  kycTrustFooter: "iwulo is NDPC-compliant — your personal data is protected.",
   kycIntro: "*Verify account*\n\nLink BVN + bank to fund wallet and sell airtime.",
   kycEnterBvn: "Enter your *11-digit BVN* (Bank Verification Number):",
   kycInvalidBvn: "Invalid BVN. Enter exactly *11 digits*, or type *cancel*.",
@@ -621,14 +637,33 @@ const en: Catalog = {
   voiceTryAgain: "No problem — send another voice note or type your reply.",
   meterLabel: "Meter",
   onboardingVoiceTip: "You can *speak* instead of typing — send a voice note anytime.",
+  buyGiftCard: "Gift cards",
+  menuDescGiftCard: "iTunes, Steam, Netflix & more",
+  loadingGiftCardBrands: "Loading gift card brands…",
+  selectGiftCardBrand: "Which gift card do you want?",
+  chooseGiftCard: "Choose brand",
+  selectGiftCardBrandHint: "Pick a gift card brand from the list.",
+  invalidGiftCardBrand: "That brand isn't available. Pick from the list.",
+  loadingGiftCardPlans: "Loading denominations…",
+  giftCardsUnavailable:
+    "Gift cards aren't live yet. VTpass doesn't offer iTunes, Steam, or similar cards — we're wiring Reloadly next. Type *menu* for other services.",
+  giftCardPlansUnavailable: "No denominations available for that brand right now. Try another brand or *menu*.",
+  selectGiftCardPlan: "Pick a denomination:",
+  chooseGiftCardPlan: "Choose amount",
+  selectGiftCardPlanHint: "Select a denomination from the list.",
+  invalidGiftCardPlan: "Invalid selection. Pick a denomination from the list.",
+  giftCardOrderSummary:
+    "*Gift card order*\n\nBrand: {brand}\nPlan: {plan}\nAmount: {amount}\n\nWallet balance: {balance}",
+  giftCardDelivered:
+    "*Gift card ready* 🎁\n\nBrand: *{brand}*\nPlan: {plan}\nAmount: {amount}\n\n*Code / PIN:*\n{code}\n\nRef: {ref}\n\nKeep this code safe — do not share publicly.",
 };
 
 const yo: Catalog = {
   ...en,
   welcomePersonal:
-    "Pẹlẹ o *{name}*! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+    "Pẹlẹ o *{name}*! 👋\n\nKaabo si *iwulo* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
   welcomeGeneric:
-    "Pẹlẹ o! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+    "Pẹlẹ o! 👋\n\nKaabo si *iwulo* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
   whatWouldYouLike: "Kí ni o fẹ́ ṣe lónìí? Yan ọ̀nà kan lókè.",
   tip: '_Àlàyé: kọ bíi pé "Ra iná ₦5000 prepaid IKEDC mita 04212345678" — tàbí kọ *menu*, *cancel*, tàbí *iranlọwọ*._',
   navigationHint:
@@ -681,7 +716,7 @@ const yo: Catalog = {
   cancelled: "Ti fagilé. Padà sí àkójọ àkọ́kọ́.",
   errorGeneric: "Nǹkan kan ṣẹlẹ̀. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí tàbí kọ *ìrànlọ́wọ́*.",
   helpText:
-    "*Ìrànlọ́wọ́ GetPower*\n\n1. Tẹ *Ra Iná*\n2. Yan DISCO rẹ\n3. Yan prepaid tàbí postpaid\n4. Tẹ nọ́mbà mita\n5. Jẹ́rìísí àti san\n\nPrepaid: o gba àmì lẹ́sẹ̀kẹsẹ̀.\nPostpaid: a fi ìmúdájú ránṣẹ́ sí ọ.",
+    "*Ìrànlọ́wọ́ iwulo*\n\n1. Tẹ *Ra Iná*\n2. Yan DISCO rẹ\n3. Yan prepaid tàbí postpaid\n4. Tẹ nọ́mbà mita\n5. Jẹ́rìísí àti san\n\nPrepaid: o gba àmì lẹ́sẹ̀kẹsẹ̀.\nPostpaid: a fi ìmúdájú ránṣẹ́ sí ọ.",
   balanceMessage:
     "Iye owó wallet rẹ: *{balance}*\n\nFi owó sí wallet láti ra iná pẹ̀lú ìgbà kan.",
   noTransactions: "Kò sí ìṣowo iná sibẹ̀sibẹ̀.",
@@ -703,7 +738,7 @@ const yo: Catalog = {
   tokenDelivered:
     "*Àmì Iná Ti Wá* ⚡\n\nDISCO: {disco}\nMita: {meter}\nIye: {amount}{units}\n*Àmì:*\n{token}\n\nRef: {ref}\n\nPe *100# lórí mita rẹ láti fi sínú.",
   billSuccess:
-    "*Ìsanwó Bílì Ṣe Àṣeyọrí* ✅\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: {amount}\n\nRef: {ref}\n\nO ṣeun fún lílo GetPower!",
+    "*Ìsanwó Bílì Ṣe Àṣeyọrí* ✅\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: {amount}\n\nRef: {ref}\n\nO ṣeun fún lílo iwulo!",
   transactionError: "Àṣìṣe ìṣowo: àlàyé kò pọ̀. Kàn sí àtìlẹyìn.",
   failedVendRefund: "Àmì kò lè wá. A ti da *{amount}* padà sí wallet rẹ.\n\nRef: {ref}",
   failedVendPending:
@@ -722,9 +757,9 @@ const yo: Catalog = {
 const ig: Catalog = {
   ...en,
   welcomePersonal:
-    "Ndewo *{name}*! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+    "Ndewo *{name}*! 👋\n\nNnọọ na *iwulo* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
   welcomeGeneric:
-    "Ndewo! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+    "Ndewo! 👋\n\nNnọọ na *iwulo* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
   whatWouldYouLike: "Kedu ihe ị chọrọ ime taa? Họrọ nhọrọ n'okpuru.",
   tip: '_Ndụmọdụ: dee ka "Zụta ọkụ ₦5000 prepaid IKEDC mita 04212345678" — ma ọ bụ dee *menu*, *kagbuo*, ma ọ bụ *enyemaka*._',
   navigationHint:
@@ -777,7 +812,7 @@ const ig: Catalog = {
   cancelled: "Akagburu. Lọghachi na menu isi.",
   errorGeneric: "Ihe adịghị mma. Biko nwaa ọzọ ma ọ bụ dee *enyemaka*.",
   helpText:
-    "*Enyemaka GetPower*\n\n1. Pịa *Zụta Ọkụ*\n2. Họrọ DISCO gị\n3. Họrọ prepaid ma ọ bụ postpaid\n4. Tinye nọmba mita\n5. Kwado ma kwụọ\n\nPrepaid: ị na-enweta token ozugbo.\nPostpaid: anyị zitere gị nkwenye.",
+    "*Enyemaka iwulo*\n\n1. Pịa *Zụta Ọkụ*\n2. Họrọ DISCO gị\n3. Họrọ prepaid ma ọ bụ postpaid\n4. Tinye nọmba mita\n5. Kwado ma kwụọ\n\nPrepaid: ị na-enweta token ozugbo.\nPostpaid: anyị zitere gị nkwenye.",
   balanceMessage:
     "Ego wallet gị: *{balance}*\n\nTinye ego na wallet iji zụta ọkụ na otu pịa.",
   noTransactions: "Enweghị azụmahịa ọkụ ugbu a.",
@@ -799,7 +834,7 @@ const ig: Catalog = {
   tokenDelivered:
     "*Enyere Token Ọkụ* ⚡\n\nDISCO: {disco}\nMita: {meter}\nEgo: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nKpọọ *100# na mita gị iji tinye.",
   billSuccess:
-    "*Ịkwụ Ụgwọ Bill Gara Nkeọma* ✅\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: {amount}\n\nRef: {ref}\n\nDaalụ maka iji GetPower!",
+    "*Ịkwụ Ụgwọ Bill Gara Nkeọma* ✅\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: {amount}\n\nRef: {ref}\n\nDaalụ maka iji iwulo!",
   transactionError: "Njehie azụmahịa: enweghị ozi zuru ezu. Kpọtụrụ nkwado.",
   failedVendRefund: "Enyereghị token. Ego *{amount}* laghachiri na wallet gị.\n\nRef: {ref}",
   failedVendPending:
@@ -818,9 +853,9 @@ const ig: Catalog = {
 const ha: Catalog = {
   ...en,
   welcomePersonal:
-    "Sannu *{name}*! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+    "Sannu *{name}*! 👋\n\nBarka da zuwa *iwulo* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
   welcomeGeneric:
-    "Sannu! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+    "Sannu! 👋\n\nBarka da zuwa *iwulo* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
   whatWouldYouLike: "Me kuke so ku yi yau? Zaɓi zaɓi a ƙasa.",
   tip: '_Shawara: rubuta kamar "Sayi wutar ₦5000 prepaid IKEDC mita 04212345678" — ko rubuta *menu*, *soke*, ko *taimako*._',
   navigationHint:
@@ -873,7 +908,7 @@ const ha: Catalog = {
   cancelled: "An soke. Komawa babban menu.",
   errorGeneric: "Wani abu ya faru. Sake gwadawa ko rubuta *taimako*.",
   helpText:
-    "*Taimakon GetPower*\n\n1. Danna *Sayi Wuta*\n2. Zaɓi DISCO\n3. Zaɓi prepaid ko postpaid\n4. Shigar da lambar mita\n5. Tabbatar da biya\n\nPrepaid: kuna karɓar alama nan take.\nPostpaid: za a aika muku da tabbaci.",
+    "*Taimakon iwulo*\n\n1. Danna *Sayi Wuta*\n2. Zaɓi DISCO\n3. Zaɓi prepaid ko postpaid\n4. Shigar da lambar mita\n5. Tabbatar da biya\n\nPrepaid: kuna karɓar alama nan take.\nPostpaid: za a aika muku da tabbaci.",
   balanceMessage:
     "Ma'auni na wallet: *{balance}*\n\nCika wallet don sayen wutar lantarki da danna guda.",
   noTransactions: "Babu cinikin wutar lantarki tukuna.",
@@ -895,7 +930,7 @@ const ha: Catalog = {
   tokenDelivered:
     "*An Isar da Alamar Wuta* ⚡\n\nDISCO: {disco}\nMita: {meter}\nAdadi: {amount}{units}\n*Alama:*\n{token}\n\nRef: {ref}\n\nKira *100# a mitar ku don loda.",
   billSuccess:
-    "*Biyan Bill Ya Yi Nasara* ✅\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: {amount}\n\nRef: {ref}\n\nNa gode da amfani da GetPower!",
+    "*Biyan Bill Ya Yi Nasara* ✅\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: {amount}\n\nRef: {ref}\n\nNa gode da amfani da iwulo!",
   transactionError: "Kuskuren ciniki: bayanan bai cika ba. Tuntubi tallafi.",
   failedVendRefund: "Ba a iya isar da alama ba. An mayar da *{amount}* zuwa wallet.\n\nRef: {ref}",
   failedVendPending:
@@ -914,9 +949,9 @@ const ha: Catalog = {
 const pcm: Catalog = {
   ...en,
   welcomePersonal:
-    "How far *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far *{name}*! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
   welcomeGeneric:
-    "How far! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "Wetin you wan do today? Pick one option below.",
   tip: '_Tip: type am like "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
   navigationHint:
@@ -969,7 +1004,7 @@ const pcm: Catalog = {
   cancelled: "Don cancel. Back to main menu.",
   errorGeneric: "Something spoil. Try again or type *help*.",
   helpText:
-    "*GetPower Help*\n\n1. Tap *Buy Light*\n2. Choose your DISCO\n3. Pick prepaid or postpaid\n4. Enter meter number\n5. Confirm and pay\n\nPrepaid: token go drop sharp.\nPostpaid: we go send confirmation.",
+    "*iwulo Help*\n\n1. Tap *Buy Light*\n2. Choose your DISCO\n3. Pick prepaid or postpaid\n4. Enter meter number\n5. Confirm and pay\n\nPrepaid: token go drop sharp.\nPostpaid: we go send confirmation.",
   balanceMessage:
     "Your wallet balance: *{balance}*\n\nFund wallet make you buy light with one tap.",
   noTransactions: "You never buy light before.",
@@ -991,7 +1026,7 @@ const pcm: Catalog = {
   tokenDelivered:
     "*Light Token Don Land* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# for your meter load am.",
   billSuccess:
-    "*Bill Payment Don Work* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Bill Payment Don Work* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   transactionError: "Transaction wahala: details no complete. Contact support.",
   failedVendRefund: "Token no drop. We don refund *{amount}* to your wallet.\n\nRef: {ref}",
   failedVendPending:

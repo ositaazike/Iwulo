@@ -38,6 +38,8 @@ enum ConversationState {
   CRYPTO_SELECT_NETWORK
   CRYPTO_ENTER_AMOUNT
   CRYPTO_CONFIRM
+  SELECT_GIFT_CARD_BRAND
+  SELECT_GIFT_CARD_PLAN
 }
 
 enum KycStatus {
@@ -55,6 +57,7 @@ enum TransactionType {
   AIRTIME_SELL
   COLLECTION
   CRYPTO_OFFRAMP
+  GIFT_CARD
 }
 
 enum TransactionStatus {

@@ -1,27 +1,27 @@
-# GetPower Terms of Service
+# iwulo Terms of Service
 
 **Last updated:** 28 June 2026  
-**Service:** GetPower WhatsApp utility and payments assistant  
-**Operator:** [Insert your registered company legal name] ("**GetPower**", "**we**", "**us**")
+**Service:** iwulo WhatsApp utility and payments assistant  
+**Operator:** [Insert your registered company legal name] ("**iwulo**", "**we**", "**us**")
 
-> **Draft notice:** This document is a template for GetPower. Replace bracketed placeholders and have a qualified Nigerian lawyer review before production use.
+> **Draft notice:** This document is a template for iwulo. Replace bracketed placeholders and have a qualified Nigerian lawyer review before production use.
 
 ## 1. Acceptance
 
-By messaging GetPower on WhatsApp, funding your wallet, purchasing services, or selling airtime through the Service, you agree to these Terms of Service ("**Terms**") and our [Privacy Policy](/legal/privacy).
+By messaging iwulo on WhatsApp, funding your wallet, purchasing services, or selling airtime through the Service, you agree to these Terms of Service ("**Terms**") and our [Privacy Policy](/legal/privacy).
 
 If you do not agree, do not use the Service.
 
 ## 2. The Service
 
-GetPower lets you on WhatsApp:
+iwulo lets you on WhatsApp:
 
 - Purchase electricity tokens and pay postpaid bills through authorised distribution companies
 - Buy airtime, data bundles, and exam PINs through third-party providers
-- Fund a GetPower wallet and pay from wallet balance
-- Sell airtime to GetPower (where enabled), subject to verification and payout rules
+- Fund a iwulo wallet and pay from wallet balance
+- Sell airtime to iwulo (where enabled), subject to verification and payout rules
 
-GetPower is a **technology platform**. We are not a bank. Wallet balances represent prepaid value for services on GetPower, not a deposit account, unless we explicitly state otherwise in writing.
+iwulo is a **technology platform**. We are not a bank. Wallet balances represent prepaid value for services on iwulo, not a deposit account, unless we explicitly state otherwise in writing.
 
 ## 3. Eligibility
 
@@ -42,13 +42,13 @@ We use **licensed and regulated third parties** to operate the Service, includin
 - **VTpass** and similar providers for electricity, airtime, data, and exam products
 - **Meta / WhatsApp** for messaging infrastructure
 
-Your use of payment and utility services may also be subject to those providers' terms. GetPower is not responsible for outages or errors solely caused by third parties, but we will help you resolve issues where we can.
+Your use of payment and utility services may also be subject to those providers' terms. iwulo is not responsible for outages or errors solely caused by third parties, but we will help you resolve issues where we can.
 
 ## 5. Wallet
 
 5.1 **Funding.** You may fund your wallet via methods we support (e.g. bank transfer to your dedicated account). Credited amounts are shown in Nigerian Naira (₦).
 
-5.2 **Use.** Wallet balance may be used for eligible purchases on GetPower. Wallet balance is **non-transferable** to other users unless we add that feature.
+5.2 **Use.** Wallet balance may be used for eligible purchases on iwulo. Wallet balance is **non-transferable** to other users unless we add that feature.
 
 5.3 **Limits.** We may set minimum/maximum funding, spending, and balance limits, especially for unverified accounts.
 
@@ -70,7 +70,7 @@ Your use of payment and utility services may also be subject to those providers'
 
 Where enabled:
 
-7.1 You transfer airtime to GetPower's designated collection line using your network's share/sell process.
+7.1 You transfer airtime to iwulo's designated collection line using your network's share/sell process.
 
 7.2 Payout (wallet or bank) occurs **only after we manually verify** receipt on our collection line. Do not expect instant payout on tap alone.
 
@@ -95,7 +95,7 @@ You must not:
 - Use the Service for fraud, money laundering, or illegal activity
 - Provide false identity or payment information
 - Attempt to bypass limits, verification, or security
-- Resell GetPower services without our written consent
+- Resell iwulo services without our written consent
 - Abuse staff, partners, or automated systems
 
 We may suspend accounts, withhold payouts, and report suspicious activity to authorities.
@@ -135,7 +135,7 @@ We may update these Terms. Material changes will be communicated via WhatsApp or
 
 ## 16. Contact
 
-**GetPower Support**  
-WhatsApp: [Your GetPower business number]  
-Email: **[support@getpower.app]**  
+**iwulo Support**  
+WhatsApp: [Your iwulo business number]  
+Email: **[support@iwulo.app]**  
 Address: **[Registered business address]**

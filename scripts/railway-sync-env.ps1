@@ -1,4 +1,4 @@
-# Sync local .env to Railway getpower-api (excludes DATABASE_URL, WEBHOOK_CALLBACK_URL, PORT)
+# Sync local .env to Railway iwulo-api (excludes DATABASE_URL, WEBHOOK_CALLBACK_URL, PORT)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot\..
 
@@ -18,9 +18,9 @@ Get-Content $envFile | ForEach-Object {
   if ($skip -contains $key) { return }
   if ([string]::IsNullOrWhiteSpace($value)) { return }
   Write-Host "Setting $key"
-  railway variable set "${key}=${value}" --skip-deploys --service getpower-api 2>&1 | Out-Null
+  railway variable set "${key}=${value}" --skip-deploys --service iwulo-api 2>&1 | Out-Null
 }
 
 Write-Host "Setting DATABASE_URL reference to Postgres"
-railway variable set 'DATABASE_URL=${{Postgres.DATABASE_URL}}' --skip-deploys --service getpower-api 2>&1 | Out-Null
+railway variable set 'DATABASE_URL=${{Postgres.DATABASE_URL}}' --skip-deploys --service iwulo-api 2>&1 | Out-Null
 Write-Host "Done."

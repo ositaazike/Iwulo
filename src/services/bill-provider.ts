@@ -81,5 +81,14 @@ export interface BillProvider {
     amountNaira: number;
   }): Promise<PurchaseResult>;
 
+  purchaseGiftCard(params: {
+    serviceId: string;
+    variationCode: string;
+    phone: string;
+    requestId: string;
+    amountNaira: number;
+    quantity?: number;
+  }): Promise<PurchaseResult>;
+
   requeryTransaction(requestId: string): Promise<PurchaseResult>;
 }

@@ -19,7 +19,7 @@ async function main() {
     console.log("OK — Quidax API key works.");
     console.log(`  Estimated NGN: ${quote.to_amount}`);
     console.log(`  Fee: ${quote.fee}`);
-    console.log("\nNext: register webhook https://getpower-api-production.up.railway.app/webhooks/quidax");
+    console.log("\nNext: register webhook https://iwulo-api-production.up.railway.app/webhooks/quidax");
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("Quidax API failed:", msg);

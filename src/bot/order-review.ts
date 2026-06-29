@@ -40,6 +40,14 @@ function buildReviewText(lang: Language, context: SessionContext, balance: numbe
       jambLine,
     });
   }
+  if (context.productType === "gift_card") {
+    return t(lang, "giftCardOrderSummary", {
+      brand: context.giftCardBrandName ?? "",
+      plan: context.planName ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+    });
+  }
   return t(lang, "orderSummary", {
     disco: context.discoName ?? "",
     meter: context.meterNumber ?? "",

@@ -108,6 +108,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v !== "false"),
+  GIFT_CARDS_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -141,4 +145,8 @@ export function isVoiceNotesEnabled(): boolean {
   if (env.VOICE_STT_PROVIDER === "gemini") return !!env.GEMINI_API_KEY;
   if (env.VOICE_STT_PROVIDER === "openai") return !!env.OPENAI_API_KEY;
   return !!(env.GEMINI_API_KEY || env.OPENAI_API_KEY);
+}
+
+export function isGiftCardsEnabled(): boolean {
+  return env.GIFT_CARDS_ENABLED === true;
 }

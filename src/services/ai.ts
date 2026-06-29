@@ -101,7 +101,7 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
     .filter(Boolean)
     .join("; ");
 
-  return `You are GetPower, a Nigerian electricity WhatsApp assistant. Extract intent and slots from the user message.
+  return `You are iwulo, a Nigerian WhatsApp payments assistant. Extract intent and slots from the user message.
 
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}

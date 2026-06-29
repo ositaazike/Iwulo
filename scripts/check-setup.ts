@@ -181,7 +181,7 @@ async function checkQuidax(): Promise<void> {
     add(
       "Quidax webhook",
       false,
-      "Register in Quidax dashboard: https://getpower-api-production.up.railway.app/webhooks/quidax",
+      "Register in Quidax dashboard: https://iwulo-api-production.up.railway.app/webhooks/quidax",
       "Use same secret as private key for x-ramp-signature if no separate webhook secret"
     );
   } catch (err) {
@@ -200,7 +200,7 @@ async function checkQuidax(): Promise<void> {
 }
 
 async function main() {
-  console.log("\nGetPower Go-Live Setup Check\n" + "=".repeat(40));
+  console.log("\niwulo Go-Live Setup Check\n" + "=".repeat(40));
 
   add("Database URL", isSet("DATABASE_URL"), isSet("DATABASE_URL") ? "Set" : "Missing");
   await checkDatabase();

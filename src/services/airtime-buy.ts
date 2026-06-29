@@ -223,7 +223,7 @@ async function initiateBankPayout(
     return `Bank details missing — credited wallet for ${reference}.`;
   }
 
-  const recipientName = user.kycMaskedName?.replace(/\*/g, "X") ?? "GetPower User";
+  const recipientName = user.kycMaskedName?.replace(/\*/g, "X") ?? "iwulo User";
   const recipient = await createTransferRecipient({
     name: recipientName.slice(0, 80),
     accountNumber: user.kycBankAccountNumber,

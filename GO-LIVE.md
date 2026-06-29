@@ -1,4 +1,4 @@
-# GetPower Go-Live Setup Guide
+# iwulo Go-Live Setup Guide
 
 Complete this checklist in order. Each step tells you exactly what to get, where to paste it, and how to verify.
 
@@ -11,7 +11,7 @@ Customer (WhatsApp)
        ↓
 Meta Cloud API  →  YOUR_SERVER/webhooks/whatsapp
        ↓
-GetPower Bot (Node.js)
+iwulo Bot (Node.js)
        ↓
 VTpass (electricity) + Paystack (payments)
        ↓
@@ -27,15 +27,15 @@ You need a **public HTTPS URL** so Meta and Paystack can reach your server.
 ### Install & start database
 
 ```powershell
-cd c:\Users\osita.azike\Music\GetPower
+cd c:\Users\osita.azike\Music\iwulo
 docker compose up -d
 npm run db:push
 ```
 
-GetPower uses port **5433** on your machine (not 5432) to avoid conflicting with an existing local PostgreSQL install.
+iwulo uses port **5433** on your machine (not 5432) to avoid conflicting with an existing local PostgreSQL install.
 
 Your `DATABASE_URL` should be:
-`postgresql://getpower:getpower@localhost:5433/getpower`
+`postgresql://iwulo:iwulo@localhost:5433/iwulo`
 
 ### Verify everything
 
@@ -147,7 +147,7 @@ In **WhatsApp → API Setup**:
 |-----------------|------------------|
 | `WHATSAPP_TOKEN` | Temporary token (24h) or **System User** permanent token |
 | `WHATSAPP_PHONE_NUMBER_ID` | Listed under your test/production phone number |
-| `WHATSAPP_VERIFY_TOKEN` | **You choose this** — any secret string, e.g. `getpower_verify_2026` |
+| `WHATSAPP_VERIFY_TOKEN` | **You choose this** — any secret string, e.g. `iwulo_verify_2026` |
 
 For a **permanent token** (required for production):
 
@@ -165,7 +165,7 @@ For a **permanent token** (required for production):
 ```env
 WHATSAPP_TOKEN=EAAxxxxxxx
 WHATSAPP_PHONE_NUMBER_ID=123456789012345
-WHATSAPP_VERIFY_TOKEN=getpower_verify_2026
+WHATSAPP_VERIFY_TOKEN=iwulo_verify_2026
 WHATSAPP_APP_SECRET=
 ```
 
@@ -208,7 +208,7 @@ Install ngrok: [https://ngrok.com/download](https://ngrok.com/download)
 2. [https://railway.app](https://railway.app) → New Project → Deploy from GitHub
 3. Add **PostgreSQL** plugin → copy `DATABASE_URL` to env vars
 4. Add all `.env` variables in Railway dashboard
-5. Railway gives you a URL like `https://getpower-production.up.railway.app`
+5. Railway gives you a URL like `https://iwulo-production.up.railway.app`
 
 ---
 
@@ -302,7 +302,7 @@ When sandbox tests pass:
 
 ```env
 # Database
-DATABASE_URL=postgresql://getpower:getpower@localhost:5432/getpower
+DATABASE_URL=postgresql://iwulo:iwulo@localhost:5432/iwulo
 
 # WhatsApp (Meta)
 WHATSAPP_TOKEN=
@@ -340,7 +340,7 @@ AI_ENABLED=true
 
 `ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts and **airtime sell confirmations** (`confirm SELL_xxx` / `reject SELL_xxx`).
 
-`PUBLIC_BASE_URL` = HTTPS base URL for Terms and Privacy links in onboarding (e.g. `https://getpower-api-production.up.railway.app`). Defaults from `WEBHOOK_CALLBACK_URL` if omitted.
+`PUBLIC_BASE_URL` = HTTPS base URL for Terms and Privacy links in onboarding (e.g. `https://iwulo-api-production.up.railway.app`). Defaults from `WEBHOOK_CALLBACK_URL` if omitted.
 
 **Legal pages (after deploy):**
 - Terms: `{PUBLIC_BASE_URL}/legal/terms`
@@ -352,7 +352,7 @@ Review and customize `legal/terms.md` and `legal/privacy.md` with your lawyer be
 
 ## Airtime-to-cash buyback (MTN Share & Sell)
 
-Users can sell excess MTN airtime to GetPower via WhatsApp. You verify manually on your collection SIM, then pay them via wallet or Paystack bank transfer.
+Users can sell excess MTN airtime to iwulo via WhatsApp. You verify manually on your collection SIM, then pay them via wallet or Paystack bank transfer.
 
 ### Before enabling
 
@@ -384,7 +384,7 @@ AIRTIME_BUY_DAILY_MAX_KOBO=2000000
 
 1. **More Options** → **Sell Airtime**
 2. Enter face value (e.g. ₦1,000)
-3. Choose **GetPower Wallet** or **Bank Account** payout
+3. Choose **iwulo Wallet** or **Bank Account** payout
 4. Share & Sell airtime to your collection number (`*321*{number}*{amount}*PIN#`)
 5. Tap **I've sent airtime**
 
@@ -412,7 +412,7 @@ reject SELL_GP_xxxxxxxx
 
 ## Step 8: Quidax Ramp (Sell crypto → Naira to bank)
 
-GetPower can let verified users sell USDT via Quidax Ramp; NGN is paid to their **KYC-linked bank account** (not the GetPower wallet).
+iwulo can let verified users sell USDT via Quidax Ramp; NGN is paid to their **KYC-linked bank account** (not the iwulo wallet).
 
 ### Partner onboarding (required before live)
 
@@ -423,7 +423,7 @@ GetPower can let verified users sell USDT via Quidax Ramp; NGN is paid to their 
 3. Register webhook URL in the Quidax dashboard:
 
 ```
-https://getpower-api-production.up.railway.app/webhooks/quidax
+https://iwulo-api-production.up.railway.app/webhooks/quidax
 ```
 
 ### Environment variables (Railway)
@@ -458,7 +458,7 @@ Natural language: `sell usdt`, `sell crypto`, `convert crypto to naira`
 
 ## Step 9: WhatsApp voice notes (unbanked-friendly)
 
-Users can send **voice notes** instead of typing. GetPower downloads the audio from Meta, transcribes it (Gemini or OpenAI Whisper), and routes the text through the same bot flows as typed messages.
+Users can send **voice notes** instead of typing. iwulo downloads the audio from Meta, transcribes it (Gemini or OpenAI Whisper), and routes the text through the same bot flows as typed messages.
 
 ### Meta / webhook
 

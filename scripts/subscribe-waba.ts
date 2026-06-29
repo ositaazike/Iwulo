@@ -48,4 +48,4 @@ for (const wabaId of wabaIds) {
   console.log("After:", await after.text());
 }
 
-console.log("\nDone. Send 'hi' to +1 555-659-7364 or reply in the GetPower chat.");
+console.log("\nDone. Send 'hi' to +1 555-659-7364 or reply in the iwulo chat.");

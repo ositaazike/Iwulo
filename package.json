@@ -1,7 +1,7 @@
 {
-  "name": "getpower",
+  "name": "iwulo",
   "version": "1.0.0",
-  "description": "WhatsApp bot for Nigerian electricity bill payments",
+  "description": "iwulo — WhatsApp bills, airtime, and payments for Nigeria",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -25,7 +25,8 @@
     "simulate:kyc": "tsx scripts/simulate-kyc.ts",
     "test:quidax": "tsx scripts/test-quidax.ts",
     "diagnose:quidax": "tsx scripts/diagnose-quidax.ts",
-    "test:voice": "tsx scripts/test-voice-transcribe.ts"
+    "test:voice": "tsx scripts/test-voice-transcribe.ts",
+    "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts"
   },
   "keywords": [
     "whatsapp",

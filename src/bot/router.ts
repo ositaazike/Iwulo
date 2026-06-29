@@ -61,6 +61,11 @@ import {
   handleConfirmJambProfile,
 } from "./education-router.js";
 import {
+  startGiftCardFlow,
+  handleSelectGiftCardBrand,
+  handleSelectGiftCardPlan,
+} from "./giftcard-router.js";
+import {
   startSellAirtimeFlow,
   handleSelectSellTelco,
   handleEnterSellAmount,
@@ -197,6 +202,7 @@ async function handleIdle(
     startAirtimeFlow,
     startDataFlow,
     startEducationFlow,
+    startGiftCardFlow,
     startElectricityFlow,
     startKycFlow,
     handleFundWallet,
@@ -541,7 +547,7 @@ async function handleReviewOrder(
       return;
     }
 
-    const reference = generateReference("GP");
+    const reference = generateReference("IW");
     const vtpassRequestId = generateVtpassRequestId();
 
     const txType = transactionTypeFromContext(context);
@@ -603,7 +609,7 @@ async function initiatePaymentLink(
   context: SessionContext
 ) {
   const lang = langOf(user);
-  const reference = generateReference("GP");
+  const reference = generateReference("IW");
   const vtpassRequestId = generateVtpassRequestId();
   const txType = transactionTypeFromContext(context);
   const metadata = buildOrderMetadata(context);
@@ -657,7 +663,7 @@ async function initiateTransferPayment(
   existingReference?: string
 ) {
   const lang = langOf(user);
-  const reference = existingReference ?? generateReference("GP");
+  const reference = existingReference ?? generateReference("IW");
   const vtpassRequestId = generateVtpassRequestId();
 
   const txType = transactionTypeFromContext(context);
@@ -782,6 +788,7 @@ export async function sendHistoryToUser(phone: string, user: User) {
           TransactionType.AIRTIME,
           TransactionType.DATA,
           TransactionType.EDUCATION,
+          TransactionType.GIFT_CARD,
           TransactionType.AIRTIME_SELL,
         ],
       },
@@ -803,16 +810,19 @@ export async function sendHistoryToUser(phone: string, user: User) {
     const label =
       meta.telcoName ??
       meta.discoName ??
+      meta.giftCardBrandName ??
       meta.educationExamName ??
       (tx.type === TransactionType.AIRTIME_SELL
         ? "Sell Airtime"
-        : tx.type === TransactionType.AIRTIME
-        ? "Airtime"
-        : tx.type === TransactionType.DATA
-          ? "Data"
-          : tx.type === TransactionType.EDUCATION
-            ? "Exam PIN"
-            : "Electricity");
+        : tx.type === TransactionType.GIFT_CARD
+          ? "Gift Card"
+          : tx.type === TransactionType.AIRTIME
+            ? "Airtime"
+            : tx.type === TransactionType.DATA
+              ? "Data"
+              : tx.type === TransactionType.EDUCATION
+                ? "Exam PIN"
+                : "Electricity");
     return `• ${date} — ${label} — ${formatNaira(tx.amountKobo)} — ${status}${tokenInfo}`;
   });
 
@@ -954,6 +964,12 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.SELECT_EDUCATION_PLAN:
         await handleSelectEducationPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_GIFT_CARD_BRAND:
+        await handleSelectGiftCardBrand(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_GIFT_CARD_PLAN:
+        await handleSelectGiftCardPlan(phone, user, session.id, msg, context);
         break;
       case ConversationState.ENTER_JAMB_PROFILE:
         await handleEnterJambProfile(phone, user, session.id, msg, context);

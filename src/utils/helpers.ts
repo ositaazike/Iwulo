@@ -1,3 +1,4 @@
+import { phoneToBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
 export async function isWebhookProcessed(
@@ -57,5 +58,5 @@ export function parseAmountToKobo(input: string): number | null {
 }
 
 export function phoneToEmail(phone: string): string {
-  return `${phone}@getpower.app`;
+  return phoneToBrandEmail(phone);
 }

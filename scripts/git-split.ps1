@@ -1,4 +1,4 @@
-# Split GetPower into stacked feature commits (run from repo root)
+# Split iwulo into stacked feature commits (run from repo root)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot\..
 
@@ -40,7 +40,7 @@ git add src/services/whatsapp.ts src/services/vtpass.ts src/services/bill-provid
 git add src/services/ai.ts src/services/fulfillment.ts
 git add src/constants/discos.ts src/bot/states.ts
 git commit -m "$( @'
-feat: core GetPower electricity platform
+feat: core iwulo electricity platform
 
 Bootstrap WhatsApp bot, Prisma, VTpass, webhooks, and shared infrastructure.
 '@ )"

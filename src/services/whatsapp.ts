@@ -250,7 +250,7 @@ export async function downloadMedia(mediaId: string): Promise<Buffer> {
 export async function notifyAdmin(message: string): Promise<void> {
   if (!env.ADMIN_PHONE) return;
   try {
-    await sendText(env.ADMIN_PHONE, `[GetPower Admin] ${message}`);
+    await sendText(env.ADMIN_PHONE, `[iwulo Admin] ${message}`);
   } catch (err) {
     console.error("Failed to notify admin:", err);
   }

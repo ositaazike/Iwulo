@@ -1,13 +1,13 @@
-# GetPower Privacy Policy
+# iwulo Privacy Policy
 
 **Last updated:** 28 June 2026  
-**Operator:** [Insert your registered company legal name] ("**GetPower**", "**we**", "**us**")
+**Operator:** [Insert your registered company legal name] ("**iwulo**", "**we**", "**us**")
 
-> **Draft notice:** This document is a template for GetPower. Replace bracketed placeholders, complete NDPC registration if required for your processing activities, and have a qualified Nigerian lawyer review before production use.
+> **Draft notice:** This document is a template for iwulo. Replace bracketed placeholders, complete NDPC registration if required for your processing activities, and have a qualified Nigerian lawyer review before production use.
 
 ## 1. Introduction
 
-This Privacy Policy explains how GetPower collects, uses, stores, and shares personal data when you use our WhatsApp-based utility and payments service ("**Service**").
+This Privacy Policy explains how iwulo collects, uses, stores, and shares personal data when you use our WhatsApp-based utility and payments service ("**Service**").
 
 By using the Service, you consent to this Policy. If you do not agree, do not use the Service.
 
@@ -130,8 +130,8 @@ We may update this Policy. We will notify you of material changes via WhatsApp o
 ## 12. Contact & data controller
 
 **Data controller:** [Insert legal entity name]  
-**Email:** **[privacy@getpower.app]**  
-**WhatsApp support:** [Your GetPower business number]  
+**Email:** **[privacy@iwulo.app]**  
+**WhatsApp support:** [Your iwulo business number]  
 **Address:** **[Registered business address]**
 
 For NDPC-related enquiries, include "Data Protection" in your subject line.

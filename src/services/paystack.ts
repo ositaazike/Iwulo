@@ -76,7 +76,7 @@ export async function assignDedicatedAccount(params: {
     "/dedicated_account/assign",
     {
       email,
-      first_name: params.firstName ?? "GetPower",
+      first_name: params.firstName ?? "iwulo",
       last_name: params.lastName ?? "User",
       phone: params.phone,
       preferred_bank: env.VTPASS_SANDBOX ? "test-bank" : "wema-bank",

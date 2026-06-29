@@ -1,5 +1,6 @@
 import { TransactionStatus, TransactionType } from "@prisma/client";
 
+import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
 import { updateUserWallet } from "../db/session.js";
@@ -450,6 +451,9 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.EDUCATION) {
       const { processEducationPayment } = await import("./education.js");
       await processEducationPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.GIFT_CARD) {
+      const { processGiftCardPayment } = await import("./giftcard.js");
+      await processGiftCardPayment(reference, tx.user.phone);
     } else if (tx.type === TransactionType.COLLECTION) {
       const { completeCollection } = await import("./collection.js");
       await completeCollection(reference, amountKobo);
@@ -484,10 +488,8 @@ export async function handlePaystackChargeSuccess(data: {
 
     const email = data.metadata?.email as string | undefined;
 
-    if (email?.endsWith("@getpower.app")) {
-
-      phone = email.replace("@getpower.app", "");
-
+    if (!phone && email) {
+      phone = parsePhoneFromBrandEmail(email) ?? undefined;
     }
 
   }

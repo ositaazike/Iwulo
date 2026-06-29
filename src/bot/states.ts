@@ -7,6 +7,7 @@ export const MENU_ACTIONS = {
   BUY_AIRTIME: "buy_airtime",
   BUY_DATA: "buy_data",
   BUY_EDUCATION: "buy_education",
+  BUY_GIFT_CARD: "buy_gift_card",
   CHECK_BALANCE: "check_balance",
   FUND_WALLET: "fund_wallet",
   HISTORY: "history",
@@ -58,3 +59,5 @@ export const SELL_TELCO_PREFIX = "sell_telco_";
 export const LANG_PREFIX = "lang_";
 export const BANK_LIST_PREFIX = "bank_";
 export const CRYPTO_NETWORK_PREFIX = "crypto_net_";
+export const GIFT_CARD_BRAND_PREFIX = "gift_brand_";
+export const GIFT_CARD_PLAN_PREFIX = "gift_plan_";

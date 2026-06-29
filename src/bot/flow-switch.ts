@@ -15,6 +15,8 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.SELECT_DATA_PLAN,
   ConversationState.SELECT_EDUCATION,
   ConversationState.SELECT_EDUCATION_PLAN,
+  ConversationState.SELECT_GIFT_CARD_BRAND,
+  ConversationState.SELECT_GIFT_CARD_PLAN,
   ConversationState.ENTER_JAMB_PROFILE,
   ConversationState.CONFIRM_JAMB_PROFILE,
   ConversationState.SELECT_SELL_TELCO,
@@ -45,6 +47,7 @@ type SwitchAction =
   | "airtime"
   | "data"
   | "education"
+  | "gift_card"
   | "sell_airtime"
   | "sell_crypto"
   | "balance"
@@ -69,6 +72,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.BUY_AIRTIME) return "airtime";
   if (rawInput === MENU_ACTIONS.BUY_DATA) return "data";
   if (rawInput === MENU_ACTIONS.BUY_EDUCATION) return "education";
+  if (rawInput === MENU_ACTIONS.BUY_GIFT_CARD) return "gift_card";
   if (rawInput === MENU_ACTIONS.SELL_AIRTIME) return "sell_airtime";
   if (rawInput === MENU_ACTIONS.SELL_CRYPTO) return "sell_crypto";
   if (rawInput === MENU_ACTIONS.CHECK_BALANCE) return "balance";
@@ -88,6 +92,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (inputMatchesIntent(input, "airtime")) return "airtime";
   if (inputMatchesIntent(input, "data")) return "data";
   if (inputMatchesIntent(input, "education")) return "education";
+  if (inputMatchesIntent(input, "gift_card")) return "gift_card";
   if (inputMatchesIntent(input, "buy")) return "electricity";
   if (inputMatchesIntent(input, "services")) return "services_menu";
   if (inputMatchesIntent(input, "more")) return "more_options";
@@ -158,6 +163,11 @@ export async function tryFlowSwitch(
     case "education": {
       const education = await import("./education-router.js");
       await education.startEducationFlow(phone, user, session.id);
+      return true;
+    }
+    case "gift_card": {
+      const giftcard = await import("./giftcard-router.js");
+      await giftcard.startGiftCardFlow(phone, user, session.id);
       return true;
     }
     case "sell_airtime": {

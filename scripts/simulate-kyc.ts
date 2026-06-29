@@ -3,7 +3,7 @@
  * Usage: npm run simulate:kyc -- 2348062840136
  *
  * Local: uses DATABASE_URL from .env
- * Production: railway run --service getpower-api npm run simulate:kyc -- PHONE
+ * Production: railway run --service iwulo-api npm run simulate:kyc -- PHONE
  *   (requires DATABASE_PUBLIC_URL or run via admin WhatsApp: simulate kyc)
  */
 import "dotenv/config";

@@ -7,6 +7,7 @@ export function transactionTypeFromContext(context: SessionContext): Transaction
   if (context.productType === "airtime") return TransactionType.AIRTIME;
   if (context.productType === "data") return TransactionType.DATA;
   if (context.productType === "education") return TransactionType.EDUCATION;
+  if (context.productType === "gift_card") return TransactionType.GIFT_CARD;
   return TransactionType.ELECTRICITY;
 }
 
@@ -25,6 +26,8 @@ export function buildOrderMetadata(context: SessionContext): Record<string, stri
     educationExamId: context.educationExamId,
     educationExamName: context.educationExamName,
     jambProfileId: context.jambProfileId,
+    giftCardBrandId: context.giftCardBrandId,
+    giftCardBrandName: context.giftCardBrandName,
     quantity: context.quantity,
   };
   return Object.fromEntries(
@@ -49,6 +52,11 @@ export async function fulfillOrder(
   if (type === TransactionType.EDUCATION) {
     const { deliverEducation } = await import("./education.js");
     await deliverEducation(userId, phone, reference);
+    return;
+  }
+  if (type === TransactionType.GIFT_CARD) {
+    const { deliverGiftCard } = await import("./giftcard.js");
+    await deliverGiftCard(userId, phone, reference);
   }
 }
 

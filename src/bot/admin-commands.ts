@@ -42,7 +42,7 @@ export async function handleAdminCommand(msg: InboundMessage): Promise<boolean> 
     await sendText(
       msg.from,
       [
-        "GetPower admin commands:",
+        "iwulo admin commands:",
         "confirm SELL_xxx — pay seller after airtime received",
         "reject SELL_xxx — cancel sell order",
         "simulate kyc — mark your number as verified (testing)",

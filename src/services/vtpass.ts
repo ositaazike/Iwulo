@@ -323,6 +323,24 @@ export class VtpassProvider implements BillProvider {
     return mapPurchaseResult(data);
   }
 
+  async purchaseGiftCard(params: {
+    serviceId: string;
+    variationCode: string;
+    phone: string;
+    requestId: string;
+    amountNaira: number;
+    quantity?: number;
+  }): Promise<PurchaseResult> {
+    return this.purchaseEducation({
+      serviceId: params.serviceId,
+      variationCode: params.variationCode,
+      phone: params.phone,
+      requestId: params.requestId,
+      amountNaira: params.amountNaira,
+      quantity: params.quantity ?? 1,
+    });
+  }
+
   async requeryTransaction(requestId: string): Promise<PurchaseResult> {
     const res = await fetch(
       `${vtpassBaseUrl}/api/requery?request_id=${encodeURIComponent(requestId)}`,

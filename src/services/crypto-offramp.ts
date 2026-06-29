@@ -5,6 +5,7 @@ import {
   type Prisma,
   type User,
 } from "@prisma/client";
+import { brandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 import { getUserLanguage, t } from "../i18n/index.js";
 import { sendText } from "./whatsapp.js";
@@ -60,7 +61,7 @@ export function canSellCrypto(user: User): boolean {
 }
 
 function customerEmail(userId: string): string {
-  return `${userId}@getpower.app`;
+  return brandEmail(userId);
 }
 
 function parseMetadata(raw: unknown): CryptoOfframpMetadata | null {

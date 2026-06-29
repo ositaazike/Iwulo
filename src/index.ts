@@ -23,7 +23,7 @@ async function start() {
 
   app.get("/health", async () => ({
     status: "ok",
-    service: "getpower",
+    service: "iwulo",
     timestamp: new Date().toISOString(),
   }));
 
@@ -34,7 +34,7 @@ async function start() {
   await registerCollectionQrRoutes(app);
 
   await app.listen({ port: env.PORT, host: "0.0.0.0" });
-  console.log(`GetPower server running on port ${env.PORT}`);
+  console.log(`iwulo server running on port ${env.PORT}`);
 
   const stopNavigationChecker = startNavigationIdleChecker();
   const stopProactiveNudgeChecker = startProactiveNudgeChecker();

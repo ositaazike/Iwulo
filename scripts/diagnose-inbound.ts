@@ -13,7 +13,7 @@ const to = process.env.ADMIN_PHONE ?? "2348062840136";
 const ngrok = process.env.WEBHOOK_CALLBACK_URL?.replace(/\/webhooks\/whatsapp$/, "") ??
   "https://treble-unroll-fragility.ngrok-free.dev";
 
-console.log("=== GetPower Inbound Diagnostic ===\n");
+console.log("=== iwulo Inbound Diagnostic ===\n");
 
 // 1. Token + granular scopes (WABA IDs live here)
 const debugRes = await fetch(
@@ -95,7 +95,7 @@ const sendRes = await fetch(`https://graph.facebook.com/v25.0/${phoneId}/message
     to,
     type: "text",
     text: {
-      body: "GetPower test — reply *hi* in THIS chat right now (within 60 seconds). Do NOT start a new chat.",
+      body: "iwulo test — reply *hi* in THIS chat right now (within 60 seconds). Do NOT start a new chat.",
     },
   }),
 });

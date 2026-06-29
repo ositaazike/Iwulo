@@ -29,7 +29,7 @@ export function getDiscoByServiceId(serviceId: string): Disco | undefined {
 
 export type MeterType = "prepaid" | "postpaid";
 
-export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell";
+export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell" | "gift_card";
 
 export interface SessionContext {
   productType?: ProductType;
@@ -77,6 +77,8 @@ export interface SessionContext {
   cryptoFromAmount?: string;
   cryptoExpectedNgn?: string;
   cryptoStep?: number;
+  giftCardBrandId?: string;
+  giftCardBrandName?: string;
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;

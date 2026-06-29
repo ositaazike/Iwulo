@@ -1,6 +1,6 @@
-# GetPower — WhatsApp Electricity Bot
+# iwulo — WhatsApp payments
 
-Buy Nigerian electricity tokens and pay postpaid bills via WhatsApp. Supports all major DISCOs including **IBEDC**, **IKEDC**, **EKEDC**, **AEDC**, and more.
+Bills, airtime, data, wallet, and more on WhatsApp. Pay electricity tokens and postpaid bills across all major Nigerian DISCOs including **IBEDC**, **IKEDC**, **EKEDC**, **AEDC**, and more.
 
 ## Features
 
@@ -73,7 +73,7 @@ Subscribe WhatsApp webhook to the `messages` field.
 ### 4. Environment Variables
 
 ```env
-DATABASE_URL=postgresql://getpower:getpower@localhost:5432/getpower
+DATABASE_URL=postgresql://iwulo:iwulo@localhost:5432/iwulo
 
 WHATSAPP_TOKEN=           # Meta Graph API permanent token
 WHATSAPP_PHONE_NUMBER_ID= # From WhatsApp > API Setup

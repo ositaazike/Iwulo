@@ -37,7 +37,8 @@ function isMoneyMovingText(text: string): boolean {
     inputMatchesIntent(lower, "collect") ||
     inputMatchesIntent(lower, "fund") ||
     inputMatchesIntent(lower, "sell_crypto") ||
-    inputMatchesIntent(lower, "sell_airtime")
+    inputMatchesIntent(lower, "sell_airtime") ||
+    inputMatchesIntent(lower, "gift_card")
   );
 }
 
