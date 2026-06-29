@@ -65,7 +65,7 @@ function baseUrl(): string {
 }
 
 function privateKey(): string {
-  const key = env.QUIDAX_RAMP_PRIVATE_KEY;
+  const key = env.QUIDAX_RAMP_PRIVATE_KEY?.trim();
   if (!key) throw new Error("QUIDAX_NOT_CONFIGURED");
   return key;
 }
@@ -92,7 +92,9 @@ async function quidaxRequest<T>(method: string, path: string, body?: unknown): P
 }
 
 export function quidaxWebhookSecret(): string | undefined {
-  return env.QUIDAX_WEBHOOK_SECRET ?? env.QUIDAX_RAMP_PRIVATE_KEY;
+  const explicit = env.QUIDAX_WEBHOOK_SECRET?.trim();
+  if (explicit) return explicit;
+  return env.QUIDAX_RAMP_PRIVATE_KEY?.trim();
 }
 
 export function verifyQuidaxSignature(
