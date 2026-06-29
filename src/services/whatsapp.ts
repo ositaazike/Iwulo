@@ -1,4 +1,4 @@
-import { env, whatsappGraphUrl } from "../config/env.js";
+import { env, whatsappGraphApiVersion, whatsappGraphUrl } from "../config/env.js";
 
 export interface WhatsAppButton {
   id: string;
@@ -20,10 +20,16 @@ export interface InboundMessage {
   id: string;
   from: string;
   profileName?: string;
-  type: "text" | "interactive" | "button";
+  type: "text" | "interactive" | "button" | "audio";
   text?: string;
   buttonId?: string;
   listId?: string;
+  audioMediaId?: string;
+  audioMimeType?: string;
+  audioDurationSec?: number;
+  /** Set when inbound audio was transcribed to text */
+  fromVoice?: boolean;
+  voiceConfidence?: number;
 }
 
 function authHeaders(): Record<string, string> {
@@ -139,6 +145,11 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
               button_reply?: { id: string };
               list_reply?: { id: string };
             };
+            audio?: {
+              id: string;
+              mime_type?: string;
+              seconds?: number;
+            };
           }>;
         };
       }>;
@@ -186,12 +197,54 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
               listId,
             });
           }
+        } else if (msg.type === "audio" && msg.audio?.id) {
+          messages.push({
+            id: msg.id,
+            from: msg.from,
+            profileName,
+            type: "audio",
+            audioMediaId: msg.audio.id,
+            audioMimeType: msg.audio.mime_type,
+            audioDurationSec: msg.audio.seconds,
+          });
         }
       }
     }
   }
 
   return messages;
+}
+
+/** Download WhatsApp media (voice notes, images, etc.) by media ID. */
+export async function downloadMedia(mediaId: string): Promise<Buffer> {
+  const metaUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${mediaId}`;
+  const metaRes = await fetch(metaUrl, {
+    headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
+  });
+
+  if (!metaRes.ok) {
+    const errText = await metaRes.text();
+    console.error("WhatsApp media metadata failed:", metaRes.status, errText);
+    throw new Error(`WhatsApp media metadata error: ${metaRes.status}`);
+  }
+
+  const meta = (await metaRes.json()) as { url?: string };
+  if (!meta.url) {
+    throw new Error("WhatsApp media metadata missing url");
+  }
+
+  const fileRes = await fetch(meta.url, {
+    headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
+  });
+
+  if (!fileRes.ok) {
+    const errText = await fileRes.text();
+    console.error("WhatsApp media download failed:", fileRes.status, errText);
+    throw new Error(`WhatsApp media download error: ${fileRes.status}`);
+  }
+
+  const arrayBuffer = await fileRes.arrayBuffer();
+  return Buffer.from(arrayBuffer);
 }
 
 export async function notifyAdmin(message: string): Promise<void> {

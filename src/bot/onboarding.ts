@@ -25,9 +25,10 @@ export async function sendOnboardingWelcome(phone: string, user: User) {
   const lang = getUserLanguage(user);
   const name = firstNameFromProfile(user.displayName);
   const header = stepHeader(lang, "onboardingWelcomeTitle", 1, ONBOARDING_STEPS);
+  const voiceTip = t(lang, "onboardingVoiceTip");
   const body = name
-    ? t(lang, "onboardingWelcomePersonal", { name })
-    : t(lang, "onboardingWelcomeGeneric");
+    ? t(lang, "onboardingWelcomePersonal", { name, voiceTip })
+    : t(lang, "onboardingWelcomeGeneric", { voiceTip });
 
   await sendButtons(phone, `${header}\n\n${body}`, [
     { id: MENU_ACTIONS.ONBOARDING_NEXT, title: t(lang, "onboardingNext") },

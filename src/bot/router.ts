@@ -848,6 +848,11 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   session = await getSession(user.id);
   const rawInput = getInput(msg);
 
+  const { tryHandleVoiceConfirmation } = await import("./voice-router.js");
+  if (await tryHandleVoiceConfirmation(msg, user, session)) return;
+
+  session = await getSession(user.id);
+
   // Explicit language pick from list
   if (rawInput.startsWith(LANG_PREFIX)) {
     const code = parseLanguageCode(rawInput);

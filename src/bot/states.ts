@@ -44,6 +44,8 @@ export const MENU_ACTIONS = {
   SELL_CRYPTO: "sell_crypto",
   CRYPTO_CONFIRM_YES: "crypto_confirm_yes",
   CRYPTO_CONFIRM_NO: "crypto_confirm_no",
+  VOICE_CONFIRM_YES: "voice_confirm_yes",
+  VOICE_CONFIRM_NO: "voice_confirm_no",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";

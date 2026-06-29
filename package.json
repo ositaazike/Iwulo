@@ -24,7 +24,8 @@
     "fix:inbound": "tsx scripts/fix-inbound.ts",
     "simulate:kyc": "tsx scripts/simulate-kyc.ts",
     "test:quidax": "tsx scripts/test-quidax.ts",
-    "diagnose:quidax": "tsx scripts/diagnose-quidax.ts"
+    "diagnose:quidax": "tsx scripts/diagnose-quidax.ts",
+    "test:voice": "tsx scripts/test-voice-transcribe.ts"
   },
   "keywords": [
     "whatsapp",

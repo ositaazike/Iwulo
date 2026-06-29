@@ -86,6 +86,28 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  VOICE_NOTES_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  VOICE_STT_PROVIDER: z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (v === "gemini" || v === "openai" || v === "auto") return v;
+      return "auto" as const;
+    }),
+  VOICE_MAX_DURATION_SEC: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 120;
+      return Number.isFinite(n) && n > 0 ? n : 120;
+    }),
+  VOICE_CONFIRM_LOW_CONFIDENCE: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -112,4 +134,11 @@ export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVe
 
 export function isCryptoOfframpEnabled(): boolean {
   return env.CRYPTO_OFFRAMP_ENABLED === true && !!env.QUIDAX_RAMP_PRIVATE_KEY;
+}
+
+export function isVoiceNotesEnabled(): boolean {
+  if (env.VOICE_NOTES_ENABLED !== true) return false;
+  if (env.VOICE_STT_PROVIDER === "gemini") return !!env.GEMINI_API_KEY;
+  if (env.VOICE_STT_PROVIDER === "openai") return !!env.OPENAI_API_KEY;
+  return !!(env.GEMINI_API_KEY || env.OPENAI_API_KEY);
 }

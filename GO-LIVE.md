@@ -456,6 +456,42 @@ Natural language: `sell usdt`, `sell crypto`, `convert crypto to naira`
 
 ---
 
+## Step 9: WhatsApp voice notes (unbanked-friendly)
+
+Users can send **voice notes** instead of typing. GetPower downloads the audio from Meta, transcribes it (Gemini or OpenAI Whisper), and routes the text through the same bot flows as typed messages.
+
+### Meta / webhook
+
+No new webhook URL or subscription field is required. Voice notes arrive on the existing **`messages`** webhook as `type: "audio"`.
+
+### Environment variables
+
+| Variable | Example | Notes |
+|----------|---------|-------|
+| `VOICE_NOTES_ENABLED` | `true` | Master switch |
+| `VOICE_STT_PROVIDER` | `auto` | `auto` \| `gemini` \| `openai` |
+| `VOICE_MAX_DURATION_SEC` | `120` | Reject longer voice notes |
+| `VOICE_CONFIRM_LOW_CONFIDENCE` | `true` | Echo-back before money-moving actions |
+| `GEMINI_API_KEY` or `OPENAI_API_KEY` | — | At least one required when enabled |
+
+`auto` uses Gemini when `GEMINI_API_KEY` is set, otherwise Whisper.
+
+### Local test
+
+```powershell
+npm run test:voice -- path\to\sample.ogg
+```
+
+### Production test checklist
+
+- [ ] Send voice note: _"menu"_ → main menu appears
+- [ ] Voice in English/Pidgin routes to correct service
+- [ ] Garbled audio → friendly failure, no crash
+- [ ] `VOICE_NOTES_ENABLED=false` → polite fallback message
+- [ ] Test from Meta **test recipient** numbers only (dev mode)
+
+---
+
 ## Troubleshooting
 
 | Problem | Fix |

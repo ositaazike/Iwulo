@@ -275,7 +275,18 @@ export type MessageKey =
   | "cryptoOfframpDisabled"
   | "cryptoOfframpProcessing"
   | "cryptoOfframpPaidBank"
-  | "cryptoOfframpFailed";
+  | "cryptoOfframpFailed"
+  | "voiceProcessing"
+  | "voiceHeard"
+  | "voiceTranscriptionFailed"
+  | "voiceDisabled"
+  | "voiceTooLong"
+  | "voiceConfirmPrompt"
+  | "voiceConfirmDigit"
+  | "voiceLowConfidence"
+  | "voiceTryAgain"
+  | "meterLabel"
+  | "onboardingVoiceTip";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -307,9 +318,9 @@ const en: Catalog = {
   buyElectricityShort: "Electricity",
   onboardingWelcomeTitle: "Complete onboarding",
   onboardingWelcomePersonal:
-    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout",
+    "Hello *{name}*! Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
   onboardingWelcomeGeneric:
-    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout",
+    "Welcome to *GetPower*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
   onboardingConsentBody:
@@ -328,7 +339,7 @@ const en: Catalog = {
   onboardingLegalLinks: "Terms: {termsUrl}\nPrivacy: {privacyUrl}",
   onboardingPrivacyLink: "Privacy Policy: {privacyUrl}",
   trustFooter: "Managed by GetPower. Secure payments on WhatsApp.",
-  tip: 'Type *menu* anytime. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
+  tip: 'Type *menu* anytime — or send a *voice note*. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
   navigationHint: "Type *menu* or *cancel*.",
   navigationPrompt: "Type *menu* to go back.",
   walletBalance: "Wallet balance: *{balance}*",
@@ -599,6 +610,17 @@ const en: Catalog = {
   cryptoOfframpProcessing: "Crypto deposit received — processing your *{amount} USDT* sell.\nRef {ref}",
   cryptoOfframpPaidBank: "*Naira sent* ✅\n\n*{amount}* sent to your *{bank}* account ending *{last4}*\nRef {ref}",
   cryptoOfframpFailed: "Crypto sell failed · Ref {ref}\n{reason}",
+  voiceProcessing: "Listening to your voice note…",
+  voiceHeard: "I heard: _{text}_",
+  voiceTranscriptionFailed: "I couldn't understand that. Try again or tap _menu_.",
+  voiceDisabled: "Voice notes aren't available right now. Type _menu_ or tap an option.",
+  voiceTooLong: "Voice note too long. Keep it under {max} seconds.",
+  voiceConfirmPrompt: "Is that correct? Tap *Yes* to continue or *Cancel* to try again.",
+  voiceConfirmDigit: "{label}: *{text}* — correct?",
+  voiceLowConfidence: "I'm not fully sure I heard you right — please confirm below.",
+  voiceTryAgain: "No problem — send another voice note or type your reply.",
+  meterLabel: "Meter",
+  onboardingVoiceTip: "You can *speak* instead of typing — send a voice note anytime.",
 };
 
 const yo: Catalog = {

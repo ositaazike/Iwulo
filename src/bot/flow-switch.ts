@@ -115,7 +115,7 @@ export async function tryFlowSwitch(
   const rawInput = getInput(msg);
   if (!rawInput) return false;
 
-  const action = detectSwitchAction(rawInput, msg.type === "text");
+  const action = detectSwitchAction(rawInput, msg.type === "text" || msg.fromVoice === true);
   if (!action) return false;
 
   const phone = msg.from;
