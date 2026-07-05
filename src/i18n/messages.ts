@@ -124,6 +124,11 @@ export type MessageKey =
   | "confirmOrReenter"
   | "selectPrepaidPostpaid"
   | "gotItBuyElectricity"
+  | "electricityFlowHeader"
+  | "electricityFlowBody"
+  | "electricityFlowFooter"
+  | "electricityFlowCta"
+  | "electricityFlowInvalid"
   | "prepaidOrPostpaid"
   | "chooseAmount"
   | "wrongMeter"
@@ -493,6 +498,11 @@ const en: Catalog = {
   confirmOrReenter: "Please confirm or re-enter your meter number.",
   selectPrepaidPostpaid: "Please select prepaid or postpaid.",
   gotItBuyElectricity: "Got it — you want to buy electricity. Which DISCO are you on?",
+  electricityFlowHeader: "Buy electricity",
+  electricityFlowBody: "Fill in your DISCO, meter type, meter number, and amount in one form.",
+  electricityFlowFooter: "Token is delivered here after payment",
+  electricityFlowCta: "Buy token",
+  electricityFlowInvalid: "That form response was incomplete. Please try again.",
   prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
   chooseAmount: "Choose Amount",
   wrongMeter: "Wrong Meter",
@@ -842,6 +852,11 @@ const yo: Catalog = {
   meterVerificationFailed: "Ìṣàyẹ̀wò mita kùnà.",
   selectPrepaidPostpaid: "Jọ̀wọ́ yan prepaid tàbí postpaid.",
   gotItBuyElectricity: "Ó dára — o fẹ́ ra iná. DISCO wo ni o wà?",
+  electricityFlowHeader: "Ra iná",
+  electricityFlowBody: "Kọ DISCO, irú mítà, nọ́mbà mítà, àti owó rẹ nínú fọ́ọ̀mù kan.",
+  electricityFlowFooter: "A ó fi tọ́kìn ránṣẹ́ síbí lẹ́yìn ìsanwó",
+  electricityFlowCta: "Ra tọ́kìn",
+  electricityFlowInvalid: "Ìdáhùn fọ́ọ̀mù kò pé. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí.",
   prepaidOrPostpaid: "{disco} — mita prepaid tàbí postpaid?",
   chooseAmount: "Yan Iye",
   wrongMeter: "Mita Kò Tọ̀nà",
@@ -938,6 +953,11 @@ const ig: Catalog = {
   meterVerificationFailed: "Enyocha mita dara.",
   selectPrepaidPostpaid: "Biko họrọ prepaid ma ọ bụ postpaid.",
   gotItBuyElectricity: "Ọ dị mma — ị chọrọ ịzụta ọkụ. Kedu DISCO ị nọ?",
+  electricityFlowHeader: "Zụta ọkụ",
+  electricityFlowBody: "Dejupụta DISCO gị, ụdị mita, nọmba mita, na ego n'otu fọm.",
+  electricityFlowFooter: "A ga-enyere gị token ebe a mgbe ị gwụchara ịkwụ ụgwọ",
+  electricityFlowCta: "Zụta token",
+  electricityFlowInvalid: "Azịza fọm ahụ adịghị zuru oke. Biko nwaa ọzọ.",
   prepaidOrPostpaid: "{disco} — mita prepaid ma ọ bụ postpaid?",
   chooseAmount: "Họrọ Ego",
   wrongMeter: "Mita Ezighi Ezi",
@@ -1034,6 +1054,11 @@ const ha: Catalog = {
   meterVerificationFailed: "Tabbatar da mita ta gaza.",
   selectPrepaidPostpaid: "Da fatan za a zaɓi prepaid ko postpaid.",
   gotItBuyElectricity: "An fahimta — kuna so ku sayi wuta. Wane DISCO kuke?",
+  electricityFlowHeader: "Sayi wuta",
+  electricityFlowBody: "Cika DISCO, nau'in mita, lambar mita, da adadin ku a cikin fom ɗaya.",
+  electricityFlowFooter: "Za a turo muku token anan bayan biyan kuɗi",
+  electricityFlowCta: "Sayi token",
+  electricityFlowInvalid: "Amsar fom ba ta cika ba. Da fatan za a sake gwadawa.",
   prepaidOrPostpaid: "{disco} — mita prepaid ko postpaid?",
   chooseAmount: "Zaɓi Adadi",
   wrongMeter: "Mita Ba Daidai Ba",
@@ -1130,6 +1155,11 @@ const pcm: Catalog = {
   meterVerificationFailed: "Meter verification fail.",
   selectPrepaidPostpaid: "Abeg pick prepaid or postpaid.",
   gotItBuyElectricity: "I hear you — you wan buy light. Which DISCO you dey?",
+  electricityFlowHeader: "Buy light",
+  electricityFlowBody: "Fill your DISCO, meter type, meter number, and amount for one form.",
+  electricityFlowFooter: "We go send token here after you pay",
+  electricityFlowCta: "Buy token",
+  electricityFlowInvalid: "That form no complete. Abeg try again.",
   prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
   chooseAmount: "Pick Amount",
   wrongMeter: "Wrong Meter",

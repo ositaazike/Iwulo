@@ -43,14 +43,13 @@ When the user taps **Confirm order**, Meta sends `nfm_reply` with roughly:
 
 Future handler maps `disco_id` → `serviceId`, resolves amount from preset or custom, runs VTpass verify, then `showReviewOrder`.
 
-## Publish checklist (production — not done in preview branch)
+## Publish checklist (production)
 
-- [ ] Business verification complete in Meta
-- [ ] Flow published in WhatsApp Manager
-- [ ] Utility template created with **Flow** button pointing to this Flow
-- [ ] Template approved
-- [ ] `nfm_reply` handler in iwulo webhook
-- [ ] Feature flag `ELECTRICITY_FLOW_ENABLED=true`
+- [x] `nfm_reply` handler in iwulo webhook (`src/bot/electricity-flow.ts`)
+- [x] Feature flag `ELECTRICITY_FLOW_ENABLED=true`
+- [ ] Run `npm run publish:electricity-flow` (or publish manually in WhatsApp Manager)
+- [ ] Set `WHATSAPP_ELECTRICITY_FLOW_ID` on Railway
+- [ ] Business verification complete in Meta (required for some accounts)
 - [ ] Test on Android/iOS WhatsApp (Flows do not work on WhatsApp Web)
 
 ## Branch

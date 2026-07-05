@@ -4,7 +4,7 @@ import {
   TransactionType,
   type User,
 } from "@prisma/client";
-import { DISCOS, getDiscoById, type SessionContext } from "../constants/discos.js";
+import { getDiscoById, type SessionContext } from "../constants/discos.js";
 import { ruleBasedInterpret } from "../services/ai.js";
 import { prisma } from "../db/client.js";
 import {
@@ -116,6 +116,12 @@ import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import { canFundWallet } from "../services/kyc.js";
 import { startKycFlow, handleKycEnterBvn, handleKycConfirmDob, handleKycConfirmIdentity, handleKycSelectBank, handleKycEnterAccount } from "./kyc-router.js";
+import { sendDiscoList } from "./electricity-chat.js";
+import {
+  handleElectricityFlowReply,
+  startElectricityFlowWithWhatsAppFlow,
+} from "./electricity-flow.js";
+import { isElectricityFlowEnabled } from "../config/env.js";
 
 const MARKETING_OPT_OUT_PHRASES = [
   "stop promos",
@@ -168,22 +174,11 @@ export async function sendMoreOptionsMenu(phone: string, user: User) {
   await sendMainMenuToUser(phone, user);
 }
 
-async function sendDiscoList(phone: string, user: User) {
-  const lang = langOf(user);
-  const sections = [
-    {
-      title: t(lang, "chooseDisco"),
-      rows: DISCOS.map((d) => ({
-        id: `${DISCO_LIST_PREFIX}${d.id}`,
-        title: d.name.split(" (")[0].slice(0, 24),
-        description: d.name.includes("(") ? d.name.match(/\(([^)]+)\)/)?.[1] : d.serviceId,
-      })),
-    },
-  ];
-  await sendList(phone, t(lang, "selectDisco"), t(lang, "chooseDisco"), sections);
-}
-
 export async function startElectricityFlow(phone: string, user: User, sessionId: string) {
+  if (isElectricityFlowEnabled()) {
+    await startElectricityFlowWithWhatsAppFlow(phone, user, sessionId);
+    return;
+  }
   await updateSession(sessionId, {
     state: ConversationState.SELECT_DISCO,
     context: { productType: "electricity" },
@@ -904,6 +899,11 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   if (await tryHandleVoiceConfirmation(msg, user, session)) return;
 
   session = await getSession(user.id);
+
+  if (msg.nfmReplyJson) {
+    const handled = await handleElectricityFlowReply(phone, user, session.id, msg);
+    if (handled) return;
+  }
 
   // Explicit language pick from list
   if (rawInput.startsWith(LANG_PREFIX)) {

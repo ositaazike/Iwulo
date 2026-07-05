@@ -34,6 +34,8 @@ export interface InboundMessage {
   /** Set when inbound audio was transcribed to text */
   fromVoice?: boolean;
   voiceConfidence?: number;
+  /** WhatsApp Flow completion payload (nfm_reply) */
+  nfmReplyJson?: string;
 }
 
 function authHeaders(): Record<string, string> {
@@ -154,6 +156,51 @@ export async function sendList(
   });
 }
 
+export interface SendFlowParams {
+  flowId: string;
+  flowToken: string;
+  cta: string;
+  header?: string;
+  body: string;
+  footer?: string;
+  screen?: string;
+  data?: Record<string, unknown>;
+}
+
+/** Send a published WhatsApp Flow (interactive type flow). */
+export async function sendFlow(to: string, params: SendFlowParams): Promise<void> {
+  const interactive: Record<string, unknown> = {
+    type: "flow",
+    body: { text: params.body.slice(0, 1024) },
+    action: {
+      name: "flow",
+      parameters: {
+        flow_message_version: "3",
+        flow_token: params.flowToken.slice(0, 256),
+        flow_id: params.flowId,
+        flow_cta: params.cta.slice(0, 20),
+        flow_action: "navigate",
+        flow_action_payload: {
+          screen: params.screen ?? "SELECT_DISCO",
+          data: params.data ?? {},
+        },
+      },
+    },
+  };
+
+  if (params.header) {
+    interactive.header = { type: "text", text: params.header.slice(0, 60) };
+  }
+  if (params.footer) {
+    interactive.footer = { text: params.footer.slice(0, 60) };
+  }
+
+  await sendPayload(to, {
+    type: "interactive",
+    interactive,
+  });
+}
+
 export function parseInboundMessage(body: unknown): InboundMessage[] {
   const messages: InboundMessage[] = [];
   const payload = body as {
@@ -170,6 +217,11 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
               type: string;
               button_reply?: { id: string };
               list_reply?: { id: string };
+              nfm_reply?: {
+                response_json: string;
+                body?: string;
+                name?: string;
+              };
             };
             audio?: {
               id: string;
@@ -210,24 +262,35 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
             text: msg.text.body.trim(),
           });
         } else if (msg.type === "interactive") {
-          const buttonId = msg.interactive?.button_reply?.id;
-          const listId = msg.interactive?.list_reply?.id;
-          if (buttonId) {
+          const nfmReply = msg.interactive?.nfm_reply;
+          if (nfmReply?.response_json) {
             messages.push({
               id: msg.id,
               from: msg.from,
               profileName,
               type: "interactive",
-              buttonId,
+              nfmReplyJson: nfmReply.response_json,
             });
-          } else if (listId) {
-            messages.push({
-              id: msg.id,
-              from: msg.from,
-              profileName,
-              type: "interactive",
-              listId,
-            });
+          } else {
+            const buttonId = msg.interactive?.button_reply?.id;
+            const listId = msg.interactive?.list_reply?.id;
+            if (buttonId) {
+              messages.push({
+                id: msg.id,
+                from: msg.from,
+                profileName,
+                type: "interactive",
+                buttonId,
+              });
+            } else if (listId) {
+              messages.push({
+                id: msg.id,
+                from: msg.from,
+                profileName,
+                type: "interactive",
+                listId,
+              });
+            }
           }
         } else if (msg.type === "audio" && msg.audio?.id) {
           messages.push({

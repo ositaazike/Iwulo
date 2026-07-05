@@ -29,7 +29,8 @@
     "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts",
     "flight:partners": "tsx scripts/flight-partner-onboard.ts",
     "test:flight": "tsx scripts/test-flight-search.ts",
-    "test:monnify": "tsx scripts/test-monnify.ts"
+    "test:monnify": "tsx scripts/test-monnify.ts",
+    "publish:electricity-flow": "tsx scripts/publish-electricity-flow.ts"
   },
   "keywords": [
     "whatsapp",

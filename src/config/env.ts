@@ -121,6 +121,12 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  ELECTRICITY_FLOW_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  WHATSAPP_ELECTRICITY_FLOW_ID: z.string().optional(),
+  WHATSAPP_APP_ID: z.string().optional(),
   FLIGHT_PROVIDER: z
     .string()
     .optional()
@@ -211,4 +217,10 @@ export function isLogisticsEnabled(): boolean {
 
 export function isFlightsEnabled(): boolean {
   return env.FLIGHTS_ENABLED === true;
+}
+
+export function isElectricityFlowEnabled(): boolean {
+  return (
+    env.ELECTRICITY_FLOW_ENABLED === true && !!env.WHATSAPP_ELECTRICITY_FLOW_ID?.trim()
+  );
 }

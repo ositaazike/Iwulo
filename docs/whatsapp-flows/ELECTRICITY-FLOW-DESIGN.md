@@ -1,9 +1,26 @@
 # iwulo — Buy Electricity via WhatsApp Flows (Design Preview)
 
 **Branch:** `feature/whatsapp-flows-electricity-preview`  
-**Status:** Design sample only — not wired to production  
+**Status:** Wired to bot when `ELECTRICITY_FLOW_ENABLED=true` and `WHATSAPP_ELECTRICITY_FLOW_ID` is set  
 **Flow JSON:** [`flows/iwulo-buy-electricity.flow.json`](../../flows/iwulo-buy-electricity.flow.json)  
 **Visual mock:** [`electricity-flow-mockup.png`](./electricity-flow-mockup.png)
+
+---
+
+## Enable in production
+
+```bash
+npm run publish:electricity-flow   # creates/updates + publishes in Meta, prints flow ID
+```
+
+Then set on Railway (`iwulo-api`):
+
+```
+ELECTRICITY_FLOW_ENABLED=true
+WHATSAPP_ELECTRICITY_FLOW_ID=<id from script>
+```
+
+Redeploy. When users tap **Buy electricity**, they get the Flow form instead of the chat list.
 
 ---
 
@@ -11,7 +28,7 @@
 
 Compare today's **chat-based** electricity flow with a **Meta WhatsApp Flow** (structured in-chat form) so you can decide whether to pilot Flows for token purchases.
 
-This branch does **not** change production routing. No `nfm_reply` handler, no template registration.
+This branch does **not** change production routing unless `ELECTRICITY_FLOW_ENABLED=true`. With the flag on, menu **Buy electricity** sends the Flow; completion is handled via `nfm_reply` in `src/bot/electricity-flow.ts`.
 
 ---
 
