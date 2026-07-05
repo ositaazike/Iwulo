@@ -5,11 +5,7 @@ import { prisma } from "../db/client.js";
 import { updateUserWallet } from "../db/session.js";
 import { getUserLanguage, t } from "../i18n/index.js";
 import { sendText } from "./whatsapp.js";
-import {
-  initializePaymentLink,
-  initializeVisaQrCharge,
-  isPaystackTestMode,
-} from "./paystack.js";
+import { getPaymentProvider } from "./payments/index.js";
 import { formatNaira, generateReference } from "../utils/helpers.js";
 import {
   canFundWallet,
@@ -41,7 +37,7 @@ function payerEmail(reference: string): string {
   return brandEmail(`payer+${reference.toLowerCase()}`);
 }
 
-function paystackMetadata(seller: User): Record<string, unknown> {
+function collectionMetadata(seller: User): Record<string, unknown> {
   return {
     type: "collection",
     merchant_phone: seller.phone,
@@ -79,13 +75,15 @@ async function createCheckoutInvoice(
   metadata: Record<string, unknown>
 ): Promise<CollectionInvoiceResult> {
   const reference = generateReference("IW");
-  const init = await initializePaymentLink({
+  const provider = getPaymentProvider();
+  const init = await provider.initializePaymentLink({
     email: payerEmail(reference),
     amountKobo,
     reference,
     metadata,
+    customerName: seller.displayName ?? seller.kycFirstName ?? "iwulo Customer",
   });
-  const checkoutUrl = init.authorization_url;
+  const checkoutUrl = init.checkoutUrl;
   const txMetadata: CollectionMetadata = {
     note,
     qrImageUrl: collectionQrUrl(reference),
@@ -118,13 +116,14 @@ export async function createCollectionInvoice(
   }
 
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
-  const metadata = paystackMetadata(seller);
+  const metadata = collectionMetadata(seller);
+  const provider = getPaymentProvider();
 
-  // Visa QR is not available in Paystack test mode — use checkout link + hosted QR PNG.
-  if (!isPaystackTestMode()) {
+  // Monnify: checkout-URL QR only. Paystack: native Visa QR when available.
+  if (provider.supportsVisaQr() && provider.initializeVisaQrCharge) {
     const reference = generateReference("IW");
     try {
-      const qr = await initializeVisaQrCharge({
+      const qr = await provider.initializeVisaQrCharge({
         email: payerEmail(reference),
         amountKobo,
         reference,

@@ -20,11 +20,8 @@ import {
   updateSession,
 } from "../db/session.js";
 import { billProvider } from "../services/vtpass.js";
-import {
-  assignDedicatedAccount,
-  initializeBankTransferCharge,
-  initializePaymentLink,
-} from "../services/paystack.js";
+import { getPaymentProvider } from "../services/payments/index.js";
+import { isValidBvn } from "../services/kyc.js";
 import {
   sendButtons,
   sendList,
@@ -72,6 +69,14 @@ import {
   handleShipEnterDropoff,
   handleShipReviewQuote,
 } from "./logistics-router.js";
+import {
+  startFlightFlow,
+  handleFlightSelectRoute,
+  handleFlightEnterDate,
+  handleFlightSelectOffer,
+  handleFlightEnterPassenger,
+  handleFlightReviewQuote,
+} from "./flight-router.js";
 import {
   startSellAirtimeFlow,
   handleSelectSellTelco,
@@ -211,6 +216,7 @@ async function handleIdle(
     startEducationFlow,
     startGiftCardFlow,
     startShipFlow,
+    startFlightFlow,
     startElectricityFlow,
     startKycFlow,
     handleFundWallet,
@@ -635,11 +641,12 @@ async function initiatePaymentLink(
   });
 
   try {
-    const init = await initializePaymentLink({
+    const init = await getPaymentProvider().initializePaymentLink({
       email: phoneToEmail(phone),
       amountKobo: context.amountKobo!,
       reference,
       metadata: { type: paystackMetadataType(context), phone },
+      customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
     });
 
     await updateSession(sessionId, {
@@ -654,7 +661,7 @@ async function initiatePaymentLink(
     await sendText(
       phone,
       `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
-        url: init.authorization_url,
+        url: init.checkoutUrl,
       })}`
     );
   } catch (err) {
@@ -694,11 +701,12 @@ async function initiateTransferPayment(
     });
   }
 
-  const charge = await initializeBankTransferCharge({
+  const charge = await getPaymentProvider().initializeBankTransferCharge({
     email: phoneToEmail(phone),
     amountKobo: context.amountKobo!,
     reference,
     metadata: { type: paystackMetadataType(context), phone },
+    customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
   });
 
   await updateSession(sessionId, {
@@ -706,8 +714,8 @@ async function initiateTransferPayment(
       context: {
         ...context,
         pendingTransactionRef: reference,
-        paymentAccountNumber: charge.account_number,
-        paymentBankName: charge.bank?.name,
+        paymentAccountNumber: charge.accountNumber,
+        paymentBankName: charge.bankName,
         paymentMethod: "transfer",
       },
   });
@@ -715,11 +723,33 @@ async function initiateTransferPayment(
   await sendText(
     phone,
     `${t(lang, "payTransferTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payTransferBody", {
-      bank: charge.bank?.name ?? "Paystack-Titan",
-      account: charge.account_number,
+      bank: charge.bankName || "Paystack-Titan",
+      account: charge.accountNumber,
       ref: reference,
     })}`
   );
+}
+
+async function assignWalletFundingAccount(
+  phone: string,
+  user: User,
+  bvn?: string
+): Promise<User> {
+  const provider = getPaymentProvider();
+  const dva = await provider.assignDedicatedAccount({
+    phone,
+    firstName: user.kycFirstName ?? user.displayName ?? undefined,
+    lastName: user.kycLastName ?? undefined,
+    bvn,
+  });
+  await setUserDva(
+    user.id,
+    dva.accountNumber,
+    dva.bankName,
+    dva.customerReference,
+    dva.provider
+  );
+  return getOrCreateUser(phone);
 }
 
 export async function handleFundWalletFlow(
@@ -743,15 +773,16 @@ export async function handleFundWalletFlow(
   if (!user.dvaAccountNumber) {
     await sendText(phone, t(lang, "settingUpWallet"));
     try {
-      const dva = await assignDedicatedAccount({ phone });
-      await setUserDva(
-        user.id,
-        dva.account_number,
-        dva.bank.name,
-        dva.customer.customer_code
-      );
-      user = await getOrCreateUser(phone);
+      user = await assignWalletFundingAccount(phone, user, savedContext?.kycBvn);
     } catch (err) {
+      if (err instanceof Error && err.message === "MONNIFY_BVN_REQUIRED") {
+        await updateSession(sessionId, {
+          state: ConversationState.FUND_WALLET,
+          context: { ...(savedContext ?? {}), awaitingMonnifyBvn: true },
+        });
+        await sendText(phone, t(lang, "kycEnterBvn"));
+        return;
+      }
       console.error("DVA assignment failed:", err);
       await sendText(phone, t(lang, "walletSetupFailed"));
       return;
@@ -994,6 +1025,21 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.SHIP_REVIEW_QUOTE:
         await handleShipReviewQuote(phone, user, session.id, msg, context);
         break;
+      case ConversationState.FLIGHT_SELECT_ROUTE:
+        await handleFlightSelectRoute(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_ENTER_DATE:
+        await handleFlightEnterDate(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_SELECT_OFFER:
+        await handleFlightSelectOffer(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_ENTER_PASSENGER:
+        await handleFlightEnterPassenger(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_REVIEW_QUOTE:
+        await handleFlightReviewQuote(phone, user, session.id, msg, context);
+        break;
       case ConversationState.ENTER_JAMB_PROFILE:
         await handleEnterJambProfile(phone, user, session.id, msg, context);
         break;
@@ -1019,6 +1065,32 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         await handleReviewOrder(phone, user, session.id, msg, context);
         break;
       case ConversationState.FUND_WALLET:
+        if (context.awaitingMonnifyBvn) {
+          const bvnInput = getInput(msg).replace(/\D/g, "");
+          if (!isValidBvn(bvnInput)) {
+            await sendText(phone, t(lang, "kycInvalidBvn"));
+            break;
+          }
+          try {
+            user = await assignWalletFundingAccount(phone, user, bvnInput);
+            const nextContext = { ...context, awaitingMonnifyBvn: undefined };
+            await updateSession(session.id, {
+              state: ConversationState.FUND_WALLET,
+              context: nextContext,
+            });
+            await sendText(
+              phone,
+              `${t(lang, "fundWalletTitle")}\n\n${t(lang, "fundWalletBody", {
+                bank: user.dvaBankName ?? "",
+                account: user.dvaAccountNumber ?? "",
+              })}`
+            );
+          } catch (err) {
+            console.error("Monnify DVA assignment failed:", err);
+            await sendText(phone, t(lang, "walletSetupFailed"));
+          }
+          break;
+        }
         await sendText(phone, t(lang, "waitingTransfer"));
         if (getInput(msg) === MENU_ACTIONS.CANCEL) {
           await resetSession(session.id);

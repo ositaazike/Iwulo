@@ -9,6 +9,7 @@ export function transactionTypeFromContext(context: SessionContext): Transaction
   if (context.productType === "education") return TransactionType.EDUCATION;
   if (context.productType === "gift_card") return TransactionType.GIFT_CARD;
   if (context.productType === "ship_parcel") return TransactionType.SHIP_PARCEL;
+  if (context.productType === "flight") return TransactionType.FLIGHT;
   return TransactionType.ELECTRICITY;
 }
 
@@ -31,9 +32,19 @@ export function buildOrderMetadata(context: SessionContext): Record<string, stri
     giftCardBrandName: context.giftCardBrandName,
     shipPickup: context.shipPickup,
     shipDropoff: context.shipDropoff,
+    shipPickupLat: context.shipPickupLat,
+    shipPickupLng: context.shipPickupLng,
+    shipDropoffLat: context.shipDropoffLat,
+    shipDropoffLng: context.shipDropoffLng,
     shipSizeLabel: context.shipSizeLabel,
     shipPartner: context.shipPartner,
     shipEta: context.shipEta,
+    passengerName: context.passengerName,
+    flightRouteLabel: context.flightRouteLabel,
+    flightOrigin: context.flightOrigin,
+    flightDestination: context.flightDestination,
+    flightDepartureDate: context.flightDepartureDate,
+    flightOffer: context.flightOffer,
     quantity: context.quantity,
   };
   return Object.fromEntries(
@@ -68,6 +79,11 @@ export async function fulfillOrder(
   if (type === TransactionType.SHIP_PARCEL) {
     const { deliverShipParcel } = await import("./logistics-mock.js");
     await deliverShipParcel(userId, phone, reference);
+    return;
+  }
+  if (type === TransactionType.FLIGHT) {
+    const { deliverFlight } = await import("./flight-booking.js");
+    await deliverFlight(userId, phone, reference);
   }
 }
 

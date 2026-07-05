@@ -312,13 +312,38 @@ export type MessageKey =
   | "shipEnterPickup"
   | "shipEnterDropoff"
   | "shipInvalidAddress"
+  | "shipLocationPinned"
+  | "shipLocationApprox"
   | "shipQuoteFailed"
   | "shipQuoteSummary"
   | "shipProcessing"
   | "shipBookingConfirmed"
   | "shipStatusPickedUp"
   | "shipStatusInTransit"
-  | "shipStatusDelivered";
+  | "shipStatusDelivered"
+  | "bookFlight"
+  | "menuDescFlight"
+  | "flightDisabled"
+  | "flightSelectRoute"
+  | "flightChooseRoute"
+  | "flightInvalidRoute"
+  | "flightEnterDate"
+  | "flightDateTomorrow"
+  | "flightDateNextWeek"
+  | "flightDateHint"
+  | "flightInvalidDate"
+  | "flightSearching"
+  | "flightSearchFailed"
+  | "flightNoOffers"
+  | "flightSelectOffer"
+  | "flightChooseOffer"
+  | "flightInvalidOffer"
+  | "flightEnterPassenger"
+  | "flightInvalidPassenger"
+  | "flightQuoteSummary"
+  | "flightProcessing"
+  | "flightTicketConfirmed"
+  | "flightBookingFailed";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -679,9 +704,16 @@ const en: Catalog = {
   shipSelectSize: "What size is your parcel?",
   shipChooseSize: "Choose size",
   shipInvalidSize: "Pick a size from the list.",
-  shipEnterPickup: "Where should we pick up?\n\nSend the full address (or a voice note).",
-  shipEnterDropoff: "Where are we delivering to?\n\nSend the full address.",
-  shipInvalidAddress: "Please send a fuller address (street, area, city).",
+  shipEnterPickup:
+    "Where should we pick up?\n\nTap 📎 → *Location* → *Send location*.\n\nOr type the full address (or send a voice note).",
+  shipEnterDropoff:
+    "Where are we delivering to?\n\nTap 📎 → *Location* → *Send location*.\n\nOr type the full address.",
+  shipInvalidAddress:
+    "Share your location (📎 → Location → Send location) or send a fuller address (street, area, city).",
+  shipLocationPinned:
+    "📍 *Location pinned*\n\n{location}\n\nGoogle Maps:\n{mapsLink}",
+  shipLocationApprox:
+    "📍 *Location saved* (couldn't pin exactly)\n\n{location}\n\nSearch on Google Maps:\n{mapsLink}",
   shipQuoteFailed: "We couldn't get a quote. Try again from *menu*.",
   shipQuoteSummary:
     "*Shipping quote* (mock)\n\nFrom: {pickup}\nTo: {dropoff}\nSize: {size}\nFee: *{amount}*\nPartner: {partner}\nETA: {eta}\n\nWallet: {balance}",
@@ -691,6 +723,32 @@ const en: Catalog = {
   shipStatusPickedUp: "📦 *Picked up* — {trackingRef}\nYour parcel is with the rider.",
   shipStatusInTransit: "🚚 *In transit* — {trackingRef}\nOn the way to destination.",
   shipStatusDelivered: "✅ *Delivered* — {trackingRef}\nParcel handed over. Thank you for using iwulo.",
+  bookFlight: "Book flight",
+  menuDescFlight: "Domestic flights — Lagos, Abuja & more",
+  flightDisabled:
+    "Flight booking is in preview. Set FLIGHTS_ENABLED=true to try the mock flow. Type *menu* for other services.",
+  flightSelectRoute: "Which route do you want to fly?",
+  flightChooseRoute: "Choose route",
+  flightInvalidRoute: "Pick a route from the list.",
+  flightEnterDate: "When do you want to fly?\n\n*{route}*",
+  flightDateTomorrow: "Tomorrow",
+  flightDateNextWeek: "In 1 week",
+  flightDateHint: "Or type a date as YYYY-MM-DD (e.g. 2026-07-15).",
+  flightInvalidDate: "Use *Tomorrow*, *In 1 week*, or a future date like 2026-07-15.",
+  flightSearching: "Searching flights…",
+  flightSearchFailed: "Could not search flights. Try again from *menu*.",
+  flightNoOffers: "No flights found for that date. Try another date or route.",
+  flightSelectOffer: "Pick a flight:",
+  flightChooseOffer: "Choose flight",
+  flightInvalidOffer: "Pick a flight from the list.",
+  flightEnterPassenger: "Passenger name (as on ID):\n\n*{airline} {flight}* · {amount}\n\nSend *First Last* (e.g. Ada Okonkwo).",
+  flightInvalidPassenger: "Send full name as *First Last* (must match travel ID).",
+  flightQuoteSummary:
+    "*Flight quote* (mock)\n\nRoute: {route}\nDate: {date}\nTime: {time}\n{airline} {flight}\nPassenger: {passenger}\nFee: *{amount}*\nPartner: {provider}\n\nWallet: {balance}",
+  flightProcessing: "Payment received. Issuing ticket…",
+  flightTicketConfirmed:
+    "*Ticket confirmed*\n\nPNR: *{pnr}*\nTicket: {ticketRef}\nPassenger: {passenger}\n{airline} {flight}\n{route} · {date}\n{time}\nPaid: {amount}\n\nSafe travels with iwulo.",
+  flightBookingFailed: "Ticket issue failed. Contact support with your payment reference.",
 };
 
 const yo: Catalog = {

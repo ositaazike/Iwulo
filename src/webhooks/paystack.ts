@@ -3,7 +3,7 @@ import {
   parsePaystackWebhook,
   verifyPaystackSignature,
 } from "../services/paystack.js";
-import { handlePaystackChargeSuccess } from "../services/electricity.js";
+import { handlePaymentChargeSuccess } from "../services/electricity.js";
 import {
   handleTransferFailed,
   handleTransferSuccess,
@@ -42,7 +42,7 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
         const email = event.data.customer?.email ?? "";
         const phoneFromEmail = parsePhoneFromBrandEmail(email) ?? undefined;
 
-        await handlePaystackChargeSuccess({
+        await handlePaymentChargeSuccess({
           reference: event.data.reference,
           amount: event.data.amount,
           phone: phoneFromEmail ?? (event.data.metadata?.phone as string | undefined),

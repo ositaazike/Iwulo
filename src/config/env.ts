@@ -20,6 +20,7 @@ const envSchema = z.object({
     .optional()
     .transform((v) => (v ? parseInt(v, 10) : 3000)),
   ADMIN_PHONE: z.string().optional(),
+  LANDING_WHATSAPP_NUMBER: z.string().optional(),
   PUBLIC_BASE_URL: z.string().url().optional(),
   AIRTIME_BUY_ENABLED: z
     .string()
@@ -116,9 +117,44 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  FLIGHTS_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  FLIGHT_PROVIDER: z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (v === "mock" || v === "wakanow" || v === "travelstart" || v === "auto") return v;
+      return "auto" as const;
+    }),
+  WAKANOW_API_KEY: z.string().optional(),
+  WAKANOW_API_BASE_URL: z.string().url().optional(),
+  TRAVELSTART_API_USER: z.string().optional(),
+  TRAVELSTART_API_PASSWORD: z.string().optional(),
+  TRAVELSTART_API_BASE_URL: z
+    .string()
+    .optional()
+    .transform((v) => v ?? "https://betaapi.travelstart.com/ts-ext-services/flight-service"),
+  PAYMENT_PROVIDER: z
+    .string()
+    .optional()
+    .transform((v) => {
+      if (v === "paystack" || v === "monnify" || v === "auto") return v;
+      return "auto" as const;
+    }),
+  MONNIFY_API_KEY: z.string().optional(),
+  MONNIFY_SECRET_KEY: z.string().optional(),
+  MONNIFY_CONTRACT_CODE: z.string().optional(),
+  MONNIFY_SANDBOX: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+export type FlightProviderSetting = Env["FLIGHT_PROVIDER"];
 
 function loadEnv(): Env {
   const result = envSchema.safeParse(process.env);
@@ -136,6 +172,20 @@ export const vtpassBaseUrl = env.VTPASS_SANDBOX
   : "https://vtpass.com";
 
 export const paystackBaseUrl = "https://api.paystack.co";
+
+export function monnifyBaseUrl(): string {
+  return env.MONNIFY_SANDBOX !== false
+    ? "https://sandbox.monnify.com"
+    : "https://api.monnify.com";
+}
+
+export function isMonnifyConfigured(): boolean {
+  return !!(
+    env.MONNIFY_API_KEY?.trim() &&
+    env.MONNIFY_SECRET_KEY?.trim() &&
+    env.MONNIFY_CONTRACT_CODE?.trim()
+  );
+}
 
 export const whatsappGraphApiVersion = "v25.0";
 export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
@@ -157,4 +207,8 @@ export function isGiftCardsEnabled(): boolean {
 
 export function isLogisticsEnabled(): boolean {
   return env.LOGISTICS_ENABLED === true;
+}
+
+export function isFlightsEnabled(): boolean {
+  return env.FLIGHTS_ENABLED === true;
 }

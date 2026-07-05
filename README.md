@@ -191,6 +191,10 @@ src/
 └── constants/discos.ts   # DISCO mappings
 ```
 
+## Rebrand / infrastructure
+
+If you are migrating from an older project name or hostname, see [docs/REBRAND-MIGRATION.md](docs/REBRAND-MIGRATION.md).
+
 ## License
 
 MIT

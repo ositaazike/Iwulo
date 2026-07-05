@@ -229,7 +229,7 @@ export function ruleBasedInterpret(
   if (!meterType && /\b(token|recharge|load|light)\b/i.test(lower)) meterType = "prepaid";
 
   const isBuyIntent =
-    /\b(buy|purchase|pay|recharge|token|light|nepa|electric|electricity|power|get power)\b/i.test(
+    /\b(buy|purchase|pay|recharge|token|light|nepa|electric|electricity|power)\b/i.test(
       lower
     ) ||
     (!!meterNumber && !!amountNaira) ||

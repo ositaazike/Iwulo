@@ -44,6 +44,11 @@ enum ConversationState {
   SHIP_ENTER_PICKUP
   SHIP_ENTER_DROPOFF
   SHIP_REVIEW_QUOTE
+  FLIGHT_SELECT_ROUTE
+  FLIGHT_ENTER_DATE
+  FLIGHT_SELECT_OFFER
+  FLIGHT_ENTER_PASSENGER
+  FLIGHT_REVIEW_QUOTE
 }
 
 enum KycStatus {
@@ -63,6 +68,7 @@ enum TransactionType {
   CRYPTO_OFFRAMP
   GIFT_CARD
   SHIP_PARCEL
+  FLIGHT
 }
 
 enum TransactionStatus {
@@ -81,9 +87,11 @@ model User {
   phone                String                @unique
   language             String                @default("en")
   displayName          String?
-  paystackCustomerCode String?
-  dvaAccountNumber     String?
-  dvaBankName          String?
+  paystackCustomerCode     String?
+  dvaAccountNumber         String?
+  dvaBankName              String?
+  dvaProvider              String?               @default("paystack")
+  monnifyAccountReference  String?
   walletBalanceKobo    Int                   @default(0)
   kycStatus            KycStatus             @default(NONE)
   kycVerifiedAt        DateTime?

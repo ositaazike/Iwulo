@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>iwulo — Bill payments made faster on WhatsApp | Nigeria</title>
+    <meta
+      name="description"
+      content="Pay electricity, buy airtime and data on WhatsApp. All major DISCOs. Fund your wallet once — no app download."
+    />
+    <meta name="theme-color" content="#7c3aed" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/landing/styles.css" />
+  </head>
+  <body>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="/" class="logo logo-nav">
+          <span class="logo-mark" aria-hidden="true">⚡</span>
+          iwulo
+        </a>
+        <div class="nav-center">
+          <a href="#services">Services</a>
+          <a href="#wallet">Wallet</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="nav-actions">
+          <a class="nav-login" href="#faq">Help</a>
+          <a class="btn btn-primary" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Get started</a>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-mobile" id="nav-mobile" hidden>
+        <a href="#services">Services</a>
+        <a href="#wallet">Wallet</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary btn-block" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Get started on WhatsApp</a>
+      </div>
+    </nav>
+
+    <header class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <svg class="hero-grid" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Nigeria&apos;s WhatsApp bill payment assistant
+          </div>
+
+          <h1>
+            Pay your bills
+            <span class="accent-wrap">
+              the easy way
+              <svg class="accent-underline" viewBox="0 0 200 8" fill="none" aria-hidden="true">
+                <path d="M2 6 Q100 0 198 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+              </svg>
+            </span>
+          </h1>
+
+          <p class="lead">
+            Electricity, airtime, data, and more — all inside WhatsApp in
+            <strong>5 languages</strong>. Fund once with Paystack, pay in one tap. No app download.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-gold btn-lg" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Start on WhatsApp</a>
+            <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+          </div>
+
+          <ul class="trust-badges" aria-label="Platform trust indicators">
+            <li>
+              <span class="trust-icon" aria-hidden="true">🔒</span>
+              <span>
+                <strong>Paystack secured</strong>
+                <small>Licensed payment rails</small>
+              </span>
+            </li>
+            <li>
+              <span class="trust-icon" aria-hidden="true">⚡</span>
+              <span>
+                <strong>Instant tokens</strong>
+                <small>Confirmed in chat</small>
+              </span>
+            </li>
+            <li>
+              <span class="trust-icon" aria-hidden="true">🇳🇬</span>
+              <span>
+                <strong>Built for Nigeria</strong>
+                <small>11 DISCOs &amp; all networks</small>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-phone-wrap reveal">
+          <div class="hero-phone-stage">
+            <div class="hero-lang-orbit" role="tablist" aria-label="Preview language">
+              <button
+                type="button"
+                class="lang-pill lang-orbit active"
+                data-lang="en"
+                role="tab"
+                aria-selected="true"
+                aria-label="English"
+                title="English"
+              >
+                <span class="lang-orbit-code">EN</span>
+              </button>
+              <button
+                type="button"
+                class="lang-pill lang-orbit"
+                data-lang="yo"
+                role="tab"
+                aria-selected="false"
+                aria-label="Yorùbá"
+                title="Yorùbá"
+              >
+                <span class="lang-orbit-code">YO</span>
+              </button>
+              <button
+                type="button"
+                class="lang-pill lang-orbit"
+                data-lang="ig"
+                role="tab"
+                aria-selected="false"
+                aria-label="Igbo"
+                title="Igbo"
+              >
+                <span class="lang-orbit-code">IG</span>
+              </button>
+              <button
+                type="button"
+                class="lang-pill lang-orbit"
+                data-lang="ha"
+                role="tab"
+                aria-selected="false"
+                aria-label="Hausa"
+                title="Hausa"
+              >
+                <span class="lang-orbit-code">HA</span>
+              </button>
+              <button
+                type="button"
+                class="lang-pill lang-orbit"
+                data-lang="pcm"
+                role="tab"
+                aria-selected="false"
+                aria-label="Naija Pidgin"
+                title="Naija Pidgin"
+              >
+                <span class="lang-orbit-code">PCM</span>
+              </button>
+            </div>
+
+            <div class="phone-frame">
+              <div class="phone-screen phone-screen--chat" data-screenshot="/landing/screenshots/hero-chat.png">
+                <img
+                  class="wa-screenshot"
+                  src="/landing/screenshots/hero-chat.png"
+                  alt="iwulo WhatsApp services menu"
+                  loading="lazy"
+                  hidden
+                />
+                <div class="wa-phone wa-fallback" id="hero-wa-chat">
+                  <div class="wa-header">
+                    <span class="wa-back" aria-hidden="true">‹</span>
+                    <div class="wa-avatar" aria-hidden="true">⚡</div>
+                    <div class="wa-contact">
+                      <strong>iwulo</strong>
+                      <small>Business account</small>
+                    </div>
+                    <span class="wa-header-icons" aria-hidden="true">📹 ⋮</span>
+                  </div>
+                  <div class="wa-chat-body">
+                    <div class="wa-day-pill">Today</div>
+                    <div class="wa-row wa-in">
+                      <div class="wa-bubble wa-bubble-in" id="wa-welcome-msg">
+                        How far! 👋<br /><br />Welcome to <strong>iwulo</strong> ⚡<br /><br />Pay NEPA bill, buy airtime, or get data — all on WhatsApp.<br /><br />Wallet balance: <strong>₦12,500</strong>
+                        <span class="wa-time">9:41</span>
+                      </div>
+                    </div>
+                    <div class="wa-row wa-in">
+                      <div class="wa-list-msg">
+                        <div class="wa-list-header">Buy Services</div>
+                        <div class="wa-list-row"><span>⚡</span> Electricity <small>Prepaid token or bill</small></div>
+                        <div class="wa-list-row"><span>📱</span> Airtime <small>Top up any number</small></div>
+                        <div class="wa-list-row"><span>📶</span> Data <small>Data bundles</small></div>
+                        <div class="wa-list-row"><span>💳</span> Fund wallet <small>Add money</small></div>
+                        <button type="button" class="wa-list-btn">View services</button>
+                      </div>
+                    </div>
+                    <div class="wa-row wa-out">
+                      <div class="wa-bubble wa-bubble-out">
+                        Buy electricity
+                        <span class="wa-time">9:42 <span class="wa-ticks">✓✓</span></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="wa-input-bar" aria-hidden="true">
+                    <span class="wa-input-fake">Message</span>
+                    <span class="wa-mic">🎤</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-card float-card-top">
+              <span class="float-emoji">✅</span>
+              <div>
+                <strong>Token delivered!</strong>
+                <small>IKEDC ₦5,000</small>
+              </div>
+            </div>
+            <div class="float-card float-card-bottom">
+              <span class="float-emoji">💬</span>
+              <div>
+                <strong>Wallet funded</strong>
+                <small>₦10,000 added</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-band" aria-labelledby="stats-heading">
+      <div class="stats-band-bg" aria-hidden="true"></div>
+      <div class="container">
+        <div class="stats-band-head reveal">
+          <span class="section-eyebrow light">By the numbers</span>
+          <h2 id="stats-heading">Trusted for everyday Nigerian payments</h2>
+          <p>Real utility coverage — electricity, airtime, and wallet on the chat app you already use.</p>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-glass reveal">
+            <div class="stat-glass-icon" aria-hidden="true">⚡</div>
+            <p class="stat-glass-value">11+</p>
+            <p class="stat-glass-label">DISCOs supported</p>
+            <p class="stat-glass-desc">Prepaid tokens &amp; postpaid bills</p>
+          </article>
+          <article class="stat-glass reveal">
+            <div class="stat-glass-icon" aria-hidden="true">📱</div>
+            <p class="stat-glass-value">4</p>
+            <p class="stat-glass-label">Mobile networks</p>
+            <p class="stat-glass-desc">MTN, Airtel, Glo, 9mobile</p>
+          </article>
+          <article class="stat-glass reveal">
+            <div class="stat-glass-icon" aria-hidden="true">🌍</div>
+            <p class="stat-glass-value">5</p>
+            <p class="stat-glass-label">Languages</p>
+            <p class="stat-glass-desc">EN · Yorùbá · Igbo · Hausa · Pidgin</p>
+          </article>
+          <article class="stat-glass reveal">
+            <div class="stat-glass-icon" aria-hidden="true">🔒</div>
+            <p class="stat-glass-value">100%</p>
+            <p class="stat-glass-label">Paystack secured</p>
+            <p class="stat-glass-desc">DVA wallet &amp; bank transfers</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="languages">
+      <div class="container">
+        <div class="languages-intro reveal">
+          <span class="section-eyebrow">🌍 Multilingual</span>
+          <h2>Speak your language — <span class="accent">iwulo replies in kind</span></h2>
+          <p>
+            Type in English, Yorùbá, Igbo, Hausa, or Naija Pidgin. iwulo detects your language and keeps the conversation
+            natural. Change anytime from the menu.
+          </p>
+        </div>
+        <div class="lang-showcase reveal">
+          <article class="lang-card">
+            <h3>English</h3>
+            <div class="lang-sample">Welcome to <strong>iwulo</strong> ⚡ — pay bills on WhatsApp.</div>
+          </article>
+          <article class="lang-card">
+            <h3>Yorùbá</h3>
+            <div class="lang-sample">Kaabo si <strong>iwulo</strong> ⚡ — sanwo iná lórí WhatsApp.</div>
+          </article>
+          <article class="lang-card">
+            <h3>Igbo</h3>
+            <div class="lang-sample">Nnọọ na <strong>iwulo</strong> ⚡ — kwụọ ụgwọ ọkụ na WhatsApp.</div>
+          </article>
+          <article class="lang-card">
+            <h3>Hausa</h3>
+            <div class="lang-sample">Barka da zuwa <strong>iwulo</strong> ⚡ — biya wuta a WhatsApp.</div>
+          </article>
+          <article class="lang-card">
+            <h3>Naija Pidgin</h3>
+            <div class="lang-sample">Welcome to <strong>iwulo</strong> ⚡ — pay NEPA for WhatsApp.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="container">
+        <div class="services-intro reveal">
+          <span class="section-eyebrow">Bill payments</span>
+          <h2>All your bills, <span class="accent">one chat</span></h2>
+          <p>Stop juggling apps and USSD codes. Pay electricity, airtime, data, and more — instantly on WhatsApp.</p>
+        </div>
+        <div class="feature-cards-grid">
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #5b21b6, #a855f7, #7c3aed)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">⚡</div>
+              <h3>Electricity</h3>
+              <p>All 11 major DISCOs. Meter verify, token or postpaid receipt in chat.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #1d4ed8, #38bdf8, #2563eb)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">📱</div>
+              <h3>Airtime</h3>
+              <p>Top up any network — for you or someone else — in seconds.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #047857, #34d399, #059669)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">📶</div>
+              <h3>Data bundles</h3>
+              <p>All networks, best bundles. Pick, pay, done in chat.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #6d28d9, #c084fc, #8b5cf6)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">💳</div>
+              <h3>iwulo Wallet</h3>
+              <p>Fund once via Paystack DVA. One-tap checkout after that.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #b45309, #fbbf24, #d97706)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">🔄</div>
+              <h3>Sell airtime</h3>
+              <p>Turn airtime into cash. Get paid to wallet or bank.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+          <article class="feature-card reveal" style="--card-gradient: linear-gradient(135deg, #4338ca, #818cf8, #6366f1)">
+            <div class="feature-card-bg" style="background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=900&auto=format&fit=crop')"></div>
+            <div class="feature-card-body">
+              <div class="feature-card-icon">🎓</div>
+              <h3>Exam PINs</h3>
+              <p>WAEC, NECO, JAMB PINs delivered straight to your chat.</p>
+              <span class="feature-card-link">Available now →</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="wallet">
+      <div class="container feature-split">
+        <div class="hero-phone-wrap reveal">
+          <div class="phone-frame">
+            <div class="phone-screen phone-screen--chat" data-screenshot="/landing/screenshots/token-receipt.png">
+              <img
+                class="wa-screenshot"
+                src="/landing/screenshots/token-receipt.png"
+                alt="iwulo electricity token receipt in WhatsApp"
+                loading="lazy"
+                hidden
+              />
+              <div class="wa-phone wa-fallback wa-phone--compact">
+                <div class="wa-header">
+                  <span class="wa-back" aria-hidden="true">‹</span>
+                  <div class="wa-avatar" aria-hidden="true">⚡</div>
+                  <div class="wa-contact"><strong>iwulo</strong><small>Business account</small></div>
+                </div>
+                <div class="wa-chat-body">
+                  <div class="wa-row wa-in">
+                    <div class="wa-bubble wa-bubble-in wa-bubble-receipt">
+                      ⚡ <strong>Electricity Token Delivered</strong><br /><br />
+                      DISCO: IKEDC<br />
+                      Meter: 45XXXXXX<br />
+                      Amount: ₦5,000<br />
+                      Units: 42.3 kWh<br /><br />
+                      Token:<br />
+                      <code>1234 5678 9012 3456 7890</code><br /><br />
+                      Ref: IWU_abc123
+                      <span class="wa-time">10:04</span>
+                    </div>
+                  </div>
+                  <div class="wa-row wa-out">
+                    <div class="wa-bubble wa-bubble-out">
+                      Thanks 🙏
+                      <span class="wa-time">10:05 <span class="wa-ticks">✓✓</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="feature-copy reveal">
+          <span class="section-eyebrow">💳 Wallet-on-chat</span>
+          <h2>Fund once.<br /><span class="accent">Pay everywhere.</span></h2>
+          <p class="lead">Your iwulo wallet is the fastest way to pay — top up once, then skip bank transfer every time.</p>
+          <ul class="feature-list">
+            <li>
+              <span class="fi-icon" aria-hidden="true">💰</span>
+              <div>
+                <strong>Dedicated bank account</strong>
+                <span>Fund via Paystack DVA. Balance shows in chat instantly.</span>
+              </div>
+            </li>
+            <li>
+              <span class="fi-icon" aria-hidden="true">⚡</span>
+              <div>
+                <strong>One-tap checkout</strong>
+                <span>Buy electricity, airtime, or data without leaving WhatsApp.</span>
+              </div>
+            </li>
+            <li>
+              <span class="fi-icon" aria-hidden="true">🗣️</span>
+              <div>
+                <strong>5 languages + voice notes</strong>
+                <span>Chat in EN, Yorùbá, Igbo, Hausa, or Pidgin — or send a voice note.</span>
+              </div>
+            </li>
+            <li>
+              <span class="fi-icon" aria-hidden="true">📊</span>
+              <div>
+                <strong>Track your spending</strong>
+                <span>Monthly insights and smart re-engagement nudges in chat.</span>
+              </div>
+            </li>
+          </ul>
+          <div class="feature-cta-row">
+            <a class="btn btn-primary" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Get started on WhatsApp</a>
+            <a class="btn btn-outline" href="#how-it-works">Learn more</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="how-it-works">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>How iwulo works in <span class="accent">5 simple steps</span></h2>
+          <p>From first message to your first token — under two minutes.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <div class="step-num">01</div>
+            <div class="step-illus" aria-hidden="true">👋</div>
+            <h3>Say hi</h3>
+            <p>Open WhatsApp and message iwulo. No signup form on the web.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">02</div>
+            <div class="step-illus" aria-hidden="true">📋</div>
+            <h3>Quick onboarding</h3>
+            <p>Consent and menu tour. Verify when you need wallet or payouts.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">03</div>
+            <div class="step-illus" aria-hidden="true">💳</div>
+            <h3>Fund wallet</h3>
+            <p>Transfer to your DVA — or pay per order without a wallet.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">04</div>
+            <div class="step-illus" aria-hidden="true">🛒</div>
+            <h3>Pick a service</h3>
+            <p>Electricity, airtime, data, exam PINs — tap from the menu.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">05</div>
+            <div class="step-illus" aria-hidden="true">🎉</div>
+            <h3>Get your receipt</h3>
+            <p>Token, PIN, or confirmation lands in chat. Share with family.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonial-section">
+      <div class="testimonial-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="section-head light reveal">
+          <h2>What Nigerians are saying</h2>
+        </div>
+        <div class="testimonials-stack reveal">
+          <article class="testimonial-glass">
+            <div class="testimonial-header">
+              <div class="testimonial-avatar">AO</div>
+              <div>
+                <div class="testimonial-name">Adaeze O.</div>
+                <div class="testimonial-handle">Lagos · IKEDC customer</div>
+              </div>
+            </div>
+            <p class="testimonial-quote">
+              &quot;I used to copy tokens from SMS and lose them. Now my IKEDC token lands in WhatsApp and I forward it to
+              my family group. Took less than a minute the first time.&quot;
+            </p>
+          </article>
+          <article class="testimonial-glass">
+            <div class="testimonial-header">
+              <div class="testimonial-avatar">TK</div>
+              <div>
+                <div class="testimonial-name">Tunde K.</div>
+                <div class="testimonial-handle">Ibadan · MTN reseller</div>
+              </div>
+            </div>
+            <p class="testimonial-quote">
+              &quot;I sell airtime through iwulo and buy NEPA for my shop weekly. No extra app on my phone — just one
+              WhatsApp contact.&quot;
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="promo-dark">
+      <div class="container promo-split">
+        <div class="promo-copy reveal">
+          <span class="section-eyebrow dark">💬 WhatsApp native</span>
+          <h2>Your bills, your chat, your pace.</h2>
+          <p>iwulo lives where you already are. No new app, no USSD codes — just save a contact and pay.</p>
+          <div class="promo-features">
+            <div><span>🔔</span><div><strong>Instant receipts</strong><small>Tokens &amp; confirmations in chat</small></div></div>
+            <div><span>🌐</span><div><strong>5 languages</strong><small>EN · Yorùbá · Igbo · Hausa · Pidgin</small></div></div>
+            <div><span>📲</span><div><strong>Merchant collect</strong><small>QR payments for MSMEs</small></div></div>
+            <div><span>🔐</span><div><strong>Tiered KYC</strong><small>Verify when you need more</small></div></div>
+          </div>
+        </div>
+        <div class="promo-cards reveal">
+          <div class="promo-mini"><div class="pm-icon">⚡</div><h4>NEPA tokens</h4><p>All major DISCOs</p></div>
+          <div class="promo-mini"><div class="pm-icon">📱</div><h4>VTU</h4><p>Airtime &amp; data</p></div>
+          <div class="promo-mini"><div class="pm-icon">💰</div><h4>Wallet</h4><p>Fund once, one tap</p></div>
+          <div class="promo-mini"><div class="pm-icon">🔄</div><h4>Sell airtime</h4><p>Cash from airtime</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container reveal">
+        <h2>Ready to experience the future of payments?</h2>
+        <p>Join Nigerians paying smarter on WhatsApp. Free to start — no hidden fees.</p>
+        <div class="cta-buttons">
+          <a class="cta-wa" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">
+            <span class="wa-icon" aria-hidden="true">W</span>
+            Start on WhatsApp
+          </a>
+          <a class="btn btn-outline-light btn-lg" href="#how-it-works">See how it works</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white faq-section" id="faq">
+      <div class="container faq-wrap">
+        <div class="section-head reveal">
+          <h2>Frequently asked <span class="accent">questions</span></h2>
+        </div>
+        <details class="faq-item reveal">
+          <summary>Do I need to download an app?</summary>
+          <p>No. iwulo runs entirely inside WhatsApp — save our number and start chatting.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Is iwulo a bank?</summary>
+          <p>No. iwulo is a technology platform. Wallet balance is prepaid value for services, held via Paystack.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Which DISCOs do you support?</summary>
+          <p>All 11 major Nigerian DISCOs including IKEDC, EKEDC, IBEDC, AEDC, and more.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Which languages does iwulo support?</summary>
+          <p>English, Yorùbá, Igbo, Hausa, and Naija Pidgin. Type naturally — iwulo detects your language. Change anytime via the menu.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="/" class="logo logo-footer">
+              <span class="logo-mark" aria-hidden="true">⚡</span>
+              iwulo
+            </a>
+            <p>Bill payments made faster on WhatsApp. Electricity, airtime, data, and more — for Nigeria.</p>
+            <div class="social-row" aria-label="Social links">
+              <a class="social-dot" href="#" aria-label="Twitter">X</a>
+              <a class="social-dot" href="#" aria-label="Instagram">Ig</a>
+              <a class="social-dot" href="#" aria-label="LinkedIn">in</a>
+            </div>
+          </div>
+          <div class="footer-links">
+            <div class="footer-col">
+              <h4>Product</h4>
+              <ul>
+                <li><a href="#services">Electricity</a></li>
+                <li><a href="#services">Airtime &amp; data</a></li>
+                <li><a href="#wallet">Wallet</a></li>
+                <li><a href="#services">Sell airtime</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h4>Company</h4>
+              <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#how-it-works">How it works</a></li>
+                <li><a href="mailto:support@iwulo.app">Contact</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h4>Support</h4>
+              <ul>
+                <li><a href="/legal/terms">Terms</a></li>
+                <li><a href="/legal/privacy">Privacy</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="{{WHATSAPP_URL}}">Chat support</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 iwulo. All rights reserved.</span>
+          <div class="footer-trust">
+            <span class="trust-pill"><span class="pulse-dot-sm"></span> Paystack secured</span>
+            <span class="trust-pill">🔒 Encrypted webhooks</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="sticky-cta" id="sticky-cta">
+      <a class="btn btn-primary btn-block" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Get started on WhatsApp</a>
+    </div>
+
+    <script src="/landing/app.js" defer></script>
+  </body>
+</html>

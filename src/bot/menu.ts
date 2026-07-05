@@ -4,7 +4,7 @@ import { sendList, type WhatsAppListRow } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
-import { isCryptoOfframpEnabled, isGiftCardsEnabled, isLogisticsEnabled } from "../config/env.js";
+import { isCryptoOfframpEnabled, isGiftCardsEnabled, isLogisticsEnabled, isFlightsEnabled } from "../config/env.js";
 
 function langOf(user: User): Language {
   return getUserLanguage(user);
@@ -53,6 +53,14 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       id: MENU_ACTIONS.SHIP_PARCEL,
       title: t(lang, "shipParcel"),
       description: t(lang, "menuDescShip"),
+    });
+  }
+
+  if (isFlightsEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.BOOK_FLIGHT,
+      title: t(lang, "bookFlight"),
+      description: t(lang, "menuDescFlight"),
     });
   }
 
@@ -154,6 +162,7 @@ export async function routeMenuAction(
     startEducationFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startGiftCardFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startShipFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
+    startFlightFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startElectricityFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     startKycFlow: (phone: string, user: User, sessionId: string) => Promise<void>;
     handleFundWallet: (phone: string, user: User, sessionId: string) => Promise<void>;
@@ -200,6 +209,10 @@ export async function routeMenuAction(
   }
   if (input === MENU_ACTIONS.SHIP_PARCEL || inputMatchesIntent(input, "ship_parcel")) {
     await handlers.startShipFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BOOK_FLIGHT || inputMatchesIntent(input, "book_flight")) {
+    await handlers.startFlightFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_ELECTRICITY || inputMatchesIntent(input, "buy")) {

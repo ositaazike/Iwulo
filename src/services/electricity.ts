@@ -416,16 +416,11 @@ export async function processElectricityPayment(
 
 
 
-export async function handlePaystackChargeSuccess(data: {
-
+export async function handlePaymentChargeSuccess(data: {
   reference: string;
-
   amount: number;
-
   phone?: string;
-
   metadata?: Record<string, unknown>;
-
 }): Promise<void> {
 
   const { reference, amount: amountKobo } = data;
@@ -457,6 +452,9 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.SHIP_PARCEL) {
       const { processShipParcelPayment } = await import("./logistics-mock.js");
       await processShipParcelPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.FLIGHT) {
+      const { processFlightPayment } = await import("./flight-booking.js");
+      await processFlightPayment(reference, tx.user.phone);
     } else if (tx.type === TransactionType.COLLECTION) {
       const { completeCollection } = await import("./collection.js");
       await completeCollection(reference, amountKobo);
@@ -513,6 +511,14 @@ export async function handlePaystackChargeSuccess(data: {
 
       }
 
+      if (
+        data.metadata?.accountReference &&
+        user.monnifyAccountReference === data.metadata.accountReference
+      ) {
+        phone = user.phone;
+        break;
+      }
+
     }
 
   }
@@ -525,7 +531,7 @@ export async function handlePaystackChargeSuccess(data: {
 
   } else {
 
-    console.warn("Paystack payment received but could not match user:", reference);
+    console.warn("Payment received but could not match user:", reference);
 
     await notifyAdmin(`Unmatched payment: ${reference} — ${formatNaira(amountKobo)}`);
 
@@ -533,4 +539,7 @@ export async function handlePaystackChargeSuccess(data: {
 
 }
 
+
+/** Backward-compatible alias for Paystack webhook imports. */
+export const handlePaystackChargeSuccess = handlePaymentChargeSuccess;
 

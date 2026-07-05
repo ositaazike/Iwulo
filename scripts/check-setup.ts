@@ -189,12 +189,65 @@ async function checkQuidax(): Promise<void> {
     add("Quidax crypto", false, `API error: ${msg.slice(0, 120)}`, "Run: npm run test:quidax");
   }
 }
+
+async function checkMonnify(): Promise<void> {
+  const provider = process.env.PAYMENT_PROVIDER?.trim() ?? "auto";
+  const apiKey = process.env.MONNIFY_API_KEY?.trim();
+  const secret = process.env.MONNIFY_SECRET_KEY?.trim();
+  const contract = process.env.MONNIFY_CONTRACT_CODE?.trim();
+
+  if (provider === "paystack") {
+    add("Monnify (optional)", true, "PAYMENT_PROVIDER=paystack — Monnify not required");
+    return;
+  }
+
+  if (!apiKey || !secret || !contract) {
+    add(
+      "Monnify",
+      provider !== "monnify",
+      provider === "monnify"
+        ? "PAYMENT_PROVIDER=monnify but MONNIFY_* credentials missing"
+        : "Not configured (optional unless PAYMENT_PROVIDER=monnify)",
+      provider === "monnify"
+        ? "Add keys from Monnify dashboard → Developer, then run: npm run test:monnify"
+        : undefined
+    );
+    return;
+  }
+
+  try {
+    const { monnifyBaseUrl } = await import("../src/config/env.js");
+    const credentials = Buffer.from(`${apiKey}:${secret}`).toString("base64");
+    const res = await fetch(`${monnifyBaseUrl()}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${credentials}` },
+    });
+    const data = (await res.json()) as { requestSuccessful?: boolean; responseMessage?: string };
+    add(
+      "Monnify",
+      data.requestSuccessful === true,
+      data.requestSuccessful ? "API credentials OK" : `Auth failed: ${data.responseMessage ?? res.status}`,
+      !data.requestSuccessful ? "Run: npm run test:monnify" : undefined
+    );
+    add(
+      "Monnify webhook",
+      false,
+      `Register Transaction Completion: ${process.env.PUBLIC_BASE_URL ?? "https://YOUR_DOMAIN"}/webhooks/monnify`,
+      "See docs/MONNIFY.md for disbursement IP whitelist"
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    add("Monnify", false, `Network error: ${msg.slice(0, 100)}`);
+  }
+}
+
+function checkServer(): void {
   const port = process.env.PORT ?? "3000";
   add("Server port", true, `Will listen on port ${port}`);
   add(
     "Webhooks needed",
     false,
-    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack`,
+    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack | Monnify: https://YOUR_DOMAIN/webhooks/monnify`,
     "Use ngrok http 3000 for local testing, or deploy to Railway/Render for production"
   );
 }
@@ -208,6 +261,7 @@ async function main() {
   await checkVtpass();
   await checkPaystack();
   await checkQuidax();
+  await checkMonnify();
   checkAi();
   checkServer();
 
@@ -228,7 +282,8 @@ async function main() {
       !c.ok &&
       !c.name.includes("optional") &&
       !c.name.includes("Webhooks") &&
-      c.name !== "Quidax webhook"
+      c.name !== "Quidax webhook" &&
+      c.name !== "Monnify webhook"
   ).length;
 
   console.log("\n" + "=".repeat(40));

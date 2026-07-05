@@ -26,7 +26,10 @@
     "test:quidax": "tsx scripts/test-quidax.ts",
     "diagnose:quidax": "tsx scripts/diagnose-quidax.ts",
     "test:voice": "tsx scripts/test-voice-transcribe.ts",
-    "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts"
+    "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts",
+    "flight:partners": "tsx scripts/flight-partner-onboard.ts",
+    "test:flight": "tsx scripts/test-flight-search.ts",
+    "test:monnify": "tsx scripts/test-monnify.ts"
   },
   "keywords": [
     "whatsapp",

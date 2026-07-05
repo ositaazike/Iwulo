@@ -48,6 +48,7 @@ export const MENU_ACTIONS = {
   VOICE_CONFIRM_YES: "voice_confirm_yes",
   VOICE_CONFIRM_NO: "voice_confirm_no",
   SHIP_PARCEL: "ship_parcel",
+  BOOK_FLIGHT: "book_flight",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";
@@ -63,3 +64,5 @@ export const CRYPTO_NETWORK_PREFIX = "crypto_net_";
 export const GIFT_CARD_BRAND_PREFIX = "gift_brand_";
 export const GIFT_CARD_PLAN_PREFIX = "gift_plan_";
 export const SHIP_SIZE_PREFIX = "ship_size_";
+export const FLIGHT_ROUTE_PREFIX = "flight_route_";
+export const FLIGHT_OFFER_PREFIX = "flight_offer_";

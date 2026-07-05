@@ -39,6 +39,11 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.SHIP_ENTER_PICKUP,
   ConversationState.SHIP_ENTER_DROPOFF,
   ConversationState.SHIP_REVIEW_QUOTE,
+  ConversationState.FLIGHT_SELECT_ROUTE,
+  ConversationState.FLIGHT_ENTER_DATE,
+  ConversationState.FLIGHT_SELECT_OFFER,
+  ConversationState.FLIGHT_ENTER_PASSENGER,
+  ConversationState.FLIGHT_REVIEW_QUOTE,
 ]);
 
 type SwitchAction =
@@ -53,6 +58,7 @@ type SwitchAction =
   | "education"
   | "gift_card"
   | "ship_parcel"
+  | "book_flight"
   | "sell_airtime"
   | "sell_crypto"
   | "balance"
@@ -79,6 +85,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.BUY_EDUCATION) return "education";
   if (rawInput === MENU_ACTIONS.BUY_GIFT_CARD) return "gift_card";
   if (rawInput === MENU_ACTIONS.SHIP_PARCEL) return "ship_parcel";
+  if (rawInput === MENU_ACTIONS.BOOK_FLIGHT) return "book_flight";
   if (rawInput === MENU_ACTIONS.SELL_AIRTIME) return "sell_airtime";
   if (rawInput === MENU_ACTIONS.SELL_CRYPTO) return "sell_crypto";
   if (rawInput === MENU_ACTIONS.CHECK_BALANCE) return "balance";
@@ -100,6 +107,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (inputMatchesIntent(input, "education")) return "education";
   if (inputMatchesIntent(input, "gift_card")) return "gift_card";
   if (inputMatchesIntent(input, "ship_parcel")) return "ship_parcel";
+  if (inputMatchesIntent(input, "book_flight")) return "book_flight";
   if (inputMatchesIntent(input, "buy")) return "electricity";
   if (inputMatchesIntent(input, "services")) return "services_menu";
   if (inputMatchesIntent(input, "more")) return "more_options";
@@ -180,6 +188,11 @@ export async function tryFlowSwitch(
     case "ship_parcel": {
       const logistics = await import("./logistics-router.js");
       await logistics.startShipFlow(phone, user, session.id);
+      return true;
+    }
+    case "book_flight": {
+      const flight = await import("./flight-router.js");
+      await flight.startFlightFlow(phone, user, session.id);
       return true;
     }
     case "sell_airtime": {

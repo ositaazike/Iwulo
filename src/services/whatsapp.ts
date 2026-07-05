@@ -20,13 +20,17 @@ export interface InboundMessage {
   id: string;
   from: string;
   profileName?: string;
-  type: "text" | "interactive" | "button" | "audio";
+  type: "text" | "interactive" | "button" | "audio" | "location";
   text?: string;
   buttonId?: string;
   listId?: string;
   audioMediaId?: string;
   audioMimeType?: string;
   audioDurationSec?: number;
+  latitude?: number;
+  longitude?: number;
+  locationName?: string;
+  locationAddress?: string;
   /** Set when inbound audio was transcribed to text */
   fromVoice?: boolean;
   voiceConfidence?: number;
@@ -69,6 +73,28 @@ export async function sendText(to: string, text: string): Promise<void> {
   await sendPayload(to, {
     type: "text",
     text: { body: text },
+  });
+}
+
+export async function sendLocation(
+  to: string,
+  params: {
+    latitude: number;
+    longitude: number;
+    name?: string;
+    address?: string;
+  }
+): Promise<void> {
+  const location: Record<string, unknown> = {
+    latitude: params.latitude,
+    longitude: params.longitude,
+  };
+  if (params.name) location.name = params.name.slice(0, 256);
+  if (params.address) location.address = params.address.slice(0, 256);
+
+  await sendPayload(to, {
+    type: "location",
+    location,
   });
 }
 
@@ -150,6 +176,12 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
               mime_type?: string;
               seconds?: number;
             };
+            location?: {
+              latitude: number;
+              longitude: number;
+              name?: string;
+              address?: string;
+            };
           }>;
         };
       }>;
@@ -206,6 +238,17 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
             audioMediaId: msg.audio.id,
             audioMimeType: msg.audio.mime_type,
             audioDurationSec: msg.audio.seconds,
+          });
+        } else if (msg.type === "location" && msg.location) {
+          messages.push({
+            id: msg.id,
+            from: msg.from,
+            profileName,
+            type: "location",
+            latitude: msg.location.latitude,
+            longitude: msg.location.longitude,
+            locationName: msg.location.name,
+            locationAddress: msg.location.address,
           });
         }
       }

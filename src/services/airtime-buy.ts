@@ -10,10 +10,7 @@ import {
 } from "../constants/airtime-buy.js";
 import { prisma } from "../db/client.js";
 import { updateUserWallet } from "../db/session.js";
-import {
-  createTransferRecipient,
-  initiateTransfer,
-} from "./paystack.js";
+import { getPaymentProvider, resolvePaymentProviderId } from "./payments/index.js";
 import { sendText, notifyAdmin } from "./whatsapp.js";
 import { formatNaira, generateReference } from "../utils/helpers.js";
 import { getUserLanguage, t } from "../i18n/index.js";
@@ -224,18 +221,21 @@ async function initiateBankPayout(
   }
 
   const recipientName = user.kycMaskedName?.replace(/\*/g, "X") ?? "iwulo User";
-  const recipient = await createTransferRecipient({
-    name: recipientName.slice(0, 80),
-    accountNumber: user.kycBankAccountNumber,
-    bankCode: user.kycBankCode,
-  });
-
   const transferRef = `PAYOUT_${reference}`;
-  await initiateTransfer({
+  const provider = getPaymentProvider();
+
+  if (!provider.initiatePayout) {
+    await creditWalletPayout(userId, phone, meta.payoutKobo, reference, meta);
+    return `Payout provider unavailable — credited wallet for ${reference}.`;
+  }
+
+  await provider.initiatePayout({
     amountKobo: meta.payoutKobo,
-    recipientCode: recipient.recipient_code,
-    reason: "Airtime buyback",
     reference: transferRef,
+    bankCode: user.kycBankCode,
+    accountNumber: user.kycBankAccountNumber,
+    accountName: recipientName.slice(0, 80),
+    narration: "Airtime buyback",
   });
 
   await prisma.transaction.update({
@@ -256,7 +256,7 @@ async function initiateBankPayout(
     })
   );
 
-  return `Bank transfer initiated for ${reference} (${transferRef}).`;
+  return `Bank transfer initiated for ${reference} (${transferRef}) via ${resolvePaymentProviderId()}.`;
 }
 
 export async function confirmAirtimeSell(reference: string): Promise<string> {
@@ -374,6 +374,14 @@ export async function handleTransferFailed(transferReference: string): Promise<v
       ref: tx.reference,
     })
   );
+}
+
+export async function handleDisbursementSuccess(transferReference: string): Promise<void> {
+  return handleTransferSuccess(transferReference);
+}
+
+export async function handleDisbursementFailed(transferReference: string): Promise<void> {
+  return handleTransferFailed(transferReference);
 }
 
 export function canSellAirtime(user: { kycStatus: KycStatus }): boolean {

@@ -29,7 +29,7 @@ export function getDiscoByServiceId(serviceId: string): Disco | undefined {
 
 export type MeterType = "prepaid" | "postpaid";
 
-export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell" | "gift_card" | "ship_parcel";
+export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell" | "gift_card" | "ship_parcel" | "flight";
 
 export interface SessionContext {
   productType?: ProductType;
@@ -83,14 +83,28 @@ export interface SessionContext {
   shipSizeLabel?: string;
   shipPickup?: string;
   shipDropoff?: string;
+  shipPickupLat?: number;
+  shipPickupLng?: number;
+  shipDropoffLat?: number;
+  shipDropoffLng?: number;
   shipPartner?: string;
   shipEta?: string;
+  flightRouteId?: string;
+  flightOrigin?: string;
+  flightDestination?: string;
+  flightRouteLabel?: string;
+  flightDepartureDate?: string;
+  flightOffers?: unknown[];
+  flightOffer?: unknown;
+  passengerName?: string;
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;
   /** Pending transcribed voice awaiting user confirmation */
   pendingVoiceText?: string;
   awaitingVoiceConfirm?: boolean;
+  /** Monnify reserved account requires BVN at creation */
+  awaitingMonnifyBvn?: boolean;
 }
 
 export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;

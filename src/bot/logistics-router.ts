@@ -5,8 +5,9 @@ import { prisma } from "../db/client.js";
 import { deductWallet, resetSession, updateSession } from "../db/session.js";
 import { isLogisticsEnabled } from "../config/env.js";
 import { quoteMockShipment, deliverShipParcel } from "../services/logistics-mock.js";
-import { sendButtons, sendList, sendText, type InboundMessage } from "../services/whatsapp.js";
+import { sendButtons, sendList, sendLocation, sendText, type InboundMessage } from "../services/whatsapp.js";
 import { formatNaira, generateReference } from "../utils/helpers.js";
+import { resolveShipLocationInput, type ShipLocationResult } from "../utils/location.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
 import { stepHeader } from "./progress-ui.js";
 import { MENU_ACTIONS, SHIP_SIZE_PREFIX } from "./states.js";
@@ -106,6 +107,30 @@ export async function handleShipSelectSize(
   );
 }
 
+async function confirmShipLocation(
+  phone: string,
+  lang: Language,
+  resolved: ShipLocationResult
+): Promise<void> {
+  if (resolved.lat != null && resolved.lng != null) {
+    await sendLocation(phone, {
+      latitude: resolved.lat,
+      longitude: resolved.lng,
+      name: resolved.label.slice(0, 256),
+      address: resolved.label.slice(0, 256),
+    });
+  }
+
+  const messageKey = resolved.pinned ? "shipLocationPinned" : "shipLocationApprox";
+  await sendText(
+    phone,
+    t(lang, messageKey, {
+      location: resolved.label,
+      mapsLink: resolved.mapsLink,
+    })
+  );
+}
+
 export async function handleShipEnterPickup(
   phone: string,
   user: User,
@@ -122,15 +147,23 @@ export async function handleShipEnterPickup(
     return;
   }
 
-  if (input.length < 8) {
+  const resolved = await resolveShipLocationInput(msg, input);
+  if (!resolved) {
     await sendText(phone, t(lang, "shipInvalidAddress"));
     return;
   }
 
   await updateSession(sessionId, {
     state: ConversationState.SHIP_ENTER_DROPOFF,
-    context: { ...context, shipPickup: input },
+    context: {
+      ...context,
+      shipPickup: resolved.label,
+      shipPickupLat: resolved.lat,
+      shipPickupLng: resolved.lng,
+    },
   });
+
+  await confirmShipLocation(phone, lang, resolved);
 
   await sendText(
     phone,
@@ -154,7 +187,8 @@ export async function handleShipEnterDropoff(
     return;
   }
 
-  if (input.length < 8) {
+  const resolved = await resolveShipLocationInput(msg, input);
+  if (!resolved) {
     await sendText(phone, t(lang, "shipInvalidAddress"));
     return;
   }
@@ -167,7 +201,9 @@ export async function handleShipEnterDropoff(
     return;
   }
 
-  const quote = quoteMockShipment(sizeId, pickup, input);
+  await confirmShipLocation(phone, lang, resolved);
+
+  const quote = quoteMockShipment(sizeId, pickup, resolved.label);
   if (!quote) {
     await sendText(phone, t(lang, "shipQuoteFailed"));
     await goMainMenu(phone, user);
@@ -178,7 +214,9 @@ export async function handleShipEnterDropoff(
     state: ConversationState.SHIP_REVIEW_QUOTE,
     context: {
       ...context,
-      shipDropoff: input,
+      shipDropoff: resolved.label,
+      shipDropoffLat: resolved.lat,
+      shipDropoffLng: resolved.lng,
       amountKobo: quote.feeKobo,
       shipPartner: quote.partner,
       shipEta: quote.eta,
@@ -272,6 +310,10 @@ export async function handleShipReviewQuote(
           productType: "ship_parcel",
           pickup,
           dropoff,
+          pickupLat: context.shipPickupLat,
+          pickupLng: context.shipPickupLng,
+          dropoffLat: context.shipDropoffLat,
+          dropoffLng: context.shipDropoffLng,
           sizeLabel: quote.sizeLabel,
           partner: quote.partner,
           eta: quote.eta,
