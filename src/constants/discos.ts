@@ -29,7 +29,7 @@ export function getDiscoByServiceId(serviceId: string): Disco | undefined {
 
 export type MeterType = "prepaid" | "postpaid";
 
-export type ProductType = "electricity" | "airtime" | "data";
+export type ProductType = "electricity" | "airtime" | "data" | "supermarket";
 
 export interface SessionContext {
   productType?: ProductType;
@@ -64,6 +64,9 @@ export interface SessionContext {
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;
+  supermarketBrowseIds?: string[];
+  supermarketCategories?: string[];
+  supermarketCartSummary?: string;
 }
 
 export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;

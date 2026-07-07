@@ -107,6 +107,16 @@ export async function sendList(
   });
 }
 
+export async function sendImage(to: string, imageUrl: string, caption?: string): Promise<void> {
+  await sendPayload(to, {
+    type: "image",
+    image: {
+      link: imageUrl,
+      ...(caption ? { caption } : {}),
+    },
+  });
+}
+
 export function parseInboundMessage(body: unknown): InboundMessage[] {
   const messages: InboundMessage[] = [];
   const payload = body as {

@@ -30,6 +30,7 @@ export const MENU_ACTIONS = {
   KYC_CONFIRM_NO: "kyc_confirm_no",
   CONFIRM_PAY: "confirm_pay",
   USE_MY_NUMBER: "use_my_number",
+  BUY_SUPERMARKET: "buy_supermarket",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";

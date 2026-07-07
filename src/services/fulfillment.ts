@@ -6,6 +6,7 @@ import { deliverTelecom } from "./telecom.js";
 export function transactionTypeFromContext(context: SessionContext): TransactionType {
   if (context.productType === "airtime") return TransactionType.AIRTIME;
   if (context.productType === "data") return TransactionType.DATA;
+  if (context.productType === "supermarket") return TransactionType.SUPERMARKET;
   return TransactionType.ELECTRICITY;
 }
 
@@ -21,6 +22,7 @@ export function buildOrderMetadata(context: SessionContext): Record<string, stri
     meterNumber: context.meterNumber,
     meterType: context.meterType,
     customerName: context.customerName,
+    supermarketCartSummary: context.supermarketCartSummary,
   };
   return Object.fromEntries(
     Object.entries(base).filter(([, v]) => v !== undefined)

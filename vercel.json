@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "npm install",
+  "rewrites": [
+    { "source": "/", "destination": "/api" },
+    { "source": "/legal/:slug", "destination": "/api/legal/:slug" }
+  ]
+}

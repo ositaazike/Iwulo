@@ -447,6 +447,9 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.AIRTIME || tx.type === TransactionType.DATA) {
       const { processTelecomPayment } = await import("./telecom.js");
       await processTelecomPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.SUPERMARKET) {
+      const { processSupermarketPayment } = await import("./supermarket.js");
+      await processSupermarketPayment(reference, tx.user.phone);
     } else if (
       tx.type === TransactionType.WALLET_FUNDING &&
       tx.status !== TransactionStatus.COMPLETED

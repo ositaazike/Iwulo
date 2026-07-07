@@ -1,0 +1,62 @@
+{
+  "name": "iwulo",
+  "version": "1.0.0",
+  "description": "iwulo — WhatsApp bills, airtime, and payments for Nigeria",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "setup:check": "tsx scripts/check-setup.ts",
+    "setup:db": "docker compose up -d && npm run db:push",
+    "test:whatsapp": "tsx scripts/test-whatsapp.ts",
+    "send:whatsapp": "tsx scripts/send-test-message.ts",
+    "diagnose:whatsapp": "tsx scripts/diagnose-whatsapp.ts",
+    "subscribe:webhook": "tsx scripts/subscribe-webhook.ts",
+    "subscribe:waba": "tsx scripts/subscribe-waba.ts",
+    "check:token": "tsx scripts/check-token.ts",
+    "diagnose:inbound": "tsx scripts/diagnose-inbound.ts",
+    "fix:inbound": "tsx scripts/fix-inbound.ts",
+    "simulate:kyc": "tsx scripts/simulate-kyc.ts",
+    "test:quidax": "tsx scripts/test-quidax.ts",
+    "diagnose:quidax": "tsx scripts/diagnose-quidax.ts",
+    "test:voice": "tsx scripts/test-voice-transcribe.ts",
+    "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts",
+    "flight:partners": "tsx scripts/flight-partner-onboard.ts",
+    "test:flight": "tsx scripts/test-flight-search.ts",
+    "test:monnify": "tsx scripts/test-monnify.ts",
+    "publish:electricity-flow": "tsx scripts/publish-electricity-flow.ts"
+  },
+  "keywords": [
+    "whatsapp",
+    "electricity",
+    "nigeria",
+    "vtpass",
+    "paystack"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^6.9.0",
+    "dotenv": "^16.5.0",
+    "fastify": "^5.3.3",
+    "fastify-raw-body": "^5.0.0",
+    "qrcode": "^1.5.4",
+    "zod": "^3.25.56"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/qrcode": "^1.5.6",
+    "@vercel/node": "^5.8.22",
+    "prisma": "^6.9.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

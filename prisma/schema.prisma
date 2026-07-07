@@ -16,15 +16,43 @@ enum ConversationState {
   SELECT_TELCO
   ENTER_RECIPIENT_PHONE
   SELECT_DATA_PLAN
+  SELECT_EDUCATION
+  SELECT_EDUCATION_PLAN
+  ENTER_JAMB_PROFILE
+  CONFIRM_JAMB_PROFILE
   ENTER_AMOUNT
   REVIEW_ORDER
   FUND_WALLET
   PROCESSING
+  SELECT_SELL_TELCO
+  ENTER_SELL_AMOUNT
+  SELECT_SELL_PAYOUT
+  AWAITING_AIRTIME_TRANSFER
   KYC_ENTER_BVN
   KYC_CONFIRM_DOB
   KYC_CONFIRM_IDENTITY
   KYC_SELECT_BANK
   KYC_ENTER_ACCOUNT
+  ONBOARDING
+  COLLECT_ENTER_AMOUNT
+  CRYPTO_SELECT_NETWORK
+  CRYPTO_ENTER_AMOUNT
+  CRYPTO_CONFIRM
+  SELECT_GIFT_CARD_BRAND
+  SELECT_GIFT_CARD_PLAN
+  SHIP_SELECT_SIZE
+  SHIP_ENTER_PICKUP
+  SHIP_ENTER_DROPOFF
+  SHIP_REVIEW_QUOTE
+  FLIGHT_SELECT_ROUTE
+  FLIGHT_ENTER_DATE
+  FLIGHT_SELECT_OFFER
+  FLIGHT_ENTER_PASSENGER
+  FLIGHT_REVIEW_QUOTE
+  SUPERMARKET_MENU
+  SUPERMARKET_BROWSE
+  SUPERMARKET_SEARCH
+  SUPERMARKET_VIEW_CART
 }
 
 enum KycStatus {
@@ -38,12 +66,21 @@ enum TransactionType {
   ELECTRICITY
   AIRTIME
   DATA
+  EDUCATION
+  AIRTIME_SELL
+  COLLECTION
+  CRYPTO_OFFRAMP
+  GIFT_CARD
+  SHIP_PARCEL
+  FLIGHT
+  SUPERMARKET
 }
 
 enum TransactionStatus {
   PENDING
   AWAITING_PAYMENT
   PAID
+  AWAITING_VERIFICATION
   PROCESSING
   COMPLETED
   FAILED
@@ -55,25 +92,32 @@ model User {
   phone                String                @unique
   language             String                @default("en")
   displayName          String?
-  paystackCustomerCode String?
-  dvaAccountNumber     String?
-  dvaBankName          String?
+  paystackCustomerCode     String?
+  dvaAccountNumber         String?
+  dvaBankName              String?
+  dvaProvider              String?               @default("paystack")
+  monnifyAccountReference  String?
   walletBalanceKobo    Int                   @default(0)
   kycStatus            KycStatus             @default(NONE)
   kycVerifiedAt        DateTime?
   bvnHash              String?
   bvnLast4             String?
   kycMaskedName        String?
+  kycFirstName         String?
+  kycLastName          String?
   kycBankCode          String?
   kycBankName          String?
   kycBankAccountLast4  String?
+  kycBankAccountNumber String?
   marketingOptOut      Boolean               @default(false)
   lastProactiveNudgeAt DateTime?
   lastInboundAt        DateTime?
+  onboardingCompletedAt DateTime?
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   sessions             ConversationSession[]
   transactions         Transaction[]
+  supermarketCartItems SupermarketCartItem[]
 }
 
 model ConversationSession {
@@ -108,6 +152,59 @@ model Transaction {
   @@index([userId])
   @@index([status])
   @@index([userId, createdAt])
+  supermarketOrder SupermarketOrder?
+}
+
+enum SupermarketOrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PICKED_UP
+}
+
+model SupermarketProduct {
+  id         String   @id @default(cuid())
+  category   String
+  floor      String
+  name       String
+  unit       String
+  priceKobo  Int
+  stock      Int      @default(0)
+  image      String   @default("")
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  cartItems  SupermarketCartItem[]
+
+  @@index([category])
+  @@index([active])
+}
+
+model SupermarketCartItem {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   SupermarketProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int                @default(1)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+model SupermarketOrder {
+  id            String                 @id @default(cuid())
+  pickupCode    String                 @unique
+  status        SupermarketOrderStatus @default(PENDING_PAYMENT)
+  transactionId String                 @unique
+  transaction   Transaction            @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  items         Json                   @default("[]")
+  pickedUpAt    DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  @@index([status])
 }
 
 model ProcessedWebhook {

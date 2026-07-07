@@ -1,0 +1,11 @@
+category,floor,name,unit,price,stock,image
+Produce,Ground,Fresh Tomatoes (basket),basket,1800,50,🍅
+Produce,Ground,Red Onions (bag),bag,2500,35,🧅
+Pantry,2nd Fl,Golden Penny Rice (5kg),bag,9500,40,🍚
+Pantry,2nd Fl,Indomie Chicken (carton),carton,4200,25,🍜
+Frozen,1st Fl,Frozen Chicken (1kg),kg,3500,30,🍗
+Frozen,1st Fl,Ice Cream Vanilla (tub),tub,2800,15,🍦
+Beverages,Ground,Coca-Cola (crate),crate,3200,20,🥤
+Beverages,Ground,Five Alive Pulpy (1L),bottle,1200,45,🍹
+Household,Ground,Detergent (2kg),pack,4500,18,🧴
+Personal Care,1st Fl,Toothpaste (pack),pack,1800,60,🪥

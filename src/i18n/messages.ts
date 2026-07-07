@@ -160,7 +160,30 @@ export type MessageKey =
   | "kycWalletLimitReached"
   | "kycStatusNone"
   | "kycStatusSummary"
-  | "kycEnterBvnForBank";
+  | "kycEnterBvnForBank"
+  | "buySupermarket"
+  | "menuDescSupermarket"
+  | "supermarketUnavailable"
+  | "supermarketWelcome"
+  | "supermarketBrowsePrompt"
+  | "supermarketSearchPrompt"
+  | "supermarketSearchResults"
+  | "supermarketResultsHeader"
+  | "supermarketAddHint"
+  | "supermarketAdded"
+  | "supermarketEmptyCart"
+  | "supermarketCartHeader"
+  | "supermarketCartTotal"
+  | "supermarketCartActions"
+  | "supermarketHelp"
+  | "supermarketInvalidOption"
+  | "supermarketInvalidAdd"
+  | "supermarketNoProducts"
+  | "supermarketNoResults"
+  | "supermarketOutOfStock"
+  | "supermarketOutOfStockItem"
+  | "supermarketOrderSummary"
+  | "supermarketDemoPay";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -365,6 +388,34 @@ const en: Catalog = {
   kycStatusSummary:
     "Verification: *{status}*\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
   kycEnterBvnForBank: "Re-enter your *11-digit BVN* to link your bank account:",
+  buySupermarket: "Shop Groceries",
+  menuDescSupermarket: "Browse aisles, search, cart & pickup",
+  supermarketUnavailable: "Grocery shopping is not available right now.",
+  supermarketWelcome:
+    "🏪 *iwulo Supermarket*\n\n1 Browse aisles\n2 Search items\n3 Cart\n4 Pay\n5 Help\n\nReply *3x2* to add 2 of item #3.",
+  supermarketBrowsePrompt: "Pick an aisle number:",
+  supermarketSearchPrompt: "🔍 Type an item name to search:",
+  supermarketSearchResults: "Search results:",
+  supermarketResultsHeader: "*{category}*",
+  supermarketAddHint: "Reply *3x2* to add qty (item × quantity). Type *0* to go back.",
+  supermarketAdded:
+    "✅ Added *{name}* × {qty} ({lineTotal})\n\nCart total: *{cartTotal}*",
+  supermarketEmptyCart: "Your cart is empty. Browse or search to add items.",
+  supermarketCartHeader: "🛒 *Your cart*",
+  supermarketCartTotal: "Total: *{total}*",
+  supermarketCartActions: "Reply *4* or *pay* to checkout. Type *0* for menu.",
+  supermarketHelp:
+    "*Supermarket help*\n\n1 Browse — pick a category\n2 Search — type item name\n3 Cart — view basket\n4 Pay — checkout\n\nAdd items: *2x1* = 1 unit of item #2",
+  supermarketInvalidOption: "Invalid option. Reply 1–5 or type *help*.",
+  supermarketInvalidAdd: "Invalid item or quantity. Use format *3x2* from the list above.",
+  supermarketNoProducts: "No products in stock right now.",
+  supermarketNoResults: 'No items found for "{query}".',
+  supermarketOutOfStock: "Not enough stock for that quantity.",
+  supermarketOutOfStockItem: "*{name}* is out of stock. Update your cart and try again.",
+  supermarketOrderSummary:
+    "*Grocery Order*\n\n{items}\n\nTotal: *{amount}*\n\nWallet balance: {balance}",
+  supermarketDemoPay:
+    "💳 Demo payment — open this link to simulate success:\n\n{url}",
 };
 
 const yo: Catalog = {

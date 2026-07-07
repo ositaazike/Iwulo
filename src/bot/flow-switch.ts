@@ -21,6 +21,10 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.KYC_CONFIRM_IDENTITY,
   ConversationState.KYC_SELECT_BANK,
   ConversationState.KYC_ENTER_ACCOUNT,
+  ConversationState.SUPERMARKET_MENU,
+  ConversationState.SUPERMARKET_BROWSE,
+  ConversationState.SUPERMARKET_SEARCH,
+  ConversationState.SUPERMARKET_VIEW_CART,
 ]);
 
 type SwitchAction =
@@ -38,7 +42,8 @@ type SwitchAction =
   | "spending"
   | "verify"
   | "help"
-  | "cancel";
+  | "cancel"
+  | "supermarket";
 
 function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
@@ -60,6 +65,7 @@ function detectSwitchAction(rawInput: string, isText: boolean): SwitchAction | n
   if (rawInput === MENU_ACTIONS.VERIFY_ACCOUNT) return "verify";
   if (rawInput === MENU_ACTIONS.HELP) return "help";
   if (rawInput === MENU_ACTIONS.CANCEL) return "cancel";
+  if (rawInput === MENU_ACTIONS.BUY_SUPERMARKET) return "supermarket";
 
   if (!isText) return null;
 
@@ -159,6 +165,11 @@ export async function tryFlowSwitch(
     case "help": {
       const { sendHelpGuide } = await import("./navigation.js");
       await sendHelpGuide(phone, user);
+      return true;
+    }
+    case "supermarket": {
+      const { startSupermarketFlow } = await import("./supermarket-router.js");
+      await startSupermarketFlow(phone, user, session.id);
       return true;
     }
   }

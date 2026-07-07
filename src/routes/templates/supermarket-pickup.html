@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pickup {{CODE}} — iwulo</title>
+    <style>
+      body {
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        max-width: 480px;
+        margin: 2rem auto;
+        padding: 1rem;
+        color: #1f2937;
+      }
+      h1 { color: #7c3aed; font-size: 1.5rem; }
+      .code { font-size: 2rem; letter-spacing: 0.2em; font-weight: 700; }
+      .qr { text-align: center; margin: 1.5rem 0; }
+      .qr img { max-width: 240px; border-radius: 12px; border: 1px solid #e5e7eb; }
+      ul { padding-left: 1.25rem; }
+      form { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; }
+      input, button {
+        font-size: 1rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+      }
+      button {
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        margin-left: 0.5rem;
+      }
+      .status { text-transform: capitalize; color: #059669; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Order pickup</h1>
+    <p class="code">{{CODE}}</p>
+    <p>Status: <span class="status">{{STATUS}}</span></p>
+    <p>Total: <strong>{{TOTAL}}</strong></p>
+    <div class="qr">
+      <img src="/pickup/{{CODE}}/qr.png" alt="Pickup QR code" />
+    </div>
+    <h2>Items</h2>
+    <ul>{{ITEMS}}</ul>
+    <form id="scan-form" onsubmit="return confirmPickup(event)">
+      <label>Staff PIN <input type="password" name="pin" id="pin" required /></label>
+      <button type="submit">Confirm pickup</button>
+    </form>
+    <p id="msg"></p>
+    <script>
+      async function confirmPickup(e) {
+        e.preventDefault();
+        const pin = document.getElementById("pin").value;
+        const res = await fetch("/pickup/{{CODE}}/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+        const msg = document.getElementById("msg");
+        if (res.ok) {
+          msg.textContent = "Marked as picked up ✅";
+          msg.style.color = "#059669";
+          location.reload();
+        } else {
+          msg.textContent = "Invalid PIN or order not ready.";
+          msg.style.color = "#dc2626";
+        }
+        return false;
+      }
+    </script>
+  </body>
+</html>

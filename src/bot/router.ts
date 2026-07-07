@@ -30,6 +30,7 @@ import {
   sendList,
   sendText,
   type InboundMessage,
+  type WhatsAppButton,
 } from "../services/whatsapp.js";
 import {
   formatNaira,
@@ -71,6 +72,20 @@ import { sendHelpGuide, withNavigationHint } from "./navigation.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import { canFundWallet } from "../services/kyc.js";
+import { isSupermarketEnabled } from "../config/env.js";
+import {
+  createSupermarketTransaction,
+  demoPaymentUrl,
+  finalizePaidSupermarketOrder,
+  isDemoPaymentAvailable,
+} from "../services/supermarket.js";
+import {
+  startSupermarketFlow,
+  handleSupermarketMenu,
+  handleSupermarketBrowse,
+  handleSupermarketSearch,
+  handleSupermarketViewCart,
+} from "./supermarket-router.js";
 import { startKycFlow, handleKycEnterBvn, handleKycConfirmDob, handleKycConfirmIdentity, handleKycSelectBank, handleKycEnterAccount } from "./kyc-router.js";
 
 const MARKETING_OPT_OUT_PHRASES = [
@@ -131,11 +146,18 @@ export async function sendMainMenuToUser(phone: string, user: User) {
 
 export async function sendServicesMenu(phone: string, user: User) {
   const lang = langOf(user);
-  await sendButtons(phone, t(lang, "servicesMenu"), [
+  const buttons: WhatsAppButton[] = [
     { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "buyElectricity") },
     { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
     { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
-  ]);
+  ];
+  if (isSupermarketEnabled()) {
+    buttons.unshift({ id: MENU_ACTIONS.BUY_SUPERMARKET, title: t(lang, "buySupermarket") });
+  }
+  await sendButtons(phone, t(lang, "servicesMenu"), buttons.slice(0, 3));
+  if (buttons.length > 3) {
+    await sendButtons(phone, t(lang, "servicesMenu"), [buttons[3]!]);
+  }
   await sendButtons(phone, t(lang, "backToMenu"), [
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
@@ -241,6 +263,14 @@ async function handleIdle(
 
   if (input === MENU_ACTIONS.BUY_DATA || inputMatchesIntent(input, "data")) {
     await startDataFlow(phone, user, sessionId);
+    return;
+  }
+
+  if (
+    input === MENU_ACTIONS.BUY_SUPERMARKET ||
+    (isSupermarketEnabled() && (input === "shop" || input === "supermarket" || input === "grocery"))
+  ) {
+    await startSupermarketFlow(phone, user, sessionId);
     return;
   }
 
@@ -624,8 +654,40 @@ async function handleReviewOrder(
       return;
     }
 
-    const reference = generateReference("GP");
+    const reference = generateReference(context.productType === "supermarket" ? "SM" : "GP");
     const vtpassRequestId = generateVtpassRequestId();
+
+    if (context.productType === "supermarket") {
+      await createSupermarketTransaction({
+        userId: user.id,
+        reference,
+        amountKobo: context.amountKobo!,
+        vtpassRequestId,
+        status: TransactionStatus.PROCESSING,
+      });
+
+      const deducted = await deductWallet(user.id, context.amountKobo!);
+      if (!deducted) {
+        await prisma.transaction.update({
+          where: { reference },
+          data: { status: TransactionStatus.FAILED },
+        });
+        await sendText(phone, t(lang, "paymentFailed"));
+        return;
+      }
+
+      await updateSession(sessionId, {
+        state: ConversationState.PROCESSING,
+        context: { ...context, pendingTransactionRef: reference },
+      });
+
+      await sendText(phone, t(lang, "processing"));
+      await finalizePaidSupermarketOrder(reference, phone);
+      await resetSession(sessionId);
+      const updatedUser = await getOrCreateUser(phone);
+      await sendMainMenu(phone, updatedUser);
+      return;
+    }
 
     const txType = transactionTypeFromContext(context);
     const metadata = buildOrderMetadata(context);
@@ -686,8 +748,58 @@ async function initiatePaymentLink(
   context: SessionContext
 ) {
   const lang = langOf(user);
-  const reference = generateReference("GP");
+  const reference = generateReference(context.productType === "supermarket" ? "SM" : "GP");
   const vtpassRequestId = generateVtpassRequestId();
+
+  if (context.productType === "supermarket") {
+    await createSupermarketTransaction({
+      userId: user.id,
+      reference,
+      amountKobo: context.amountKobo!,
+      vtpassRequestId,
+      status: TransactionStatus.AWAITING_PAYMENT,
+    });
+
+    if (isDemoPaymentAvailable()) {
+      const url = demoPaymentUrl(reference);
+      await updateSession(sessionId, {
+        state: ConversationState.FUND_WALLET,
+        context: { ...context, pendingTransactionRef: reference, paymentMethod: "link" },
+      });
+      await sendText(phone, t(lang, "supermarketDemoPay", { url }));
+      return;
+    }
+
+    try {
+      const init = await initializePaymentLink({
+        email: phoneToEmail(phone),
+        amountKobo: context.amountKobo!,
+        reference,
+        metadata: { type: paystackMetadataType(context), phone },
+      });
+
+      await updateSession(sessionId, {
+        state: ConversationState.FUND_WALLET,
+        context: {
+          ...context,
+          pendingTransactionRef: reference,
+          paymentMethod: "link",
+        },
+      });
+
+      await sendText(
+        phone,
+        `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
+          url: init.authorization_url,
+        })}`
+      );
+    } catch (err) {
+      console.error("Supermarket payment link init failed:", err);
+      await sendText(phone, t(lang, "paymentFailed"));
+    }
+    return;
+  }
+
   const txType = transactionTypeFromContext(context);
   const metadata = buildOrderMetadata(context);
 
@@ -999,6 +1111,18 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.KYC_ENTER_ACCOUNT:
         await handleKycEnterAccount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SUPERMARKET_MENU:
+        await handleSupermarketMenu(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SUPERMARKET_BROWSE:
+        await handleSupermarketBrowse(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SUPERMARKET_SEARCH:
+        await handleSupermarketSearch(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SUPERMARKET_VIEW_CART:
+        await handleSupermarketViewCart(phone, user, session.id, msg, context);
         break;
       case ConversationState.PROCESSING:
         await sendText(phone, t(lang, "orderProcessing"));

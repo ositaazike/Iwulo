@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/$",
+      "dest": "/api",
+      "check": true
+    },
+    {
+      "src": "^/legal(?:/([^/]+?))$",
+      "dest": "/api/legal/$1",
+      "check": true
+    },
+    {
+      "src": "^/api/legal/([^/]+)$",
+      "dest": "/api/legal/[slug]?slug=$1",
+      "check": true
+    },
+    {
+      "src": "^/api(/.*)?$",
+      "status": 404
+    },
+    {
+      "handle": "error"
+    },
+    {
+      "status": 404,
+      "src": "^(?!/api).*$",
+      "dest": "/404.html"
+    },
+    {
+      "handle": "miss"
+    },
+    {
+      "src": "^/api/(.+)(?:\\.(?:ts))$",
+      "dest": "/api/$1",
+      "check": true
+    }
+  ],
+  "framework": {
+    "slug": "fastify",
+    "version": "5.8.5"
+  },
+  "crons": []
+}

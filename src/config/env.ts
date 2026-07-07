@@ -41,6 +41,19 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v !== "false"),
+  SUPERMARKET_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  SUPERMARKET_DEMO_MODE: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  PICKUP_BASE_URL: z.string().optional(),
+  STAFF_PICKUP_PIN: z
+    .string()
+    .optional()
+    .transform((v) => v ?? "1234"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -64,3 +77,22 @@ export const paystackBaseUrl = "https://api.paystack.co";
 
 export const whatsappGraphApiVersion = "v25.0";
 export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+
+export function isSupermarketEnabled(): boolean {
+  return env.SUPERMARKET_ENABLED;
+}
+
+export function isSupermarketDemoMode(): boolean {
+  return env.SUPERMARKET_DEMO_MODE;
+}
+
+export function getPickupBaseUrl(): string {
+  if (env.PICKUP_BASE_URL?.trim()) {
+    return env.PICKUP_BASE_URL.replace(/\/$/, "");
+  }
+  return `http://127.0.0.1:${env.PORT}`;
+}
+
+export function getStaffPickupPin(): string {
+  return env.STAFF_PICKUP_PIN;
+}

@@ -28,6 +28,13 @@ function buildReviewText(lang: Language, context: SessionContext, balance: numbe
       balance: formatNaira(balance),
     });
   }
+  if (context.productType === "supermarket") {
+    return t(lang, "supermarketOrderSummary", {
+      items: context.supermarketCartSummary ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+    });
+  }
   return t(lang, "orderSummary", {
     disco: context.discoName ?? "",
     meter: context.meterNumber ?? "",
