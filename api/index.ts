@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-const landingDir = join(dirname(fileURLToPath(import.meta.url)), "../public");
+const landingPath = join(dirname(fileURLToPath(import.meta.url)), "landing.html");
 
 function landingWhatsAppUrl(): string {
   const explicit = process.env.LANDING_WHATSAPP_URL?.trim();
@@ -17,7 +17,7 @@ function landingWhatsAppUrl(): string {
 }
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
-  const html = await readFile(join(landingDir, "index.html"), "utf8");
+  const html = await readFile(landingPath, "utf8");
   const rendered = html.replaceAll("{{WHATSAPP_URL}}", landingWhatsAppUrl());
   res.setHeader("content-type", "text/html; charset=utf-8");
   res.status(200).send(rendered);

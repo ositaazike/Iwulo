@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const port = Number(process.env.PORT ?? 4173);
 const host = "127.0.0.1";
 const siteDir = join(fileURLToPath(import.meta.url), "../../public");
+const landingPath = join(fileURLToPath(import.meta.url), "../../api/landing.html");
 
 const mime: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -37,7 +38,7 @@ const server = createServer(async (req, res) => {
     let pathname = decodeURIComponent(url.pathname);
 
     if (pathname === "/") {
-      const html = await readFile(join(siteDir, "index.html"), "utf8");
+      const html = await readFile(landingPath, "utf8");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(html.replaceAll("{{WHATSAPP_URL}}", waUrl()));
       return;
