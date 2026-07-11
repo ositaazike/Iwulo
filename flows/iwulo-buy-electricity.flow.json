@@ -1,0 +1,284 @@
+{
+  "version": "6.0",
+  "routing_model": {
+    "SELECT_DISCO": ["METER_TYPE"],
+    "METER_TYPE": ["ENTER_METER"],
+    "ENTER_METER": ["SELECT_AMOUNT"],
+    "SELECT_AMOUNT": ["SUMMARY"],
+    "SUMMARY": []
+  },
+  "screens": [
+    {
+      "id": "SELECT_DISCO",
+      "title": "Buy electricity",
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "disco_form",
+            "children": [
+              {
+                "type": "TextSubheading",
+                "text": "Step 1 of 5 · Select your DISCO"
+              },
+              {
+                "type": "TextBody",
+                "text": "Choose your electricity distribution company. Token is delivered in this chat after payment."
+              },
+              {
+                "type": "Dropdown",
+                "label": "Electricity company",
+                "name": "disco_id",
+                "required": true,
+                "data-source": [
+                  { "id": "ikedc", "title": "Ikeja Electric (IKEDC)" },
+                  { "id": "ibedc", "title": "Ibadan Electric (IBEDC)" },
+                  { "id": "ekedc", "title": "Eko Electric (EKEDC)" },
+                  { "id": "aedc", "title": "Abuja Electric (AEDC)" },
+                  { "id": "bedc", "title": "Benin Electric (BEDC)" },
+                  { "id": "eedc", "title": "Enugu Electric (EEDC)" },
+                  { "id": "jed", "title": "Jos Electric (JED)" },
+                  { "id": "kaedco", "title": "Kaduna Electric (KAEDCO)" },
+                  { "id": "kedco", "title": "Kano Electric (KEDCO)" },
+                  { "id": "phed", "title": "Port Harcourt (PHED)" },
+                  { "id": "yedc", "title": "Yola Electric (YEDC)" }
+                ]
+              },
+              {
+                "type": "Footer",
+                "label": "Continue",
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": { "type": "screen", "name": "METER_TYPE" },
+                  "payload": {
+                    "disco_id": "${form.disco_id}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "METER_TYPE",
+      "title": "Meter type",
+      "data": {
+        "disco_id": {
+          "type": "string",
+          "__example__": "ikedc"
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "meter_type_form",
+            "children": [
+              {
+                "type": "TextSubheading",
+                "text": "Step 2 of 5 · Prepaid or postpaid?"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "label": "Meter type",
+                "name": "meter_type",
+                "required": true,
+                "data-source": [
+                  { "id": "prepaid", "title": "Prepaid (token)" },
+                  { "id": "postpaid", "title": "Postpaid (bill payment)" }
+                ]
+              },
+              {
+                "type": "Footer",
+                "label": "Continue",
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": { "type": "screen", "name": "ENTER_METER" },
+                  "payload": {
+                    "disco_id": "${data.disco_id}",
+                    "meter_type": "${form.meter_type}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ENTER_METER",
+      "title": "Meter number",
+      "data": {
+        "disco_id": { "type": "string", "__example__": "ikedc" },
+        "meter_type": { "type": "string", "__example__": "prepaid" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "meter_form",
+            "children": [
+              {
+                "type": "TextSubheading",
+                "text": "Step 3 of 5 · Enter meter number"
+              },
+              {
+                "type": "TextBody",
+                "text": "We verify your meter with the DISCO before payment."
+              },
+              {
+                "type": "TextInput",
+                "label": "Meter number",
+                "name": "meter_number",
+                "required": true,
+                "input-type": "number"
+              },
+              {
+                "type": "Footer",
+                "label": "Continue",
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": { "type": "screen", "name": "SELECT_AMOUNT" },
+                  "payload": {
+                    "disco_id": "${data.disco_id}",
+                    "meter_type": "${data.meter_type}",
+                    "meter_number": "${form.meter_number}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SELECT_AMOUNT",
+      "title": "Amount",
+      "data": {
+        "disco_id": { "type": "string", "__example__": "ikedc" },
+        "meter_type": { "type": "string", "__example__": "prepaid" },
+        "meter_number": { "type": "string", "__example__": "45012345678" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "amount_form",
+            "children": [
+              {
+                "type": "TextSubheading",
+                "text": "Step 4 of 5 · How much?"
+              },
+              {
+                "type": "RadioButtonsGroup",
+                "label": "Quick amount",
+                "name": "amount_preset",
+                "required": false,
+                "data-source": [
+                  { "id": "1000", "title": "₦1,000" },
+                  { "id": "2000", "title": "₦2,000" },
+                  { "id": "5000", "title": "₦5,000" },
+                  { "id": "10000", "title": "₦10,000" }
+                ]
+              },
+              {
+                "type": "TextInput",
+                "label": "Or enter amount (₦)",
+                "name": "amount_custom",
+                "required": false,
+                "input-type": "number",
+                "helper-text": "Leave blank if you picked a quick amount above"
+              },
+              {
+                "type": "Footer",
+                "label": "Continue",
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": { "type": "screen", "name": "SUMMARY" },
+                  "payload": {
+                    "disco_id": "${data.disco_id}",
+                    "meter_type": "${data.meter_type}",
+                    "meter_number": "${data.meter_number}",
+                    "amount_preset": "${form.amount_preset}",
+                    "amount_custom": "${form.amount_custom}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SUMMARY",
+      "title": "Confirm order",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "disco_id": { "type": "string", "__example__": "ikedc" },
+        "meter_type": { "type": "string", "__example__": "prepaid" },
+        "meter_number": { "type": "string", "__example__": "45012345678" },
+        "amount_preset": { "type": "string", "__example__": "5000" },
+        "amount_custom": { "type": "string", "__example__": "" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "Form",
+            "name": "summary_form",
+            "children": [
+              {
+                "type": "TextSubheading",
+                "text": "Step 5 of 5 · Confirm"
+              },
+              {
+                "type": "TextBody",
+                "text": "Review your order. Customer name is verified when you confirm."
+              },
+              {
+                "type": "TextBody",
+                "text": "DISCO: ${data.disco_id}"
+              },
+              {
+                "type": "TextBody",
+                "text": "Type: ${data.meter_type}"
+              },
+              {
+                "type": "TextBody",
+                "text": "Meter: ${data.meter_number}"
+              },
+              {
+                "type": "TextBody",
+                "text": "Amount preset: ${data.amount_preset}"
+              },
+              {
+                "type": "TextBody",
+                "text": "Custom amount: ${data.amount_custom}"
+              },
+              {
+                "type": "Footer",
+                "label": "Confirm order",
+                "on-click-action": {
+                  "name": "complete",
+                  "payload": {
+                    "disco_id": "${data.disco_id}",
+                    "meter_type": "${data.meter_type}",
+                    "meter_number": "${data.meter_number}",
+                    "amount_preset": "${data.amount_preset}",
+                    "amount_custom": "${data.amount_custom}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

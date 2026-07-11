@@ -140,6 +140,8 @@ export async function markPhoneMatched(
       bvnHash: hashBvn(params.bvn),
       bvnLast4: params.bvn.slice(-4),
       kycMaskedName: maskName(params.firstName, params.lastName),
+      kycFirstName: params.firstName.trim(),
+      kycLastName: params.lastName.trim(),
     },
   });
 }
@@ -163,9 +165,12 @@ export async function markBankVerified(
       bvnHash: hashBvn(params.bvn),
       bvnLast4: params.bvn.slice(-4),
       kycMaskedName: maskName(params.firstName, params.lastName),
+      kycFirstName: params.firstName.trim(),
+      kycLastName: params.lastName.trim(),
       kycBankCode: params.bankCode,
       kycBankName: params.bankName,
       kycBankAccountLast4: params.accountNumber.slice(-4),
+      kycBankAccountNumber: params.accountNumber,
     },
   });
 }
@@ -181,4 +186,31 @@ export function wouldExceedWalletLimit(user: User, creditKobo: number): boolean 
 
 export function walletLimitMessageAmount(status: KycStatus): number {
   return getWalletLimitKobo(status);
+}
+
+/** Test-only: mark user as fully verified without Paystack BVN flow. */
+export async function simulateKycForTesting(phone: string): Promise<User> {
+  const normalized = phone.replace(/\D/g, "");
+  const existing = await prisma.user.findUnique({ where: { phone: normalized } });
+  if (!existing) {
+    throw new Error(`No user for phone ${normalized}. Message the bot first.`);
+  }
+
+  return prisma.user.update({
+    where: { phone: normalized },
+    data: {
+      kycStatus: KycStatus.BANK_VERIFIED,
+      kycVerifiedAt: new Date(),
+      kycMaskedName: existing.kycMaskedName ?? "T*** U***",
+      kycFirstName: existing.kycFirstName ?? "Test",
+      kycLastName: existing.kycLastName ?? "User",
+      bvnLast4: existing.bvnLast4 ?? "0000",
+      bvnHash: existing.bvnHash ?? "simulated-kyc-hash",
+      kycBankName: existing.kycBankName ?? "GTBank",
+      kycBankCode: existing.kycBankCode ?? "058",
+      kycBankAccountLast4: existing.kycBankAccountLast4 ?? "1234",
+      kycBankAccountNumber: existing.kycBankAccountNumber ?? "0123456789",
+      onboardingCompletedAt: existing.onboardingCompletedAt ?? new Date(),
+    },
+  });
 }

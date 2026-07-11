@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { env } from "../config/env.js";
 import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
 import { parseInboundMessage, type InboundMessage } from "../services/whatsapp.js";
+import { processVoiceMessage } from "../bot/voice-router.js";
 import { routeMessage } from "../bot/router.js";
 
 export async function registerWhatsAppWebhook(app: FastifyInstance): Promise<void> {
@@ -46,6 +47,11 @@ async function processMessageAsync(msg: InboundMessage): Promise<void> {
 
   const marked = await markWebhookProcessed(msg.id, "whatsapp");
   if (!marked) return;
+
+  if (msg.type === "audio") {
+    await processVoiceMessage(msg);
+    return;
+  }
 
   await routeMessage(msg);
 }

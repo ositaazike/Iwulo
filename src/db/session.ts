@@ -91,15 +91,30 @@ export async function setUserDva(
   userId: string,
   accountNumber: string,
   bankName: string,
-  customerCode: string
+  customerReference: string,
+  provider: "paystack" | "monnify" = "paystack"
 ) {
+  const data: {
+    dvaAccountNumber: string;
+    dvaBankName: string;
+    dvaProvider: string;
+    paystackCustomerCode?: string;
+    monnifyAccountReference?: string;
+  } = {
+    dvaAccountNumber: accountNumber,
+    dvaBankName: bankName,
+    dvaProvider: provider,
+  };
+
+  if (provider === "monnify") {
+    data.monnifyAccountReference = customerReference;
+  } else {
+    data.paystackCustomerCode = customerReference;
+  }
+
   return prisma.user.update({
     where: { id: userId },
-    data: {
-      dvaAccountNumber: accountNumber,
-      dvaBankName: bankName,
-      paystackCustomerCode: customerCode,
-    },
+    data,
   });
 }
 

@@ -4,7 +4,7 @@ import {
   TransactionType,
   type User,
 } from "@prisma/client";
-import { DISCOS, getDiscoById, type SessionContext } from "../constants/discos.js";
+import { getDiscoById, type SessionContext } from "../constants/discos.js";
 import { ruleBasedInterpret } from "../services/ai.js";
 import { prisma } from "../db/client.js";
 import {
@@ -20,17 +20,13 @@ import {
   updateSession,
 } from "../db/session.js";
 import { billProvider } from "../services/vtpass.js";
-import {
-  assignDedicatedAccount,
-  initializeBankTransferCharge,
-  initializePaymentLink,
-} from "../services/paystack.js";
+import { getPaymentProvider } from "../services/payments/index.js";
+import { isValidBvn } from "../services/kyc.js";
 import {
   sendButtons,
   sendList,
   sendText,
   type InboundMessage,
-  type WhatsAppButton,
 } from "../services/whatsapp.js";
 import {
   formatNaira,
@@ -55,6 +51,53 @@ import {
   handleTelecomEnterAmount,
 } from "./telecom-router.js";
 import {
+  startEducationFlow,
+  handleSelectEducation,
+  handleSelectEducationPlan,
+  handleEnterJambProfile,
+  handleConfirmJambProfile,
+} from "./education-router.js";
+import {
+  startGiftCardFlow,
+  handleSelectGiftCardBrand,
+  handleSelectGiftCardPlan,
+} from "./giftcard-router.js";
+import {
+  startShipFlow,
+  handleShipSelectSize,
+  handleShipEnterPickup,
+  handleShipEnterDropoff,
+  handleShipReviewQuote,
+} from "./logistics-router.js";
+import { handleRiderAwaitLocation, tryHandleRiderKeyword } from "./rider-router.js";
+import {
+  startFlightFlow,
+  handleFlightSelectRoute,
+  handleFlightEnterDate,
+  handleFlightSelectOffer,
+  handleFlightEnterPassenger,
+  handleFlightReviewQuote,
+} from "./flight-router.js";
+import {
+  startSellAirtimeFlow,
+  handleSelectSellTelco,
+  handleEnterSellAmount,
+  handleSelectSellPayout,
+  handleAwaitingAirtimeTransfer,
+} from "./airtime-sell-router.js";
+import {
+  startCollectFlow,
+  handleCollectAmount,
+  createCollectInvoiceFromAmount,
+} from "./collection-router.js";
+import {
+  startCryptoFlow,
+  handleCryptoSelectNetwork,
+  handleCryptoEnterAmount,
+  handleCryptoConfirm,
+} from "./crypto-router.js";
+import { handleAdminCommand } from "./admin-commands.js";
+import {
   formatAddressLine,
   getUserLanguage,
   inputMatchesIntent,
@@ -66,13 +109,20 @@ import {
   type Language,
 } from "../i18n/index.js";
 import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } from "./states.js";
-import { firstNameFromProfile } from "../utils/greeting.js";
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
+import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
+import { needsOnboarding, handleOnboarding, startOnboarding } from "./onboarding.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
+import {
+  handleBudgetConfirm,
+  handleBudgetEnterAmount,
+  handleBudgetMenu,
+  startBudgetFlow,
+} from "./budget-router.js";
 import { canFundWallet } from "../services/kyc.js";
-import { isSupermarketEnabled } from "../config/env.js";
+import { startKycFlow, handleKycEnterBvn, handleKycConfirmDob, handleKycConfirmIdentity, handleKycSelectBank, handleKycEnterAccount } from "./kyc-router.js";
 import {
   createSupermarketTransaction,
   demoPaymentUrl,
@@ -86,7 +136,12 @@ import {
   handleSupermarketSearch,
   handleSupermarketViewCart,
 } from "./supermarket-router.js";
-import { startKycFlow, handleKycEnterBvn, handleKycConfirmDob, handleKycConfirmIdentity, handleKycSelectBank, handleKycEnterAccount } from "./kyc-router.js";
+import { sendDiscoList } from "./electricity-chat.js";
+import {
+  handleElectricityFlowReply,
+  startElectricityFlowWithWhatsAppFlow,
+} from "./electricity-flow.js";
+import { isElectricityFlowEnabled } from "../config/env.js";
 
 const MARKETING_OPT_OUT_PHRASES = [
   "stop promos",
@@ -101,15 +156,6 @@ function isMarketingOptOut(text: string): boolean {
   return MARKETING_OPT_OUT_PHRASES.some((phrase) => normalized.includes(phrase));
 }
 
-function welcomeMessage(lang: Language, user: User): string {
-  const balance = formatNaira(user.walletBalanceKobo);
-  const name = firstNameFromProfile(user.displayName);
-  const intro = name
-    ? t(lang, "welcomePersonal", { name, balance })
-    : t(lang, "welcomeGeneric", { balance });
-  return `${intro}\n\n${t(lang, "whatWouldYouLike")}\n\n${t(lang, "tip")}`;
-}
-
 function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
 }
@@ -117,6 +163,8 @@ function getInput(msg: InboundMessage): string {
 function langOf(user: User): Language {
   return getUserLanguage(user);
 }
+
+export { sendMainMenuToUser, sendSupportMenu } from "./menu.js";
 
 export async function sendLanguageList(phone: string, user: User) {
   const lang = langOf(user);
@@ -132,65 +180,8 @@ export async function sendLanguageList(phone: string, user: User) {
   ]);
 }
 
-export async function sendMainMenuToUser(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, welcomeMessage(lang, user), [
-    { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
-    { id: MENU_ACTIONS.MORE_OPTIONS, title: t(lang, "moreOptions") },
-    { id: MENU_ACTIONS.SUPPORT, title: t(lang, "supportOptions") },
-  ]);
-  if (user.walletBalanceKobo === 0) {
-    await sendText(phone, t(lang, "walletFirstHint"));
-  }
-}
-
 export async function sendServicesMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  const buttons: WhatsAppButton[] = [
-    { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "buyElectricity") },
-    { id: MENU_ACTIONS.BUY_AIRTIME, title: t(lang, "buyAirtime") },
-    { id: MENU_ACTIONS.BUY_DATA, title: t(lang, "buyData") },
-  ];
-  if (isSupermarketEnabled()) {
-    buttons.unshift({ id: MENU_ACTIONS.BUY_SUPERMARKET, title: t(lang, "buySupermarket") });
-  }
-  await sendButtons(phone, t(lang, "servicesMenu"), buttons.slice(0, 3));
-  if (buttons.length > 3) {
-    await sendButtons(phone, t(lang, "servicesMenu"), [buttons[3]!]);
-  }
-  await sendButtons(phone, t(lang, "backToMenu"), [
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function sendMoreOptionsMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, t(lang, "moreOptionsMenu"), [
-    { id: MENU_ACTIONS.CHECK_BALANCE, title: t(lang, "checkBalance") },
-    { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
-    { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
-  ]);
-  await sendButtons(phone, t(lang, "menuExpandHint"), [
-    { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function sendSupportMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  await sendButtons(phone, t(lang, "supportMenu"), [
-    { id: MENU_ACTIONS.HELP, title: t(lang, "help") },
-    { id: MENU_ACTIONS.CHANGE_LANGUAGE, title: t(lang, "changeLanguage") },
-    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-  ]);
-}
-
-export async function startElectricityFlow(phone: string, user: User, sessionId: string) {
-  await updateSession(sessionId, {
-    state: ConversationState.SELECT_DISCO,
-    context: { productType: "electricity" },
-  });
-  await sendDiscoList(phone, user);
+  await sendMainMenuToUser(phone, user);
 }
 
 export { startKycFlow } from "./kyc-router.js";
@@ -199,19 +190,20 @@ async function sendMainMenu(phone: string, user: User) {
   await sendMainMenuToUser(phone, user);
 }
 
-async function sendDiscoList(phone: string, user: User) {
-  const lang = langOf(user);
-  const sections = [
-    {
-      title: t(lang, "chooseDisco"),
-      rows: DISCOS.map((d) => ({
-        id: `${DISCO_LIST_PREFIX}${d.id}`,
-        title: d.name.split(" (")[0].slice(0, 24),
-        description: d.name.includes("(") ? d.name.match(/\(([^)]+)\)/)?.[1] : d.serviceId,
-      })),
-    },
-  ];
-  await sendList(phone, t(lang, "selectDisco"), t(lang, "chooseDisco"), sections);
+export async function sendMoreOptionsMenu(phone: string, user: User) {
+  await sendMainMenuToUser(phone, user);
+}
+
+export async function startElectricityFlow(phone: string, user: User, sessionId: string) {
+  if (isElectricityFlowEnabled()) {
+    await startElectricityFlowWithWhatsAppFlow(phone, user, sessionId);
+    return;
+  }
+  await updateSession(sessionId, {
+    state: ConversationState.SELECT_DISCO,
+    context: { productType: "electricity" },
+  });
+  await sendDiscoList(phone, user);
 }
 
 async function handleIdle(
@@ -221,108 +213,43 @@ async function handleIdle(
   msg: InboundMessage
 ) {
   const lang = langOf(user);
-  const input = getInput(msg).toLowerCase();
+  const input = getInput(msg);
 
-  if (inputMatchesIntent(input, "main_menu")) {
-    await sendMainMenu(phone, user);
-    return;
-  }
+  const riderHandled = await tryHandleRiderKeyword(phone, user, sessionId, msg);
+  if (riderHandled) return;
 
-  if (
-    input === MENU_ACTIONS.CHANGE_LANGUAGE ||
-    inputMatchesIntent(input, "language")
-  ) {
-    await sendLanguageList(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SERVICES || inputMatchesIntent(input, "services")) {
-    await sendServicesMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.MORE_OPTIONS || inputMatchesIntent(input, "more")) {
-    await sendMoreOptionsMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.SUPPORT || inputMatchesIntent(input, "support")) {
-    await sendSupportMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BACK_TO_MENU) {
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {
-    await startAirtimeFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.BUY_DATA || inputMatchesIntent(input, "data")) {
-    await startDataFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (
-    input === MENU_ACTIONS.BUY_SUPERMARKET ||
-    (isSupermarketEnabled() && (input === "shop" || input === "supermarket" || input === "grocery"))
-  ) {
-    await startSupermarketFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (
-    input === MENU_ACTIONS.BUY_ELECTRICITY ||
-    inputMatchesIntent(input, "buy")
-  ) {
-    await startElectricityFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.CHECK_BALANCE || inputMatchesIntent(input, "balance")) {
-    await sendText(
-      phone,
-      t(lang, "balanceMessage", { balance: formatNaira(user.walletBalanceKobo) })
-    );
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.FUND_WALLET || inputMatchesIntent(input, "fund")) {
-    await handleFundWallet(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.HISTORY || inputMatchesIntent(input, "history")) {
-    await sendHistory(phone, user);
-    await sendMainMenu(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.MY_SPENDING || inputMatchesIntent(input, "spending")) {
-    await sendSpendingSummaryToUser(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.VERIFY_ACCOUNT || inputMatchesIntent(input, "verify")) {
-    await startKycFlow(phone, user, sessionId);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.HELP || inputMatchesIntent(input, "help")) {
-    await sendHelpGuide(phone, user);
-    return;
-  }
-
-  if (input === MENU_ACTIONS.CANCEL || inputMatchesIntent(input, "cancel")) {
+  if (input === MENU_ACTIONS.CANCEL || inputMatchesIntent(input.toLowerCase(), "cancel")) {
     await resetSession(sessionId);
     await sendText(phone, t(lang, "cancelled"));
     await sendMainMenu(phone, user);
     return;
   }
+
+  const handled = await routeMenuAction(phone, user, sessionId, input, {
+    startSellAirtimeFlow,
+    startCollectFlow,
+    startCryptoFlow,
+    startAirtimeFlow,
+    startDataFlow,
+    startEducationFlow,
+    startGiftCardFlow,
+    startShipFlow,
+    startFlightFlow,
+    startSupermarketFlow,
+    startElectricityFlow,
+    startKycFlow,
+    handleFundWallet,
+    sendHistory,
+    sendSpendingSummary: sendSpendingSummaryToUser,
+    startBudgetFlow,
+    sendHelpGuide,
+    sendLanguageList,
+    sendMainMenu,
+    sendSupportMenu,
+    sendText,
+    balanceMessage: (l, balance) => t(l, "balanceMessage", { balance }),
+  });
+  if (handled) return;
 
   await sendMainMenu(phone, user);
 }
@@ -654,7 +581,7 @@ async function handleReviewOrder(
       return;
     }
 
-    const reference = generateReference(context.productType === "supermarket" ? "SM" : "GP");
+    const reference = generateReference(context.productType === "supermarket" ? "SM" : "IW");
     const vtpassRequestId = generateVtpassRequestId();
 
     if (context.productType === "supermarket") {
@@ -748,7 +675,7 @@ async function initiatePaymentLink(
   context: SessionContext
 ) {
   const lang = langOf(user);
-  const reference = generateReference(context.productType === "supermarket" ? "SM" : "GP");
+  const reference = generateReference(context.productType === "supermarket" ? "SM" : "IW");
   const vtpassRequestId = generateVtpassRequestId();
 
   if (context.productType === "supermarket") {
@@ -771,11 +698,12 @@ async function initiatePaymentLink(
     }
 
     try {
-      const init = await initializePaymentLink({
+      const init = await getPaymentProvider().initializePaymentLink({
         email: phoneToEmail(phone),
         amountKobo: context.amountKobo!,
         reference,
         metadata: { type: paystackMetadataType(context), phone },
+        customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
       });
 
       await updateSession(sessionId, {
@@ -790,7 +718,7 @@ async function initiatePaymentLink(
       await sendText(
         phone,
         `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
-          url: init.authorization_url,
+          url: init.checkoutUrl,
         })}`
       );
     } catch (err) {
@@ -816,11 +744,12 @@ async function initiatePaymentLink(
   });
 
   try {
-    const init = await initializePaymentLink({
+    const init = await getPaymentProvider().initializePaymentLink({
       email: phoneToEmail(phone),
       amountKobo: context.amountKobo!,
       reference,
       metadata: { type: paystackMetadataType(context), phone },
+      customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
     });
 
     await updateSession(sessionId, {
@@ -835,7 +764,7 @@ async function initiatePaymentLink(
     await sendText(
       phone,
       `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
-        url: init.authorization_url,
+        url: init.checkoutUrl,
       })}`
     );
   } catch (err) {
@@ -843,6 +772,9 @@ async function initiatePaymentLink(
     await initiateTransferPayment(phone, user, sessionId, context, reference);
   }
 }
+
+/** Used by feature routers (e.g. logistics) that collect payment via Paystack link. */
+export const initiatePaymentLinkForContext = initiatePaymentLink;
 
 async function initiateTransferPayment(
   phone: string,
@@ -852,7 +784,7 @@ async function initiateTransferPayment(
   existingReference?: string
 ) {
   const lang = langOf(user);
-  const reference = existingReference ?? generateReference("GP");
+  const reference = existingReference ?? generateReference("IW");
   const vtpassRequestId = generateVtpassRequestId();
 
   const txType = transactionTypeFromContext(context);
@@ -872,11 +804,12 @@ async function initiateTransferPayment(
     });
   }
 
-  const charge = await initializeBankTransferCharge({
+  const charge = await getPaymentProvider().initializeBankTransferCharge({
     email: phoneToEmail(phone),
     amountKobo: context.amountKobo!,
     reference,
     metadata: { type: paystackMetadataType(context), phone },
+    customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
   });
 
   await updateSession(sessionId, {
@@ -884,8 +817,8 @@ async function initiateTransferPayment(
       context: {
         ...context,
         pendingTransactionRef: reference,
-        paymentAccountNumber: charge.account_number,
-        paymentBankName: charge.bank?.name,
+        paymentAccountNumber: charge.accountNumber,
+        paymentBankName: charge.bankName,
         paymentMethod: "transfer",
       },
   });
@@ -893,11 +826,33 @@ async function initiateTransferPayment(
   await sendText(
     phone,
     `${t(lang, "payTransferTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payTransferBody", {
-      bank: charge.bank?.name ?? "Paystack-Titan",
-      account: charge.account_number,
+      bank: charge.bankName || "Paystack-Titan",
+      account: charge.accountNumber,
       ref: reference,
     })}`
   );
+}
+
+async function assignWalletFundingAccount(
+  phone: string,
+  user: User,
+  bvn?: string
+): Promise<User> {
+  const provider = getPaymentProvider();
+  const dva = await provider.assignDedicatedAccount({
+    phone,
+    firstName: user.kycFirstName ?? user.displayName ?? undefined,
+    lastName: user.kycLastName ?? undefined,
+    bvn,
+  });
+  await setUserDva(
+    user.id,
+    dva.accountNumber,
+    dva.bankName,
+    dva.customerReference,
+    dva.provider
+  );
+  return getOrCreateUser(phone);
 }
 
 export async function handleFundWalletFlow(
@@ -921,15 +876,16 @@ export async function handleFundWalletFlow(
   if (!user.dvaAccountNumber) {
     await sendText(phone, t(lang, "settingUpWallet"));
     try {
-      const dva = await assignDedicatedAccount({ phone });
-      await setUserDva(
-        user.id,
-        dva.account_number,
-        dva.bank.name,
-        dva.customer.customer_code
-      );
-      user = await getOrCreateUser(phone);
+      user = await assignWalletFundingAccount(phone, user, savedContext?.kycBvn);
     } catch (err) {
+      if (err instanceof Error && err.message === "MONNIFY_BVN_REQUIRED") {
+        await updateSession(sessionId, {
+          state: ConversationState.FUND_WALLET,
+          context: { ...(savedContext ?? {}), awaitingMonnifyBvn: true },
+        });
+        await sendText(phone, t(lang, "kycEnterBvn"));
+        return;
+      }
       console.error("DVA assignment failed:", err);
       await sendText(phone, t(lang, "walletSetupFailed"));
       return;
@@ -971,7 +927,16 @@ export async function sendHistoryToUser(phone: string, user: User) {
   const transactions = await prisma.transaction.findMany({
     where: {
       userId: user.id,
-      type: { in: [TransactionType.ELECTRICITY, TransactionType.AIRTIME, TransactionType.DATA] },
+      type: {
+        in: [
+          TransactionType.ELECTRICITY,
+          TransactionType.AIRTIME,
+          TransactionType.DATA,
+          TransactionType.EDUCATION,
+          TransactionType.GIFT_CARD,
+          TransactionType.AIRTIME_SELL,
+        ],
+      },
     },
     orderBy: { createdAt: "desc" },
     take: 5,
@@ -990,11 +955,19 @@ export async function sendHistoryToUser(phone: string, user: User) {
     const label =
       meta.telcoName ??
       meta.discoName ??
-      (tx.type === TransactionType.AIRTIME
-        ? "Airtime"
-        : tx.type === TransactionType.DATA
-          ? "Data"
-          : "Electricity");
+      meta.giftCardBrandName ??
+      meta.educationExamName ??
+      (tx.type === TransactionType.AIRTIME_SELL
+        ? "Sell Airtime"
+        : tx.type === TransactionType.GIFT_CARD
+          ? "Gift Card"
+          : tx.type === TransactionType.AIRTIME
+            ? "Airtime"
+            : tx.type === TransactionType.DATA
+              ? "Data"
+              : tx.type === TransactionType.EDUCATION
+                ? "Exam PIN"
+                : "Electricity");
     return `• ${date} — ${label} — ${formatNaira(tx.amountKobo)} — ${status}${tokenInfo}`;
   });
 
@@ -1007,6 +980,9 @@ async function sendHistory(phone: string, user: User) {
 
 export async function routeMessage(msg: InboundMessage): Promise<void> {
   const phone = msg.from;
+
+  if (await handleAdminCommand(msg)) return;
+
   let user = await getOrCreateUser(phone, msg.profileName);
   if (msg.profileName) {
     await syncUserDisplayName(user.id, msg.profileName);
@@ -1027,14 +1003,45 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   session = await getSession(user.id);
   const rawInput = getInput(msg);
 
+  const { tryHandleVoiceConfirmation } = await import("./voice-router.js");
+  if (await tryHandleVoiceConfirmation(msg, user, session)) return;
+
+  session = await getSession(user.id);
+
+  if (msg.nfmReplyJson) {
+    const handled = await handleElectricityFlowReply(phone, user, session.id, msg);
+    if (handled) return;
+  }
+
   // Explicit language pick from list
   if (rawInput.startsWith(LANG_PREFIX)) {
     const code = parseLanguageCode(rawInput);
     if (code) {
       user = (await syncLanguageFromMessage(phone, user, rawInput, { notify: true })).user;
-      await sendMainMenu(phone, user);
+      if (needsOnboarding(user)) {
+        const ctx = getContext(session);
+        const step = ctx.onboardingStep ?? 1;
+        if (session.state !== ConversationState.ONBOARDING) {
+          await startOnboarding(phone, user, session.id, ctx);
+        } else {
+          await handleOnboarding(phone, user, session.id, rawInput, step);
+        }
+      } else {
+        await sendMainMenu(phone, user);
+      }
       return;
     }
+  }
+
+  if (needsOnboarding(user)) {
+    const ctx = getContext(session);
+    const step = ctx.onboardingStep ?? 1;
+    if (session.state !== ConversationState.ONBOARDING) {
+      await startOnboarding(phone, user, session.id, ctx);
+    } else {
+      await handleOnboarding(phone, user, session.id, rawInput, step);
+    }
+    return;
   }
 
   if (session.state !== ConversationState.IDLE && session.state !== ConversationState.PROCESSING) {
@@ -1060,8 +1067,45 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   try {
     switch (session.state) {
+      case ConversationState.ONBOARDING: {
+        const step = context.onboardingStep ?? 1;
+        const updated = await handleOnboarding(phone, user, session.id, rawInput, step);
+        if (updated) user = updated;
+        break;
+      }
       case ConversationState.IDLE:
         await handleIdle(phone, user, session.id, msg);
+        break;
+      case ConversationState.COLLECT_ENTER_AMOUNT:
+        await handleCollectAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.BUDGET_MENU:
+        await handleBudgetMenu(phone, user, session.id, msg);
+        break;
+      case ConversationState.BUDGET_ENTER_AMOUNT:
+        await handleBudgetEnterAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.BUDGET_CONFIRM:
+        await handleBudgetConfirm(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.BUDGET_HOUSEHOLD_NAME: {
+        const household = await import("./household-budget-router.js");
+        await household.handleHouseholdName(phone, user, session.id, msg);
+        break;
+      }
+      case ConversationState.BUDGET_HOUSEHOLD_JOIN: {
+        const household = await import("./household-budget-router.js");
+        await household.handleHouseholdJoin(phone, user, session.id, msg);
+        break;
+      }
+      case ConversationState.CRYPTO_SELECT_NETWORK:
+        await handleCryptoSelectNetwork(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CRYPTO_ENTER_AMOUNT:
+        await handleCryptoEnterAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CRYPTO_CONFIRM:
+        await handleCryptoConfirm(phone, user, session.id, msg, context);
         break;
       case ConversationState.SELECT_DISCO:
         await handleSelectDisco(phone, user, session.id, msg);
@@ -1084,6 +1128,63 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.SELECT_DATA_PLAN:
         await handleSelectDataPlan(phone, user, session.id, msg, context);
         break;
+      case ConversationState.SELECT_EDUCATION:
+        await handleSelectEducation(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_EDUCATION_PLAN:
+        await handleSelectEducationPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_GIFT_CARD_BRAND:
+        await handleSelectGiftCardBrand(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_GIFT_CARD_PLAN:
+        await handleSelectGiftCardPlan(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_SELECT_SIZE:
+        await handleShipSelectSize(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_ENTER_PICKUP:
+        await handleShipEnterPickup(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_ENTER_DROPOFF:
+        await handleShipEnterDropoff(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SHIP_REVIEW_QUOTE:
+        await handleShipReviewQuote(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_SELECT_ROUTE:
+        await handleFlightSelectRoute(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_ENTER_DATE:
+        await handleFlightEnterDate(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_SELECT_OFFER:
+        await handleFlightSelectOffer(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_ENTER_PASSENGER:
+        await handleFlightEnterPassenger(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.FLIGHT_REVIEW_QUOTE:
+        await handleFlightReviewQuote(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.ENTER_JAMB_PROFILE:
+        await handleEnterJambProfile(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.CONFIRM_JAMB_PROFILE:
+        await handleConfirmJambProfile(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_SELL_TELCO:
+        await handleSelectSellTelco(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.ENTER_SELL_AMOUNT:
+        await handleEnterSellAmount(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.SELECT_SELL_PAYOUT:
+        await handleSelectSellPayout(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.AWAITING_AIRTIME_TRANSFER:
+        await handleAwaitingAirtimeTransfer(phone, user, session.id, msg, context);
+        break;
       case ConversationState.ENTER_AMOUNT:
         await handleEnterAmount(phone, user, session.id, msg, context);
         break;
@@ -1091,6 +1192,32 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         await handleReviewOrder(phone, user, session.id, msg, context);
         break;
       case ConversationState.FUND_WALLET:
+        if (context.awaitingMonnifyBvn) {
+          const bvnInput = getInput(msg).replace(/\D/g, "");
+          if (!isValidBvn(bvnInput)) {
+            await sendText(phone, t(lang, "kycInvalidBvn"));
+            break;
+          }
+          try {
+            user = await assignWalletFundingAccount(phone, user, bvnInput);
+            const nextContext = { ...context, awaitingMonnifyBvn: undefined };
+            await updateSession(session.id, {
+              state: ConversationState.FUND_WALLET,
+              context: nextContext,
+            });
+            await sendText(
+              phone,
+              `${t(lang, "fundWalletTitle")}\n\n${t(lang, "fundWalletBody", {
+                bank: user.dvaBankName ?? "",
+                account: user.dvaAccountNumber ?? "",
+              })}`
+            );
+          } catch (err) {
+            console.error("Monnify DVA assignment failed:", err);
+            await sendText(phone, t(lang, "walletSetupFailed"));
+          }
+          break;
+        }
         await sendText(phone, t(lang, "waitingTransfer"));
         if (getInput(msg) === MENU_ACTIONS.CANCEL) {
           await resetSession(session.id);
@@ -1123,6 +1250,9 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.SUPERMARKET_VIEW_CART:
         await handleSupermarketViewCart(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.RIDER_AWAIT_LOCATION:
+        await handleRiderAwaitLocation(phone, user, session.id, msg);
         break;
       case ConversationState.PROCESSING:
         await sendText(phone, t(lang, "orderProcessing"));

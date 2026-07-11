@@ -1,7 +1,7 @@
 {
-  "name": "getpower",
+  "name": "iwulo",
   "version": "1.0.0",
-  "description": "WhatsApp bot for Nigerian electricity bill payments",
+  "description": "iwulo — WhatsApp bills, airtime, and payments for Nigeria",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -22,7 +22,17 @@
     "check:token": "tsx scripts/check-token.ts",
     "diagnose:inbound": "tsx scripts/diagnose-inbound.ts",
     "fix:inbound": "tsx scripts/fix-inbound.ts",
-    "import:supermarket": "tsx scripts/import-supermarket-inventory.ts"
+    "simulate:kyc": "tsx scripts/simulate-kyc.ts",
+    "test:quidax": "tsx scripts/test-quidax.ts",
+    "diagnose:quidax": "tsx scripts/diagnose-quidax.ts",
+    "test:voice": "tsx scripts/test-voice-transcribe.ts",
+    "list:giftcards": "tsx scripts/list-vtpass-giftcards.ts",
+    "flight:partners": "tsx scripts/flight-partner-onboard.ts",
+    "test:flight": "tsx scripts/test-flight-search.ts",
+    "test:monnify": "tsx scripts/test-monnify.ts",
+    "publish:electricity-flow": "tsx scripts/publish-electricity-flow.ts",
+    "import:supermarket": "tsx scripts/import-supermarket-inventory.ts",
+    "serve:landing": "tsx scripts/serve-landing.ts"
   },
   "keywords": [
     "whatsapp",
@@ -34,6 +44,7 @@
   "license": "MIT",
   "dependencies": {
     "@prisma/client": "^6.9.0",
+    "@vercel/node": "^5.8.22",
     "dotenv": "^16.5.0",
     "fastify": "^5.3.3",
     "fastify-raw-body": "^5.0.0",

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-const landingDir = join(dirname(fileURLToPath(import.meta.url)), "../website/landing");
+const landingDir = join(dirname(fileURLToPath(import.meta.url)), "../public");
 
 function landingWhatsAppUrl(): string {
   const explicit = process.env.LANDING_WHATSAPP_URL?.trim();

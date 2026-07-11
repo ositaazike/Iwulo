@@ -1,12 +1,12 @@
 import { ConversationState, type User } from "@prisma/client";
 
-import { DISCOS, type SessionContext } from "../constants/discos.js";
+import { type SessionContext } from "../constants/discos.js";
 
 import { getContext, resetSession, updateSession } from "../db/session.js";
 
 import { billProvider } from "../services/vtpass.js";
 
-import { sendButtons, sendList, sendText, type InboundMessage } from "../services/whatsapp.js";
+import { sendButtons, sendText, type InboundMessage } from "../services/whatsapp.js";
 
 import { formatNaira } from "../utils/helpers.js";
 
@@ -46,9 +46,21 @@ import {
 
   sendAmountPrompt,
 
+  startElectricityFlow,
+
 } from "./router.js";
 
-import { MENU_ACTIONS, DISCO_LIST_PREFIX } from "./states.js";
+import {
+  startCollectFlow,
+  createCollectInvoiceFromAmount,
+} from "./collection-router.js";
+
+import {
+  startCryptoFlow,
+  startCryptoFlowWithAmount,
+} from "./crypto-router.js";
+
+import { MENU_ACTIONS } from "./states.js";
 
 
 
@@ -137,6 +149,58 @@ export async function tryAiNavigation(
     case "fund_wallet":
 
       await handleFundWalletFlow(phone, user, session.id);
+
+      return true;
+
+
+
+    case "collect_payment":
+
+      if (ai.amountNaira && ai.amountNaira >= 100) {
+
+        await createCollectInvoiceFromAmount(
+
+          phone,
+
+          user,
+
+          session.id,
+
+          Math.round(ai.amountNaira * 100)
+
+        );
+
+        return true;
+
+      }
+
+      await startCollectFlow(phone, user, session.id);
+
+      return true;
+
+
+
+    case "sell_crypto":
+
+      if (ai.amountNaira && ai.amountNaira >= 1) {
+
+        await startCryptoFlowWithAmount(
+
+          phone,
+
+          user,
+
+          session.id,
+
+          String(ai.amountNaira)
+
+        );
+
+        return true;
+
+      }
+
+      await startCryptoFlow(phone, user, session.id);
 
       return true;
 
@@ -235,21 +299,13 @@ async function handleBuyIntent(
 
   if (!merged.discoId) {
 
-    await updateSession(sessionId, {
-
-      state: ConversationState.SELECT_DISCO,
-
-      context: merged,
-
-    });
-
     if (ai.confidence >= CONFIDENCE_THRESHOLD) {
 
       await sendText(phone, t(lang, "gotItBuyElectricity"));
 
     }
 
-    await sendDiscoList(phone, user);
+    await startElectricityFlow(phone, user, sessionId);
 
     return true;
 
@@ -456,35 +512,4 @@ async function handleBuyIntent(
   return true;
 
 }
-
-
-
-async function sendDiscoList(phone: string, user: User) {
-
-  const lang = langOf(user);
-
-  const sections = [
-
-    {
-
-      title: t(lang, "chooseDisco"),
-
-      rows: DISCOS.map((d) => ({
-
-        id: `${DISCO_LIST_PREFIX}${d.id}`,
-
-        title: d.name.split(" (")[0].slice(0, 24),
-
-        description: d.name.includes("(") ? d.name.match(/\(([^)]+)\)/)?.[1] : d.serviceId,
-
-      })),
-
-    },
-
-  ];
-
-  await sendList(phone, t(lang, "selectDisco"), t(lang, "chooseDisco"), sections);
-
-}
-
 

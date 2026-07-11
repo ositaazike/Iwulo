@@ -12,20 +12,20 @@ export function withNavigationHint(lang: Language, message: string): string {
   return `${message}\n\n${navigationHint(lang)}`;
 }
 
-/** Quick navigation buttons shown during multi-step flows. */
+/** Quick escape during multi-step flows. */
 export async function sendFlowNavigation(phone: string, user: User) {
   const lang = getUserLanguage(user);
   await sendButtons(phone, t(lang, "navigationPrompt"), [
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+    { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
     { id: MENU_ACTIONS.HELP, title: t(lang, "help") },
-    { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
   ]);
 }
 
-/** Full help guide plus main menu buttons. */
+/** Full help guide plus main menu. */
 export async function sendHelpGuide(phone: string, user: User) {
   const lang = getUserLanguage(user);
   await sendText(phone, t(lang, "helpText"));
-  const { sendMainMenuToUser } = await import("./router.js");
+  const { sendMainMenuToUser } = await import("./menu.js");
   await sendMainMenuToUser(phone, user);
 }

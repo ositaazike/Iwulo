@@ -155,25 +155,113 @@ function checkAi(): void {
   }
 }
 
+async function checkQuidax(): Promise<void> {
+  const enabled = process.env.CRYPTO_OFFRAMP_ENABLED === "true";
+  const key = process.env.QUIDAX_RAMP_PRIVATE_KEY?.trim();
+
+  if (!enabled) {
+    add("Quidax crypto (optional)", true, "CRYPTO_OFFRAMP_ENABLED=false — Sell crypto menu hidden");
+    return;
+  }
+
+  if (!key) {
+    add(
+      "Quidax crypto",
+      false,
+      "CRYPTO_OFFRAMP_ENABLED=true but QUIDAX_RAMP_PRIVATE_KEY is empty",
+      "Add your Ramp x-private-key to .env, then run: npm run test:quidax"
+    );
+    return;
+  }
+
+  try {
+    const { getSellQuote } = await import("../src/services/ramp/quidax.js");
+    const quote = await getSellQuote({ token: "usdt", tokenAmount: "10", network: "trc20" });
+    add("Quidax crypto", true, `API OK — 10 USDT ≈ ₦${quote.to_amount} (trc20)`);
+    add(
+      "Quidax webhook",
+      false,
+      "Register in Quidax dashboard: https://iwulo-api-production.up.railway.app/webhooks/quidax",
+      "Use same secret as private key for x-ramp-signature if no separate webhook secret"
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    add("Quidax crypto", false, `API error: ${msg.slice(0, 120)}`, "Run: npm run test:quidax");
+  }
+}
+
+async function checkMonnify(): Promise<void> {
+  const provider = process.env.PAYMENT_PROVIDER?.trim() ?? "auto";
+  const apiKey = process.env.MONNIFY_API_KEY?.trim();
+  const secret = process.env.MONNIFY_SECRET_KEY?.trim();
+  const contract = process.env.MONNIFY_CONTRACT_CODE?.trim();
+
+  if (provider === "paystack") {
+    add("Monnify (optional)", true, "PAYMENT_PROVIDER=paystack — Monnify not required");
+    return;
+  }
+
+  if (!apiKey || !secret || !contract) {
+    add(
+      "Monnify",
+      provider !== "monnify",
+      provider === "monnify"
+        ? "PAYMENT_PROVIDER=monnify but MONNIFY_* credentials missing"
+        : "Not configured (optional unless PAYMENT_PROVIDER=monnify)",
+      provider === "monnify"
+        ? "Add keys from Monnify dashboard → Developer, then run: npm run test:monnify"
+        : undefined
+    );
+    return;
+  }
+
+  try {
+    const { monnifyBaseUrl } = await import("../src/config/env.js");
+    const credentials = Buffer.from(`${apiKey}:${secret}`).toString("base64");
+    const res = await fetch(`${monnifyBaseUrl()}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${credentials}` },
+    });
+    const data = (await res.json()) as { requestSuccessful?: boolean; responseMessage?: string };
+    add(
+      "Monnify",
+      data.requestSuccessful === true,
+      data.requestSuccessful ? "API credentials OK" : `Auth failed: ${data.responseMessage ?? res.status}`,
+      !data.requestSuccessful ? "Run: npm run test:monnify" : undefined
+    );
+    add(
+      "Monnify webhook",
+      false,
+      `Register Transaction Completion: ${process.env.PUBLIC_BASE_URL ?? "https://YOUR_DOMAIN"}/webhooks/monnify`,
+      "See docs/MONNIFY.md for disbursement IP whitelist"
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    add("Monnify", false, `Network error: ${msg.slice(0, 100)}`);
+  }
+}
+
 function checkServer(): void {
   const port = process.env.PORT ?? "3000";
   add("Server port", true, `Will listen on port ${port}`);
   add(
     "Webhooks needed",
     false,
-    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack`,
+    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack | Monnify: https://YOUR_DOMAIN/webhooks/monnify`,
     "Use ngrok http 3000 for local testing, or deploy to Railway/Render for production"
   );
 }
 
 async function main() {
-  console.log("\nGetPower Go-Live Setup Check\n" + "=".repeat(40));
+  console.log("\niwulo Go-Live Setup Check\n" + "=".repeat(40));
 
   add("Database URL", isSet("DATABASE_URL"), isSet("DATABASE_URL") ? "Set" : "Missing");
   await checkDatabase();
   await checkWhatsApp();
   await checkVtpass();
   await checkPaystack();
+  await checkQuidax();
+  await checkMonnify();
   checkAi();
   checkServer();
 
@@ -193,7 +281,9 @@ async function main() {
     (c) =>
       !c.ok &&
       !c.name.includes("optional") &&
-      !c.name.includes("Webhooks")
+      !c.name.includes("Webhooks") &&
+      c.name !== "Quidax webhook" &&
+      c.name !== "Monnify webhook"
   ).length;
 
   console.log("\n" + "=".repeat(40));

@@ -31,7 +31,7 @@ const res = await fetch(url, {
     to: to.replace(/\D/g, ""),
     type: "text",
     text: {
-      body: "GetPower test ✅ — if you see this, outbound WhatsApp is working! Reply *hi* to test the bot.",
+      body: "iwulo test ✅ — if you see this, outbound WhatsApp is working! Reply *hi* to test the bot.",
     },
   }),
 });

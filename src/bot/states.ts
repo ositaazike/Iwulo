@@ -6,6 +6,8 @@ export const MENU_ACTIONS = {
   BUY_ELECTRICITY: "buy_electricity",
   BUY_AIRTIME: "buy_airtime",
   BUY_DATA: "buy_data",
+  BUY_EDUCATION: "buy_education",
+  BUY_GIFT_CARD: "buy_gift_card",
   CHECK_BALANCE: "check_balance",
   FUND_WALLET: "fund_wallet",
   HISTORY: "history",
@@ -25,17 +27,77 @@ export const MENU_ACTIONS = {
   PAY_LINK: "pay_link",
   PAY_TRANSFER: "pay_transfer",
   MY_SPENDING: "my_spending",
+  BUDGET_PLANNER: "budget_planner",
+  BUDGET_VIEW: "budget_view",
+  BUDGET_SET: "budget_set",
+  BUDGET_USE_LAST: "budget_use_last",
+  BUDGET_SKIP: "budget_skip",
+  BUDGET_CONFIRM_YES: "budget_confirm_yes",
+  BUDGET_FAMILY_MENU: "budget_family_menu",
+  BUDGET_FAMILY_CREATE: "budget_family_create",
+  BUDGET_FAMILY_JOIN: "budget_family_join",
+  BUDGET_FAMILY_VIEW: "budget_family_view",
+  BUDGET_FAMILY_INVITE: "budget_family_invite",
+  BUDGET_FAMILY_SET: "budget_family_set",
+  BUDGET_FAMILY_LEAVE: "budget_family_leave",
+  BUDGET_REMINDERS_ON: "budget_reminders_on",
+  BUDGET_REMINDERS_OFF: "budget_reminders_off",
+  SELL_AIRTIME: "sell_airtime",
+  PAYOUT_WALLET: "payout_wallet",
+  PAYOUT_BANK: "payout_bank",
+  AIRTIME_SENT: "airtime_sent",
+  ONBOARDING_CONTINUE: "onboarding_continue",
+  ONBOARDING_NEXT: "onboarding_next",
+  ONBOARDING_TERMS: "onboarding_terms",
+  ONBOARDING_PRIVACY: "onboarding_privacy",
   VERIFY_ACCOUNT: "verify_account",
   KYC_CONFIRM_YES: "kyc_confirm_yes",
   KYC_CONFIRM_NO: "kyc_confirm_no",
   CONFIRM_PAY: "confirm_pay",
   USE_MY_NUMBER: "use_my_number",
+  COLLECT_PAYMENT: "collect_payment",
+  COLLECT_NEW: "collect_new",
+  SELL_CRYPTO: "sell_crypto",
+  CRYPTO_CONFIRM_YES: "crypto_confirm_yes",
+  CRYPTO_CONFIRM_NO: "crypto_confirm_no",
+  VOICE_CONFIRM_YES: "voice_confirm_yes",
+  VOICE_CONFIRM_NO: "voice_confirm_no",
+  SHIP_PARCEL: "ship_parcel",
+  BOOK_FLIGHT: "book_flight",
   BUY_SUPERMARKET: "buy_supermarket",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";
+export const BUDGET_AMOUNT_PREFIX = "budget_amt_";
 export const DISCO_LIST_PREFIX = "disco_";
 export const TELCO_LIST_PREFIX = "telco_";
 export const DATA_PLAN_PREFIX = "data_plan_";
+export const EDUCATION_EXAM_PREFIX = "edu_exam_";
+export const EDUCATION_PLAN_PREFIX = "edu_plan_";
+export const SELL_TELCO_PREFIX = "sell_telco_";
 export const LANG_PREFIX = "lang_";
 export const BANK_LIST_PREFIX = "bank_";
+export const CRYPTO_NETWORK_PREFIX = "crypto_net_";
+export const GIFT_CARD_BRAND_PREFIX = "gift_brand_";
+export const GIFT_CARD_PLAN_PREFIX = "gift_plan_";
+export const SHIP_SIZE_PREFIX = "ship_size_";
+export const FLIGHT_ROUTE_PREFIX = "flight_route_";
+export const FLIGHT_OFFER_PREFIX = "flight_offer_";
+export const SUPERMARKET_ACTION_BROWSE = "sm_browse";
+export const SUPERMARKET_ACTION_SEARCH = "sm_search";
+export const SUPERMARKET_ACTION_CART = "sm_cart";
+export const SUPERMARKET_ACTION_HELP = "sm_help";
+export const SUPERMARKET_ACTION_BACK = "sm_back";
+export const SUPERMARKET_CATEGORY_PREFIX = "sm_cat_";
+export const SUPERMARKET_PRODUCT_PREFIX = "sm_prod_";
+export const SUPERMARKET_QTY_PREFIX = "sm_qty_";
+export const SUPERMARKET_PAGE_PREFIX = "sm_page_";
+export const SUPERMARKET_CART_PAY = "sm_cart_pay";
+export const SUPERMARKET_CART_ADD = "sm_cart_add";
+export const SUPERMARKET_CART_CLEAR = "sm_cart_clear";
+export const SUPERMARKET_VIEW_CART = "sm_view_cart";
+export const SUPERMARKET_KEEP_SHOPPING = "sm_keep_shop";
+export {
+  PAYOUT_DESTINATION_BANK,
+  PAYOUT_DESTINATION_SPEND,
+} from "../constants/payout-destination.js";

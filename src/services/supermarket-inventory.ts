@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prisma } from "../db/client.js";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export interface InventoryRow {
   category: string;
@@ -90,6 +90,36 @@ export async function importInventoryFromFile(
     count++;
   }
   return count;
+}
+
+export async function getCartItemCount(userId: string): Promise<number> {
+  const agg = await prisma.supermarketCartItem.aggregate({
+    where: { userId },
+    _sum: { quantity: true },
+  });
+  return agg._sum.quantity ?? 0;
+}
+
+export async function getCategorySummaries(): Promise<
+  Array<{ category: string; count: number; floor: string }>
+> {
+  const products = await prisma.supermarketProduct.findMany({
+    where: { active: true, stock: { gt: 0 } },
+    select: { category: true, floor: true },
+    orderBy: { category: "asc" },
+  });
+  const map = new Map<string, { count: number; floor: string }>();
+  for (const p of products) {
+    const existing = map.get(p.category);
+    if (existing) {
+      existing.count++;
+    } else {
+      map.set(p.category, { count: 1, floor: p.floor });
+    }
+  }
+  return [...map.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([category, meta]) => ({ category, ...meta }));
 }
 
 export async function listCategories(): Promise<string[]> {

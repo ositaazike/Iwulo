@@ -25,6 +25,11 @@ const ACTIVE_FLOW_STATES: ConversationState[] = [
   ConversationState.KYC_CONFIRM_IDENTITY,
   ConversationState.KYC_SELECT_BANK,
   ConversationState.KYC_ENTER_ACCOUNT,
+  ConversationState.BUDGET_MENU,
+  ConversationState.BUDGET_ENTER_AMOUNT,
+  ConversationState.BUDGET_CONFIRM,
+  ConversationState.BUDGET_HOUSEHOLD_NAME,
+  ConversationState.BUDGET_HOUSEHOLD_JOIN,
 ];
 
 export async function touchSessionActivity(sessionId: string, context: SessionContext) {

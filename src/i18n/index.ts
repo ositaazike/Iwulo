@@ -23,6 +23,78 @@ export const INTENT_KEYWORDS: Record<string, string[]> = {
   ],
   airtime: ["airtime", "recharge", "top up", "topup", "fi airtime", "tinye airtime"],
   data: ["data bundle", "data plan", "buy data", "data subscription", "internet"],
+  education: [
+    "waec",
+    "jamb",
+    "exam pin",
+    "exam",
+    "result checker",
+    "registration pin",
+    "buy waec",
+    "buy jamb",
+  ],
+  gift_card: [
+    "gift card",
+    "giftcard",
+    "itunes",
+    "google play",
+    "steam card",
+    "netflix card",
+    "amazon card",
+    "playstation",
+    "xbox card",
+    "spotify card",
+    "buy gift",
+  ],
+  sell_airtime: [
+    "sell airtime",
+    "airtime to cash",
+    "convert airtime",
+    "share and sell",
+    "share & sell",
+    "sell mtn",
+    "cash out airtime",
+  ],
+  collect: [
+    "collect",
+    "collect payment",
+    "receive payment",
+    "invoice",
+    "generate invoice",
+    "qr code",
+    "payment link",
+    "receive money",
+  ],
+  sell_crypto: [
+    "sell crypto",
+    "sell usdt",
+    "convert crypto",
+    "crypto to naira",
+    "convert usdt",
+    "off ramp",
+    "offramp",
+  ],
+  ship_parcel: [
+    "ship parcel",
+    "send parcel",
+    "send package",
+    "deliver package",
+    "courier",
+    "logistics",
+    "gigl",
+    "kwik",
+    "pickup",
+  ],
+  book_flight: [
+    "book flight",
+    "flight",
+    "fly",
+    "air ticket",
+    "plane ticket",
+    "lagos abuja",
+    "domestic flight",
+    "air peace",
+  ],
   balance: ["balance", "wo iye", "le ego", "duba kudi", "check balance"],
   fund: ["fund", "fi owó", "fi owo", "tinye ego", "cika wallet", "fund wallet"],
   history: ["history", "ìtàn", "itan", "akụkọ", "akuko", "tarihi"],
@@ -34,6 +106,15 @@ export const INTENT_KEYWORDS: Record<string, string[]> = {
     "monthly spend",
     "summary",
     "na me i spend",
+  ],
+  budget: [
+    "budget",
+    "budget planner",
+    "plan budget",
+    "my budget",
+    "monthly budget",
+    "how much left",
+    "budget left",
   ],
   verify: ["verify", "verify account", "kyc", "bvn", "link bank", "verify bvn"],
   help: ["help", "ìrànlọ́wọ́", "iranlowo", "enyemaka", "taimako"],
@@ -56,7 +137,17 @@ export const INTENT_KEYWORDS: Record<string, string[]> = {
 };
 
 export function inputMatchesIntent(input: string, intent: keyof typeof INTENT_KEYWORDS): boolean {
-  const normalized = input.toLowerCase().trim();
+  const normalized = input.toLowerCase().trim().replace(/_/g, " ");
+  if (intent === "airtime" && matchesIntentKeywords(normalized, "sell_airtime")) {
+    return false;
+  }
+  return matchesIntentKeywords(normalized, intent);
+}
+
+function matchesIntentKeywords(
+  normalized: string,
+  intent: keyof typeof INTENT_KEYWORDS
+): boolean {
   return INTENT_KEYWORDS[intent].some((kw) => normalized.includes(kw));
 }
 

@@ -9,7 +9,7 @@ const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN!;
 const to = process.env.ADMIN_PHONE ?? "2348062840136";
 const ngrokUrl = process.argv[2] ?? "https://treble-unroll-fragility.ngrok-free.dev";
 
-console.log("\n=== GetPower WhatsApp Diagnostics ===\n");
+console.log("\n=== iwulo WhatsApp Diagnostics ===\n");
 
 // 1. Debug token → app id
 const debugRes = await fetch(
@@ -86,7 +86,7 @@ const sendRes = await fetch(`https://graph.facebook.com/v25.0/${phoneId}/message
     messaging_product: "whatsapp",
     to,
     type: "text",
-    text: { body: "GetPower ping — please reply *hi* in THIS chat now." },
+    text: { body: "iwulo ping — please reply *hi* in THIS chat now." },
   }),
 });
 const sendBody = await sendRes.text();

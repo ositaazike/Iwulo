@@ -6,3 +6,5 @@ dist/
 .cursor/
 agent-tools/
 *.tsbuildinfo
+.vercel
+.env*

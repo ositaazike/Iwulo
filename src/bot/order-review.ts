@@ -1,6 +1,7 @@
 import { ConversationState, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
 import { updateSession } from "../db/session.js";
+import { formatBudgetOrderHint } from "../services/budget.js";
 import { sendButtons } from "../services/whatsapp.js";
 import { formatNaira } from "../utils/helpers.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
@@ -23,6 +24,26 @@ function buildReviewText(lang: Language, context: SessionContext, balance: numbe
     return t(lang, "dataOrderSummary", {
       telco: context.telcoName ?? "",
       phone: context.recipientPhone ?? "",
+      plan: context.planName ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+    });
+  }
+  if (context.productType === "education") {
+    const jambLine = context.jambProfileId
+      ? `\nProfile ID: ${context.jambProfileId}`
+      : "";
+    return t(lang, "educationOrderSummary", {
+      exam: context.educationExamName ?? "",
+      plan: context.planName ?? "",
+      amount: formatNaira(context.amountKobo!),
+      balance: formatNaira(balance),
+      jambLine,
+    });
+  }
+  if (context.productType === "gift_card") {
+    return t(lang, "giftCardOrderSummary", {
+      brand: context.giftCardBrandName ?? "",
       plan: context.planName ?? "",
       amount: formatNaira(context.amountKobo!),
       balance: formatNaira(balance),
@@ -59,6 +80,16 @@ export async function showReviewOrder(
 
   const canPayFromWallet = user.walletBalanceKobo >= (context.amountKobo ?? 0);
   let reviewText = buildReviewText(lang, context, user.walletBalanceKobo);
+
+  const budgetHint = await formatBudgetOrderHint(
+    user.id,
+    context.productType,
+    context.amountKobo ?? 0,
+    lang
+  );
+  if (budgetHint) {
+    reviewText += `\n\n${budgetHint}`;
+  }
 
   if (canPayFromWallet) {
     reviewText += t(lang, "canPayFromWallet");

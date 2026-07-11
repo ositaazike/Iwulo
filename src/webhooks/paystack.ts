@@ -3,7 +3,12 @@ import {
   parsePaystackWebhook,
   verifyPaystackSignature,
 } from "../services/paystack.js";
-import { handlePaystackChargeSuccess } from "../services/electricity.js";
+import { handlePaymentChargeSuccess } from "../services/electricity.js";
+import {
+  handleTransferFailed,
+  handleTransferSuccess,
+} from "../services/airtime-buy.js";
+import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
 
 interface PaystackRequest extends FastifyRequest {
@@ -35,16 +40,22 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
 
       if (event.event === "charge.success" && event.data.status === "success") {
         const email = event.data.customer?.email ?? "";
-        const phoneFromEmail = email.endsWith("@getpower.app")
-          ? email.replace("@getpower.app", "")
-          : undefined;
+        const phoneFromEmail = parsePhoneFromBrandEmail(email) ?? undefined;
 
-        await handlePaystackChargeSuccess({
+        await handlePaymentChargeSuccess({
           reference: event.data.reference,
           amount: event.data.amount,
           phone: phoneFromEmail ?? (event.data.metadata?.phone as string | undefined),
           metadata: event.data.metadata,
         });
+      }
+
+      if (event.event === "transfer.success" && event.data.status === "success") {
+        await handleTransferSuccess(event.data.reference);
+      }
+
+      if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
+        await handleTransferFailed(event.data.reference);
       }
     } catch (err) {
       console.error("Paystack webhook error:", err);

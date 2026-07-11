@@ -29,10 +29,18 @@ export function getDiscoByServiceId(serviceId: string): Disco | undefined {
 
 export type MeterType = "prepaid" | "postpaid";
 
-export type ProductType = "electricity" | "airtime" | "data" | "supermarket";
+export type ProductType = "electricity" | "airtime" | "data" | "education" | "airtime_sell" | "gift_card" | "ship_parcel" | "flight" | "supermarket";
 
 export interface SessionContext {
   productType?: ProductType;
+  faceValueKobo?: number;
+  payoutMethod?: "wallet" | "bank";
+  sellerPhone?: string;
+  educationExamId?: string;
+  educationExamName?: string;
+  jambProfileId?: string;
+  jambProfileName?: string;
+  quantity?: number;
   discoId?: string;
   serviceId?: string;
   discoName?: string;
@@ -60,13 +68,65 @@ export interface SessionContext {
   kycBankName?: string;
   kycPhoneMatched?: boolean;
   kycBankLinkOnly?: boolean;
-  /** ISO timestamp — last inbound message from the customer. */
+  onboardingStep?: number;
+  kycStep?: number;
+  kycTotalSteps?: number;
+  collectionNote?: string;
+  pendingCollectionRef?: string;
+  cryptoNetwork?: "bep20" | "trc20";
+  cryptoFromAmount?: string;
+  cryptoExpectedNgn?: string;
+  cryptoStep?: number;
+  giftCardBrandId?: string;
+  giftCardBrandName?: string;
+  shipSizeId?: string;
+  shipSizeLabel?: string;
+  shipPickup?: string;
+  shipDropoff?: string;
+  shipPickupLat?: number;
+  shipPickupLng?: number;
+  shipDropoffLat?: number;
+  shipDropoffLng?: number;
+  shipPartner?: string;
+  shipEta?: string;
+  flightRouteId?: string;
+  flightOrigin?: string;
+  flightDestination?: string;
+  flightRouteLabel?: string;
+  flightDepartureDate?: string;
+  flightOffers?: unknown[];
+  flightOffer?: unknown;
+  passengerName?: string;
   lastActivityAt?: string;
   /** ISO timestamp — last idle navigation nudge sent for the current wait. */
   lastNavigationNudgeAt?: string;
+  /** Pending transcribed voice awaiting user confirmation */
+  pendingVoiceText?: string;
+  awaitingVoiceConfirm?: boolean;
+  /** Monnify reserved account requires BVN at creation */
+  awaitingMonnifyBvn?: boolean;
   supermarketBrowseIds?: string[];
   supermarketCategories?: string[];
   supermarketCartSummary?: string;
+  supermarketActiveCategory?: string;
+  supermarketCategoryPage?: number;
+  supermarketProductPage?: number;
+  supermarketSearchQuery?: string;
+  supermarketSearchPage?: number;
+  supermarketPendingProductId?: string;
+  supermarketAwaitingQty?: boolean;
+  cryptoPayoutDestination?: "bank" | "spend_balance";
+  cryptoAwaitingPayout?: boolean;
+  riderMode?: "await_location";
+  budgetDraft?: {
+    electricity?: number;
+    airtime?: number;
+    data?: number;
+    education?: number;
+  };
+  budgetCategoryIndex?: number;
+  budgetScope?: "personal" | "household";
+  budgetHouseholdId?: string;
 }
 
 export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;

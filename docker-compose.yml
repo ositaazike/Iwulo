@@ -1,16 +1,16 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: getpower-db
+    container_name: iwulo-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: getpower
-      POSTGRES_PASSWORD: getpower
-      POSTGRES_DB: getpower
+      POSTGRES_USER: iwulo
+      POSTGRES_PASSWORD: iwulo
+      POSTGRES_DB: iwulo
     ports:
       - "5433:5432"
     volumes:
-      - getpower_pgdata:/var/lib/postgresql/data
+      - iwulo_pgdata:/var/lib/postgresql/data
 
 volumes:
-  getpower_pgdata:
+  iwulo_pgdata:

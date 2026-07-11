@@ -1,4 +1,4 @@
-import { env, whatsappGraphUrl } from "../config/env.js";
+import { env, whatsappGraphApiVersion, whatsappGraphUrl } from "../config/env.js";
 
 export interface WhatsAppButton {
   id: string;
@@ -20,10 +20,22 @@ export interface InboundMessage {
   id: string;
   from: string;
   profileName?: string;
-  type: "text" | "interactive" | "button";
+  type: "text" | "interactive" | "button" | "audio" | "location";
   text?: string;
   buttonId?: string;
   listId?: string;
+  audioMediaId?: string;
+  audioMimeType?: string;
+  audioDurationSec?: number;
+  latitude?: number;
+  longitude?: number;
+  locationName?: string;
+  locationAddress?: string;
+  /** Set when inbound audio was transcribed to text */
+  fromVoice?: boolean;
+  voiceConfidence?: number;
+  /** WhatsApp Flow completion payload (nfm_reply) */
+  nfmReplyJson?: string;
 }
 
 function authHeaders(): Record<string, string> {
@@ -49,7 +61,12 @@ async function sendPayload(to: string, payload: Record<string, unknown>): Promis
 
   if (!res.ok) {
     const errText = await res.text();
-    console.error("WhatsApp send failed:", res.status, errText);
+    console.error("WhatsApp send failed:", res.status, "to:", to, errText);
+    if (errText.includes("131030")) {
+      console.error(
+        "→ Number not in Meta test recipient list. Add it in Meta → WhatsApp → API Setup → Manage phone number list (max 5 in dev mode)."
+      );
+    }
     throw new Error(`WhatsApp API error: ${res.status}`);
   }
 }
@@ -58,6 +75,38 @@ export async function sendText(to: string, text: string): Promise<void> {
   await sendPayload(to, {
     type: "text",
     text: { body: text },
+  });
+}
+
+export async function sendLocation(
+  to: string,
+  params: {
+    latitude: number;
+    longitude: number;
+    name?: string;
+    address?: string;
+  }
+): Promise<void> {
+  const location: Record<string, unknown> = {
+    latitude: params.latitude,
+    longitude: params.longitude,
+  };
+  if (params.name) location.name = params.name.slice(0, 256);
+  if (params.address) location.address = params.address.slice(0, 256);
+
+  await sendPayload(to, {
+    type: "location",
+    location,
+  });
+}
+
+export async function sendImage(to: string, imageUrl: string, caption?: string): Promise<void> {
+  const image: Record<string, unknown> = { link: imageUrl };
+  if (caption) image.caption = caption.slice(0, 1024);
+
+  await sendPayload(to, {
+    type: "image",
+    image,
   });
 }
 
@@ -107,13 +156,48 @@ export async function sendList(
   });
 }
 
-export async function sendImage(to: string, imageUrl: string, caption?: string): Promise<void> {
-  await sendPayload(to, {
-    type: "image",
-    image: {
-      link: imageUrl,
-      ...(caption ? { caption } : {}),
+export interface SendFlowParams {
+  flowId: string;
+  flowToken: string;
+  cta: string;
+  header?: string;
+  body: string;
+  footer?: string;
+  screen?: string;
+  data?: Record<string, unknown>;
+}
+
+/** Send a published WhatsApp Flow (interactive type flow). */
+export async function sendFlow(to: string, params: SendFlowParams): Promise<void> {
+  const interactive: Record<string, unknown> = {
+    type: "flow",
+    body: { text: params.body.slice(0, 1024) },
+    action: {
+      name: "flow",
+      parameters: {
+        flow_message_version: "3",
+        flow_token: params.flowToken.slice(0, 256),
+        flow_id: params.flowId,
+        flow_cta: params.cta.slice(0, 20),
+        flow_action: "navigate",
+        flow_action_payload: {
+          screen: params.screen ?? "SELECT_DISCO",
+          data: params.data ?? {},
+        },
+      },
     },
+  };
+
+  if (params.header) {
+    interactive.header = { type: "text", text: params.header.slice(0, 60) };
+  }
+  if (params.footer) {
+    interactive.footer = { text: params.footer.slice(0, 60) };
+  }
+
+  await sendPayload(to, {
+    type: "interactive",
+    interactive,
   });
 }
 
@@ -133,6 +217,22 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
               type: string;
               button_reply?: { id: string };
               list_reply?: { id: string };
+              nfm_reply?: {
+                response_json: string;
+                body?: string;
+                name?: string;
+              };
+            };
+            audio?: {
+              id: string;
+              mime_type?: string;
+              seconds?: number;
+            };
+            location?: {
+              latitude: number;
+              longitude: number;
+              name?: string;
+              address?: string;
             };
           }>;
         };
@@ -162,25 +262,57 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
             text: msg.text.body.trim(),
           });
         } else if (msg.type === "interactive") {
-          const buttonId = msg.interactive?.button_reply?.id;
-          const listId = msg.interactive?.list_reply?.id;
-          if (buttonId) {
+          const nfmReply = msg.interactive?.nfm_reply;
+          if (nfmReply?.response_json) {
             messages.push({
               id: msg.id,
               from: msg.from,
               profileName,
               type: "interactive",
-              buttonId,
+              nfmReplyJson: nfmReply.response_json,
             });
-          } else if (listId) {
-            messages.push({
-              id: msg.id,
-              from: msg.from,
-              profileName,
-              type: "interactive",
-              listId,
-            });
+          } else {
+            const buttonId = msg.interactive?.button_reply?.id;
+            const listId = msg.interactive?.list_reply?.id;
+            if (buttonId) {
+              messages.push({
+                id: msg.id,
+                from: msg.from,
+                profileName,
+                type: "interactive",
+                buttonId,
+              });
+            } else if (listId) {
+              messages.push({
+                id: msg.id,
+                from: msg.from,
+                profileName,
+                type: "interactive",
+                listId,
+              });
+            }
           }
+        } else if (msg.type === "audio" && msg.audio?.id) {
+          messages.push({
+            id: msg.id,
+            from: msg.from,
+            profileName,
+            type: "audio",
+            audioMediaId: msg.audio.id,
+            audioMimeType: msg.audio.mime_type,
+            audioDurationSec: msg.audio.seconds,
+          });
+        } else if (msg.type === "location" && msg.location) {
+          messages.push({
+            id: msg.id,
+            from: msg.from,
+            profileName,
+            type: "location",
+            latitude: msg.location.latitude,
+            longitude: msg.location.longitude,
+            locationName: msg.location.name,
+            locationAddress: msg.location.address,
+          });
         }
       }
     }
@@ -189,10 +321,42 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
   return messages;
 }
 
+/** Download WhatsApp media (voice notes, images, etc.) by media ID. */
+export async function downloadMedia(mediaId: string): Promise<Buffer> {
+  const metaUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${mediaId}`;
+  const metaRes = await fetch(metaUrl, {
+    headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
+  });
+
+  if (!metaRes.ok) {
+    const errText = await metaRes.text();
+    console.error("WhatsApp media metadata failed:", metaRes.status, errText);
+    throw new Error(`WhatsApp media metadata error: ${metaRes.status}`);
+  }
+
+  const meta = (await metaRes.json()) as { url?: string };
+  if (!meta.url) {
+    throw new Error("WhatsApp media metadata missing url");
+  }
+
+  const fileRes = await fetch(meta.url, {
+    headers: { Authorization: `Bearer ${env.WHATSAPP_TOKEN}` },
+  });
+
+  if (!fileRes.ok) {
+    const errText = await fileRes.text();
+    console.error("WhatsApp media download failed:", fileRes.status, errText);
+    throw new Error(`WhatsApp media download error: ${fileRes.status}`);
+  }
+
+  const arrayBuffer = await fileRes.arrayBuffer();
+  return Buffer.from(arrayBuffer);
+}
+
 export async function notifyAdmin(message: string): Promise<void> {
   if (!env.ADMIN_PHONE) return;
   try {
-    await sendText(env.ADMIN_PHONE, `[GetPower Admin] ${message}`);
+    await sendText(env.ADMIN_PHONE, `[iwulo Admin] ${message}`);
   } catch (err) {
     console.error("Failed to notify admin:", err);
   }

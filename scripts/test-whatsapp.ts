@@ -5,7 +5,7 @@ async function testWhatsApp() {
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
 
-  console.log("\nGetPower WhatsApp Credential Test\n" + "=".repeat(40));
+  console.log("\niwulo WhatsApp Credential Test\n" + "=".repeat(40));
 
   if (!token || token.includes("placeholder")) {
     console.log("✗ WHATSAPP_TOKEN not set — paste from Meta API Setup");

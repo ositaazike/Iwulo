@@ -61,7 +61,7 @@ const remote = await fetch(`${ngrok}/webhooks/whatsapp`, {
 });
 console.log("   Status:", remote.status, await remote.text());
 
-console.log("\nIf you received GetPower menu on WhatsApp, the BOT WORKS.");
+console.log("\nIf you received iwulo menu on WhatsApp, the BOT WORKS.");
 console.log("If not, check server terminal for errors.");
 console.log("\nMeta is NOT sending POSTs when you type hi — fix in Meta UI:");
 console.log("- WhatsApp → Configuration → callback URL must match ngrok");

@@ -17,7 +17,7 @@ Do these in order. Pause after each step and update `.env` before moving on.
 1. Click **My Apps** (top right) → **Create App**
 2. Use case: **Other**
 3. App type: **Business**
-4. App name: `GetPower` (or any name)
+4. App name: `iwulo` (or any name)
 5. Contact email: your email
 6. Click **Create app**
 
@@ -56,7 +56,7 @@ On the **API Setup** page you'll see:
 - Must match exactly in `.env` and Meta webhook config
 - Recommended:
   ```env
-  WHATSAPP_VERIFY_TOKEN=getpower_verify_2026
+  WHATSAPP_VERIFY_TOKEN=iwulo_verify_2026
   ```
 
 ### D) Add your phone as a test recipient
@@ -85,15 +85,15 @@ Meta must reach your bot over **HTTPS**. Your laptop needs a tunnel.
    ngrok config add-authtoken YOUR_NGROK_TOKEN
    ```
 
-### Step 5 — Start GetPower
+### Step 5 — Start iwulo
 
 **Terminal 1:**
 ```powershell
-cd c:\Users\osita.azike\Music\GetPower
+cd c:\Users\osita.azike\Music\iwulo
 npm run dev
 ```
 
-You should see: `GetPower server running on port 3000`
+You should see: `iwulo server running on port 3000`
 
 Test locally: open [http://localhost:3000/health](http://localhost:3000/health) — should show `"status":"ok"`
 
@@ -123,7 +123,7 @@ https://abc123.ngrok-free.app/webhooks/whatsapp
 1. Meta app → **WhatsApp** → **Configuration** (left menu)
 2. Under **Webhook**, click **Edit**
 3. **Callback URL:** `https://YOUR-NGROK-URL/webhooks/whatsapp`
-4. **Verify token:** `getpower_verify_2026` (same as `.env`)
+4. **Verify token:** `iwulo_verify_2026` (same as `.env`)
 5. Click **Verify and save**
 
 **If verification fails:**
@@ -174,7 +174,7 @@ npm run test:whatsapp
 ```env
 WHATSAPP_TOKEN=EAA...           # From Meta API Setup
 WHATSAPP_PHONE_NUMBER_ID=...    # Numeric ID from API Setup
-WHATSAPP_VERIFY_TOKEN=getpower_verify_2026
+WHATSAPP_VERIFY_TOKEN=iwulo_verify_2026
 WHATSAPP_APP_SECRET=            # Optional (App Settings → Basic)
 ```
 

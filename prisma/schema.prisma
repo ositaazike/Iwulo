@@ -53,6 +53,17 @@ enum ConversationState {
   SUPERMARKET_BROWSE
   SUPERMARKET_SEARCH
   SUPERMARKET_VIEW_CART
+  RIDER_AWAIT_LOCATION
+  BUDGET_MENU
+  BUDGET_ENTER_AMOUNT
+  BUDGET_CONFIRM
+  BUDGET_HOUSEHOLD_NAME
+  BUDGET_HOUSEHOLD_JOIN
+}
+
+enum HouseholdRole {
+  ADMIN
+  MEMBER
 }
 
 enum KycStatus {
@@ -87,6 +98,21 @@ enum TransactionStatus {
   FAILED_VEND
 }
 
+enum RiderStatus {
+  APPLIED
+  PROBATION
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum ShipmentJobStatus {
+  PENDING_RIDER
+  ASSIGNED
+  NO_RIDER
+  COMPLETED
+}
+
 model User {
   id                   String                @id @default(cuid())
   phone                String                @unique
@@ -113,11 +139,77 @@ model User {
   lastProactiveNudgeAt DateTime?
   lastInboundAt        DateTime?
   onboardingCompletedAt DateTime?
+  budgetRemindersEnabled Boolean               @default(true)
+  lastBudgetReminderAt   DateTime?
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   sessions             ConversationSession[]
   transactions         Transaction[]
   supermarketCartItems SupermarketCartItem[]
+  riderProfile         RiderProfile?
+  monthlyBudgets       MonthlyBudget[]
+  householdMember      HouseholdMember?
+  createdHouseholds    Household[]           @relation("HouseholdCreator")
+}
+
+model MonthlyBudget {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  year            Int
+  month           Int
+  electricityKobo Int      @default(0)
+  airtimeKobo     Int      @default(0)
+  dataKobo        Int      @default(0)
+  educationKobo   Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, year, month])
+  @@index([userId])
+}
+
+model Household {
+  id             String                   @id @default(cuid())
+  name           String
+  inviteCode     String                   @unique
+  createdById    String
+  createdBy      User                     @relation("HouseholdCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  members        HouseholdMember[]
+  monthlyBudgets HouseholdMonthlyBudget[]
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  @@index([createdById])
+}
+
+model HouseholdMember {
+  id          String        @id @default(cuid())
+  householdId String
+  household   Household     @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  userId      String        @unique
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        HouseholdRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+
+  @@index([householdId])
+}
+
+model HouseholdMonthlyBudget {
+  id              String    @id @default(cuid())
+  householdId     String
+  household       Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  year            Int
+  month           Int
+  electricityKobo Int       @default(0)
+  airtimeKobo     Int       @default(0)
+  dataKobo        Int       @default(0)
+  educationKobo   Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([householdId, year, month])
+  @@index([householdId])
 }
 
 model ConversationSession {
@@ -153,6 +245,7 @@ model Transaction {
   @@index([status])
   @@index([userId, createdAt])
   supermarketOrder SupermarketOrder?
+  shipmentJob      ShipmentJob?
 }
 
 enum SupermarketOrderStatus {
@@ -212,4 +305,41 @@ model ProcessedWebhook {
   externalId String   @unique
   source     String
   createdAt  DateTime @default(now())
+}
+
+model RiderProfile {
+  id              String      @id @default(cuid())
+  userId          String      @unique
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          RiderStatus @default(APPLIED)
+  isOnline        Boolean     @default(false)
+  lastLat         Float?
+  lastLng         Float?
+  lastLocationAt  DateTime?
+  maxJobValueKobo Int?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  jobs            ShipmentJob[]
+
+  @@index([status, isOnline])
+  @@index([lastLocationAt])
+}
+
+model ShipmentJob {
+  id               String            @id @default(cuid())
+  transactionRef   String            @unique
+  transaction      Transaction       @relation(fields: [transactionRef], references: [reference], onDelete: Cascade)
+  status           ShipmentJobStatus @default(PENDING_RIDER)
+  pickupLat        Float
+  pickupLng        Float
+  dropoffLat       Float?
+  dropoffLng       Float?
+  assignedRiderId  String?
+  assignedRider    RiderProfile?     @relation(fields: [assignedRiderId], references: [id], onDelete: SetNull)
+  assignedDistance Float?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([assignedRiderId])
 }

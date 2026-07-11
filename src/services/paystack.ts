@@ -22,6 +22,8 @@ interface ChargeData {
   account_number?: string;
   bank?: { name: string; slug: string };
   account_expires_at?: string;
+  qr_code?: string;
+  url?: string;
 }
 
 function paystackHeaders(): Record<string, string> {
@@ -29,6 +31,10 @@ function paystackHeaders(): Record<string, string> {
     Authorization: `Bearer ${env.PAYSTACK_SECRET_KEY}`,
     "Content-Type": "application/json",
   };
+}
+
+export function isPaystackTestMode(): boolean {
+  return env.PAYSTACK_SECRET_KEY.startsWith("sk_test");
 }
 
 async function paystackRequest<T>(
@@ -70,7 +76,7 @@ export async function assignDedicatedAccount(params: {
     "/dedicated_account/assign",
     {
       email,
-      first_name: params.firstName ?? "GetPower",
+      first_name: params.firstName ?? "iwulo",
       last_name: params.lastName ?? "User",
       phone: params.phone,
       preferred_bank: env.VTPASS_SANDBOX ? "test-bank" : "wema-bank",
@@ -109,6 +115,28 @@ export async function initializePaymentLink(params: {
   return response.data;
 }
 
+export async function initializeVisaQrCharge(params: {
+  email: string;
+  amountKobo: number;
+  reference: string;
+  metadata?: Record<string, unknown>;
+}): Promise<ChargeData> {
+  const response = await paystackRequest<ChargeData>("POST", "/charge", {
+    email: params.email,
+    amount: params.amountKobo,
+    reference: params.reference,
+    currency: "NGN",
+    metadata: params.metadata,
+    qr: { provider: "visa" },
+  });
+  return response.data;
+}
+
+export async function generateCheckoutQrPng(checkoutUrl: string): Promise<Buffer> {
+  const QRCode = await import("qrcode");
+  return QRCode.toBuffer(checkoutUrl, { type: "png", margin: 2, width: 512 });
+}
+
 export async function initializeBankTransferCharge(params: {
   email: string;
   amountKobo: number;
@@ -143,11 +171,58 @@ export interface PaystackWebhookEvent {
     status: string;
     customer?: { email: string };
     metadata?: Record<string, unknown>;
+    transfer_code?: string;
   };
 }
 
 export function parsePaystackWebhook(rawBody: string): PaystackWebhookEvent {
   return JSON.parse(rawBody) as PaystackWebhookEvent;
+}
+
+export interface TransferRecipientData {
+  recipient_code: string;
+  details: { account_number: string; bank_name: string };
+}
+
+export async function createTransferRecipient(params: {
+  name: string;
+  accountNumber: string;
+  bankCode: string;
+}): Promise<TransferRecipientData> {
+  const response = await paystackRequest<TransferRecipientData>(
+    "POST",
+    "/transferrecipient",
+    {
+      type: "nuban",
+      name: params.name,
+      account_number: params.accountNumber,
+      bank_code: params.bankCode,
+      currency: "NGN",
+    }
+  );
+  return response.data;
+}
+
+export interface TransferInitData {
+  transfer_code: string;
+  reference: string;
+  status: string;
+}
+
+export async function initiateTransfer(params: {
+  amountKobo: number;
+  recipientCode: string;
+  reason: string;
+  reference: string;
+}): Promise<TransferInitData> {
+  const response = await paystackRequest<TransferInitData>("POST", "/transfer", {
+    source: "balance",
+    amount: params.amountKobo,
+    recipient: params.recipientCode,
+    reason: params.reason,
+    reference: params.reference,
+  });
+  return response.data;
 }
 
 export interface PaystackBank {

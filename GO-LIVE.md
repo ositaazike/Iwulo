@@ -1,4 +1,4 @@
-# GetPower Go-Live Setup Guide
+# iwulo Go-Live Setup Guide
 
 Complete this checklist in order. Each step tells you exactly what to get, where to paste it, and how to verify.
 
@@ -11,7 +11,7 @@ Customer (WhatsApp)
        ↓
 Meta Cloud API  →  YOUR_SERVER/webhooks/whatsapp
        ↓
-GetPower Bot (Node.js)
+iwulo Bot (Node.js)
        ↓
 VTpass (electricity) + Paystack (payments)
        ↓
@@ -27,15 +27,15 @@ You need a **public HTTPS URL** so Meta and Paystack can reach your server.
 ### Install & start database
 
 ```powershell
-cd c:\Users\osita.azike\Music\GetPower
+cd c:\Users\osita.azike\Music\iwulo
 docker compose up -d
 npm run db:push
 ```
 
-GetPower uses port **5433** on your machine (not 5432) to avoid conflicting with an existing local PostgreSQL install.
+iwulo uses port **5433** on your machine (not 5432) to avoid conflicting with an existing local PostgreSQL install.
 
 Your `DATABASE_URL` should be:
-`postgresql://getpower:getpower@localhost:5433/getpower`
+`postgresql://iwulo:iwulo@localhost:5433/iwulo`
 
 ### Verify everything
 
@@ -147,7 +147,7 @@ In **WhatsApp → API Setup**:
 |-----------------|------------------|
 | `WHATSAPP_TOKEN` | Temporary token (24h) or **System User** permanent token |
 | `WHATSAPP_PHONE_NUMBER_ID` | Listed under your test/production phone number |
-| `WHATSAPP_VERIFY_TOKEN` | **You choose this** — any secret string, e.g. `getpower_verify_2026` |
+| `WHATSAPP_VERIFY_TOKEN` | **You choose this** — any secret string, e.g. `iwulo_verify_2026` |
 
 For a **permanent token** (required for production):
 
@@ -165,7 +165,7 @@ For a **permanent token** (required for production):
 ```env
 WHATSAPP_TOKEN=EAAxxxxxxx
 WHATSAPP_PHONE_NUMBER_ID=123456789012345
-WHATSAPP_VERIFY_TOKEN=getpower_verify_2026
+WHATSAPP_VERIFY_TOKEN=iwulo_verify_2026
 WHATSAPP_APP_SECRET=
 ```
 
@@ -208,7 +208,7 @@ Install ngrok: [https://ngrok.com/download](https://ngrok.com/download)
 2. [https://railway.app](https://railway.app) → New Project → Deploy from GitHub
 3. Add **PostgreSQL** plugin → copy `DATABASE_URL` to env vars
 4. Add all `.env` variables in Railway dashboard
-5. Railway gives you a URL like `https://getpower-production.up.railway.app`
+5. Railway gives you a URL like `https://iwulo-production.up.railway.app`
 
 ---
 
@@ -302,7 +302,7 @@ When sandbox tests pass:
 
 ```env
 # Database
-DATABASE_URL=postgresql://getpower:getpower@localhost:5432/getpower
+DATABASE_URL=postgresql://iwulo:iwulo@localhost:5432/iwulo
 
 # WhatsApp (Meta)
 WHATSAPP_TOKEN=
@@ -323,6 +323,14 @@ VTPASS_SANDBOX=true
 PORT=3000
 ADMIN_PHONE=234XXXXXXXXXX
 
+# Airtime-to-cash buyback (MTN Share & Sell)
+AIRTIME_BUY_ENABLED=false
+AIRTIME_BUY_MTN_PHONE=
+AIRTIME_BUY_MTN_RATE_BPS=8200
+AIRTIME_BUY_MIN_KOBO=10000
+AIRTIME_BUY_MAX_KOBO=500000
+AIRTIME_BUY_DAILY_MAX_KOBO=2000000
+
 # AI (optional)
 AI_PROVIDER=auto
 GEMINI_API_KEY=
@@ -330,7 +338,157 @@ GEMINI_MODEL=gemini-2.0-flash
 AI_ENABLED=true
 ```
 
-`ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts.
+`ADMIN_PHONE` = your WhatsApp number (country code, no +) for failed-vend alerts and **airtime sell confirmations** (`confirm SELL_xxx` / `reject SELL_xxx`).
+
+`PUBLIC_BASE_URL` = HTTPS base URL for Terms and Privacy links in onboarding (e.g. `https://iwulo-api-production.up.railway.app`). Defaults from `WEBHOOK_CALLBACK_URL` if omitted.
+
+**Legal pages (after deploy):**
+- Terms: `{PUBLIC_BASE_URL}/legal/terms`
+- Privacy: `{PUBLIC_BASE_URL}/legal/privacy`
+
+Review and customize `legal/terms.md` and `legal/privacy.md` with your lawyer before going live.
+
+---
+
+## Airtime-to-cash buyback (MTN Share & Sell)
+
+Users can sell excess MTN airtime to iwulo via WhatsApp. You verify manually on your collection SIM, then pay them via wallet or Paystack bank transfer.
+
+### Before enabling
+
+1. **Dedicated MTN line** with Share & Sell enabled and a known PIN
+2. **Paystack Transfers** enabled on your business account (for bank payout)
+3. Users must complete **BVN + bank KYC** before selling
+
+### Environment variables
+
+```env
+AIRTIME_BUY_ENABLED=true
+AIRTIME_BUY_MTN_PHONE=2348012345678
+AIRTIME_BUY_MTN_RATE_BPS=8200
+AIRTIME_BUY_MIN_KOBO=10000
+AIRTIME_BUY_MAX_KOBO=500000
+AIRTIME_BUY_DAILY_MAX_KOBO=2000000
+```
+
+| Variable | Example | Purpose |
+|----------|---------|---------|
+| `AIRTIME_BUY_ENABLED` | `true` | Feature flag |
+| `AIRTIME_BUY_MTN_PHONE` | `23480...` | Your MTN collection SIM (international format) |
+| `AIRTIME_BUY_MTN_RATE_BPS` | `8200` | Pay 82% of face value (8200 basis points) |
+| `AIRTIME_BUY_MIN_KOBO` | `10000` | Minimum ₦100 per sell |
+| `AIRTIME_BUY_MAX_KOBO` | `500000` | Maximum ₦5,000 per sell (start conservative) |
+| `AIRTIME_BUY_DAILY_MAX_KOBO` | `2000000` | Per-user daily payout cap (₦20,000) |
+
+### User flow
+
+1. **More Options** → **Sell Airtime**
+2. Enter face value (e.g. ₦1,000)
+3. Choose **iwulo Wallet** or **Bank Account** payout
+4. Share & Sell airtime to your collection number (`*321*{number}*{amount}*PIN#`)
+5. Tap **I've sent airtime**
+
+### Admin verification
+
+When a user submits, you receive a WhatsApp alert on `ADMIN_PHONE`. Check your collection SIM balance / transfer log, then reply:
+
+```
+confirm SELL_GP_xxxxxxxx
+reject SELL_GP_xxxxxxxx
+```
+
+- **Wallet payout:** instant credit after `confirm`
+- **Bank payout:** Paystack transfer initiated; webhook completes or falls back to wallet on failure
+
+### Test checklist
+
+- [ ] Sell with `AIRTIME_BUY_ENABLED=true` and a valid MTN collection number
+- [ ] KYC gate blocks unverified users
+- [ ] Admin `confirm` credits wallet
+- [ ] Admin `reject` notifies user, no payout
+- [ ] Bank payout completes via Paystack `transfer.success` webhook
+
+---
+
+## Step 8: Quidax Ramp (Sell crypto → Naira to bank)
+
+iwulo can let verified users sell USDT via Quidax Ramp; NGN is paid to their **KYC-linked bank account** (not the iwulo wallet).
+
+### Partner onboarding (required before live)
+
+1. Apply at [quidax.io/c/ramp](https://www.quidax.io/c/ramp/) and complete merchant KYB
+2. Obtain sandbox then production credentials:
+   - `x-private-key` → `QUIDAX_RAMP_PRIVATE_KEY`
+   - Webhook secret → `QUIDAX_WEBHOOK_SECRET`
+3. Register webhook URL in the Quidax dashboard:
+
+```
+https://iwulo-api-production.up.railway.app/webhooks/quidax
+```
+
+### Environment variables (Railway)
+
+| Variable | Example | Notes |
+|----------|---------|-------|
+| `CRYPTO_OFFRAMP_ENABLED` | `true` | Hides menu when `false` |
+| `QUIDAX_RAMP_PRIVATE_KEY` | `sk_...` | From Quidax Ramp dashboard |
+| `QUIDAX_WEBHOOK_SECRET` | `whsec_...` | For `x-ramp-signature` verification |
+| `QUIDAX_RAMP_BASE_URL` | `https://ramp-be.quidax.io/api/v1/merchants` | Default if omitted |
+
+### User flow
+
+1. Main menu → **Sell crypto** (requires BVN + bank verification)
+2. Pick network: BEP20 (BSC) or TRC20 (Tron)
+3. Enter USDT amount → confirm quote
+4. Send USDT to the deposit address shown (30 min window)
+5. Quidax webhook updates status; NGN sent to user's verified bank
+
+Natural language: `sell usdt`, `sell crypto`, `convert crypto to naira`
+
+### Test checklist
+
+- [ ] `CRYPTO_OFFRAMP_ENABLED=true` with sandbox keys on Railway
+- [ ] Webhook URL registered in Quidax dashboard
+- [ ] KYC-verified user gets deposit address after confirm
+- [ ] `sell_transaction.successful` webhook marks transaction complete and notifies user
+- [ ] Unverified user blocked with Verify account prompt
+- [ ] Duplicate webhook does not double-notify
+
+---
+
+## Step 9: WhatsApp voice notes (unbanked-friendly)
+
+Users can send **voice notes** instead of typing. iwulo downloads the audio from Meta, transcribes it (Gemini or OpenAI Whisper), and routes the text through the same bot flows as typed messages.
+
+### Meta / webhook
+
+No new webhook URL or subscription field is required. Voice notes arrive on the existing **`messages`** webhook as `type: "audio"`.
+
+### Environment variables
+
+| Variable | Example | Notes |
+|----------|---------|-------|
+| `VOICE_NOTES_ENABLED` | `true` | Master switch |
+| `VOICE_STT_PROVIDER` | `auto` | `auto` \| `gemini` \| `openai` |
+| `VOICE_MAX_DURATION_SEC` | `120` | Reject longer voice notes |
+| `VOICE_CONFIRM_LOW_CONFIDENCE` | `true` | Echo-back before money-moving actions |
+| `GEMINI_API_KEY` or `OPENAI_API_KEY` | — | At least one required when enabled |
+
+`auto` uses Gemini when `GEMINI_API_KEY` is set, otherwise Whisper.
+
+### Local test
+
+```powershell
+npm run test:voice -- path\to\sample.ogg
+```
+
+### Production test checklist
+
+- [ ] Send voice note: _"menu"_ → main menu appears
+- [ ] Voice in English/Pidgin routes to correct service
+- [ ] Garbled audio → friendly failure, no crash
+- [ ] `VOICE_NOTES_ENABLED=false` → polite fallback message
+- [ ] Test from Meta **test recipient** numbers only (dev mode)
 
 ---
 

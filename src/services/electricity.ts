@@ -1,5 +1,6 @@
 import { TransactionStatus, TransactionType } from "@prisma/client";
 
+import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
 import { updateUserWallet } from "../db/session.js";
@@ -415,16 +416,11 @@ export async function processElectricityPayment(
 
 
 
-export async function handlePaystackChargeSuccess(data: {
-
+export async function handlePaymentChargeSuccess(data: {
   reference: string;
-
   amount: number;
-
   phone?: string;
-
   metadata?: Record<string, unknown>;
-
 }): Promise<void> {
 
   const { reference, amount: amountKobo } = data;
@@ -447,9 +443,24 @@ export async function handlePaystackChargeSuccess(data: {
     } else if (tx.type === TransactionType.AIRTIME || tx.type === TransactionType.DATA) {
       const { processTelecomPayment } = await import("./telecom.js");
       await processTelecomPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.EDUCATION) {
+      const { processEducationPayment } = await import("./education.js");
+      await processEducationPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.GIFT_CARD) {
+      const { processGiftCardPayment } = await import("./giftcard.js");
+      await processGiftCardPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.SHIP_PARCEL) {
+      const { processShipParcelPayment } = await import("./logistics-mock.js");
+      await processShipParcelPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.FLIGHT) {
+      const { processFlightPayment } = await import("./flight-booking.js");
+      await processFlightPayment(reference, tx.user.phone);
     } else if (tx.type === TransactionType.SUPERMARKET) {
       const { processSupermarketPayment } = await import("./supermarket.js");
       await processSupermarketPayment(reference, tx.user.phone);
+    } else if (tx.type === TransactionType.COLLECTION) {
+      const { completeCollection } = await import("./collection.js");
+      await completeCollection(reference, amountKobo);
     } else if (
       tx.type === TransactionType.WALLET_FUNDING &&
       tx.status !== TransactionStatus.COMPLETED
@@ -481,10 +492,8 @@ export async function handlePaystackChargeSuccess(data: {
 
     const email = data.metadata?.email as string | undefined;
 
-    if (email?.endsWith("@getpower.app")) {
-
-      phone = email.replace("@getpower.app", "");
-
+    if (!phone && email) {
+      phone = parsePhoneFromBrandEmail(email) ?? undefined;
     }
 
   }
@@ -505,6 +514,14 @@ export async function handlePaystackChargeSuccess(data: {
 
       }
 
+      if (
+        data.metadata?.accountReference &&
+        user.monnifyAccountReference === data.metadata.accountReference
+      ) {
+        phone = user.phone;
+        break;
+      }
+
     }
 
   }
@@ -517,7 +534,7 @@ export async function handlePaystackChargeSuccess(data: {
 
   } else {
 
-    console.warn("Paystack payment received but could not match user:", reference);
+    console.warn("Payment received but could not match user:", reference);
 
     await notifyAdmin(`Unmatched payment: ${reference} — ${formatNaira(amountKobo)}`);
 
@@ -525,4 +542,7 @@ export async function handlePaystackChargeSuccess(data: {
 
 }
 
+
+/** Backward-compatible alias for Paystack webhook imports. */
+export const handlePaystackChargeSuccess = handlePaymentChargeSuccess;
 

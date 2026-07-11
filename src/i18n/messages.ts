@@ -5,6 +5,43 @@ export type MessageKey =
   | "welcomePersonal"
   | "welcomeGeneric"
   | "whatWouldYouLike"
+  | "mainMenuHeaderPersonal"
+  | "mainMenuHeaderGeneric"
+  | "mainMenuPrompt"
+  | "mainMenuRow2"
+  | "getStarted"
+  | "menuSectionServices"
+  | "menuDescSell"
+  | "menuDescElectricity"
+  | "menuDescBuyAirtime"
+  | "menuDescData"
+  | "menuDescFund"
+  | "menuDescExam"
+  | "menuDescSpending"
+  | "menuDescVerify"
+  | "menuDescHelp"
+  | "menuDescLanguage"
+  | "menuDescMainMenu"
+  | "buyElectricityShort"
+  | "onboardingWelcomeTitle"
+  | "onboardingWelcomePersonal"
+  | "onboardingWelcomeGeneric"
+  | "onboardingNext"
+  | "onboardingConsentTitle"
+  | "onboardingConsentBody"
+  | "onboardingTrustFooter"
+  | "onboardingConsentDisclaimer"
+  | "onboardingReview"
+  | "onboardingLegalSection"
+  | "onboardingTermsRow"
+  | "onboardingPrivacyRow"
+  | "menuDescTerms"
+  | "menuDescPrivacy"
+  | "menuDescAgreeContinue"
+  | "onboardingContinue"
+  | "onboardingLegalLinks"
+  | "onboardingPrivacyLink"
+  | "trustFooter"
   | "tip"
   | "navigationHint"
   | "navigationPrompt"
@@ -87,6 +124,11 @@ export type MessageKey =
   | "confirmOrReenter"
   | "selectPrepaidPostpaid"
   | "gotItBuyElectricity"
+  | "electricityFlowHeader"
+  | "electricityFlowBody"
+  | "electricityFlowFooter"
+  | "electricityFlowCta"
+  | "electricityFlowInvalid"
   | "prepaidOrPostpaid"
   | "chooseAmount"
   | "wrongMeter"
@@ -112,6 +154,25 @@ export type MessageKey =
   | "dataOrderSummary"
   | "airtimeDelivered"
   | "dataDelivered"
+  | "buyEducation"
+  | "servicesMenuMore"
+  | "selectEducationExam"
+  | "chooseExam"
+  | "selectEducationHint"
+  | "invalidEducationExam"
+  | "loadingEducationPlans"
+  | "educationPlansUnavailable"
+  | "selectEducationPlan"
+  | "selectEducationPlanHint"
+  | "invalidEducationPlan"
+  | "enterJambProfile"
+  | "enterJambProfileHint"
+  | "verifyingJambProfile"
+  | "jambProfileVerified"
+  | "jambProfileFailed"
+  | "confirmJambProfile"
+  | "educationOrderSummary"
+  | "educationDelivered"
   | "payWithLink"
   | "payNow"
   | "payLinkTitle"
@@ -123,12 +184,91 @@ export type MessageKey =
   | "spendingRecommendationUp"
   | "spendingRecommendationData"
   | "spendingRecommendationAirtime"
+  | "budgetPlanner"
+  | "menuDescBudget"
+  | "budgetMenuPrompt"
+  | "budgetViewAction"
+  | "budgetSetAction"
+  | "budgetUpdateAction"
+  | "budgetUseLastAction"
+  | "budgetSaveAction"
+  | "budgetStartOverAction"
+  | "budgetSkipCategory"
+  | "budgetEnterCategory"
+  | "budgetCustomHint"
+  | "budgetInvalidAmount"
+  | "budgetNotSet"
+  | "budgetSummary"
+  | "budgetCategoryLine"
+  | "budgetConfirmSummary"
+  | "budgetConfirmLine"
+  | "budgetSaved"
+  | "budgetNoLastMonth"
+  | "budgetNothingSet"
+  | "budgetCategoryElectricity"
+  | "budgetCategoryAirtime"
+  | "budgetCategoryData"
+  | "budgetCategoryEducation"
+  | "budgetOrderHintOk"
+  | "budgetOrderHintOver"
+  | "budgetUseLastDesc"
+  | "budgetSectionPersonal"
+  | "budgetSectionFamily"
+  | "budgetRemindersDesc"
+  | "budgetRemindersOnAction"
+  | "budgetRemindersOffAction"
+  | "budgetRemindersEnabled"
+  | "budgetRemindersDisabled"
+  | "budgetWeeklyReminder"
+  | "budgetWeeklyNoBudget"
+  | "budgetWeeklyOnTrack"
+  | "budgetWeeklyWarnLine"
+  | "budgetWeeklyOverLine"
+  | "budgetWeeklyPrompt"
+  | "householdSection"
+  | "householdMenuDesc"
+  | "householdIntro"
+  | "householdMenuPrompt"
+  | "householdCreateAction"
+  | "householdCreateDesc"
+  | "householdJoinAction"
+  | "householdJoinDesc"
+  | "householdViewAction"
+  | "householdInviteAction"
+  | "householdInviteDesc"
+  | "householdSetBudgetAction"
+  | "householdSetBudgetDesc"
+  | "householdLeaveAction"
+  | "householdLeaveDesc"
+  | "householdBackAction"
+  | "householdEnterName"
+  | "householdEnterCode"
+  | "householdCreated"
+  | "householdJoined"
+  | "householdInviteMessage"
+  | "householdInviteShareHint"
+  | "householdAdminOnly"
+  | "householdLeft"
+  | "householdAdminLeaveBlocked"
+  | "householdNotMember"
+  | "householdAlreadyMember"
+  | "householdInvalidCode"
+  | "householdBudgetNotSet"
+  | "householdBudgetSummary"
+  | "householdMemberSpendLine"
+  | "householdNoMemberSpend"
+  | "householdBudgetConfirmHeading"
+  | "householdBudgetSaved"
+  | "householdOrderHintOk"
+  | "householdOrderHintOver"
   | "nudgeElectricityDue"
   | "nudgeAirtimeDue"
   | "nudgeWalletLow"
   | "nudgeSpendTipUp"
   | "marketingOptOutConfirm"
   | "verifyAccount"
+  | "kycFlowTitle"
+  | "kycTrustFooter"
   | "kycIntro"
   | "kycEnterBvn"
   | "kycInvalidBvn"
@@ -183,31 +323,240 @@ export type MessageKey =
   | "supermarketOutOfStock"
   | "supermarketOutOfStockItem"
   | "supermarketOrderSummary"
-  | "supermarketDemoPay";
+  | "supermarketDemoPay"
+  | "supermarketHubTitle"
+  | "supermarketHubListButton"
+  | "supermarketBrowseTitle"
+  | "supermarketBrowseListButton"
+  | "supermarketSearchTitle"
+  | "supermarketPickProduct"
+  | "supermarketPickQty"
+  | "supermarketProductDetail"
+  | "supermarketQtyOther"
+  | "supermarketEnterQty"
+  | "supermarketCartRow"
+  | "supermarketCartCleared"
+  | "supermarketViewCart"
+  | "supermarketKeepShopping"
+  | "supermarketPayNow"
+  | "supermarketAddMore"
+  | "supermarketClearCart"
+  | "supermarketNextPage"
+  | "supermarketPrevPage"
+  | "supermarketChooseAction"
+  | "sellAirtime"
+  | "selectSellTelco"
+  | "selectSellTelcoHint"
+  | "enterSellAirtimeAmount"
+  | "airtimeSellDisabled"
+  | "airtimeSellKycRequired"
+  | "airtimeSellMinAmount"
+  | "airtimeSellMaxAmount"
+  | "airtimeSellDailyLimit"
+  | "airtimeSellPendingOrder"
+  | "airtimeSellQuote"
+  | "payoutWallet"
+  | "payoutBank"
+  | "payoutBankCash"
+  | "payoutBankCashDesc"
+  | "payoutSpendBalance"
+  | "payoutSpendBalanceDesc"
+  | "payoutChooseDestination"
+  | "airtimeSellChoosePayout"
+  | "airtimeSellInstructions"
+  | "airtimeSellConfirmSent"
+  | "airtimeSent"
+  | "airtimeSellTapSent"
+  | "airtimeSellSubmitted"
+  | "airtimeSellPaidWallet"
+  | "airtimeSellBankPending"
+  | "airtimeSellRejected"
+  | "airtimeSellPaidBank"
+  | "airtimeSellBankFailedWallet"
+  | "collectPayment"
+  | "menuDescCollect"
+  | "collectEnterAmount"
+  | "collectCustomAmountHint"
+  | "collectInvalidAmount"
+  | "collectMinAmount"
+  | "collectQrCaption"
+  | "collectCheckoutFallback"
+  | "collectImageFallback"
+  | "collectShareHint"
+  | "collectNewAmount"
+  | "collectCancelInvoice"
+  | "collectKycRequired"
+  | "collectionPaid"
+  | "collectionExpired"
+  | "sellCrypto"
+  | "menuDescCrypto"
+  | "cryptoSelectNetwork"
+  | "cryptoNetworkBep20"
+  | "cryptoNetworkTrc20"
+  | "cryptoEnterAmount"
+  | "cryptoInvalidNetwork"
+  | "cryptoInvalidAmount"
+  | "cryptoConfirmQuote"
+  | "cryptoPayoutIntro"
+  | "cryptoPayoutBankDetail"
+  | "cryptoPayoutSpendDetail"
+  | "cryptoSpendNotConfigured"
+  | "cryptoOfframpPaidSpend"
+  | "cryptoDepositInstructions"
+  | "cryptoDepositTag"
+  | "cryptoDepositHint"
+  | "cryptoTapConfirm"
+  | "cryptoKycRequired"
+  | "cryptoOfframpDisabled"
+  | "cryptoOfframpProcessing"
+  | "cryptoOfframpPaidBank"
+  | "cryptoOfframpFailed"
+  | "voiceProcessing"
+  | "voiceHeard"
+  | "voiceTranscriptionFailed"
+  | "voiceDisabled"
+  | "voiceTooLong"
+  | "voiceConfirmPrompt"
+  | "voiceConfirmDigit"
+  | "voiceLowConfidence"
+  | "voiceTryAgain"
+  | "meterLabel"
+  | "onboardingVoiceTip"
+  | "buyGiftCard"
+  | "menuDescGiftCard"
+  | "loadingGiftCardBrands"
+  | "selectGiftCardBrand"
+  | "chooseGiftCard"
+  | "selectGiftCardBrandHint"
+  | "invalidGiftCardBrand"
+  | "loadingGiftCardPlans"
+  | "giftCardsUnavailable"
+  | "giftCardPlansUnavailable"
+  | "selectGiftCardPlan"
+  | "chooseGiftCardPlan"
+  | "selectGiftCardPlanHint"
+  | "invalidGiftCardPlan"
+  | "giftCardOrderSummary"
+  | "giftCardDelivered"
+  | "shipParcel"
+  | "menuDescShip"
+  | "shipDisabled"
+  | "shipSelectSize"
+  | "shipChooseSize"
+  | "shipInvalidSize"
+  | "shipEnterPickup"
+  | "shipEnterDropoff"
+  | "shipInvalidAddress"
+  | "shipLocationPinned"
+  | "shipLocationApprox"
+  | "shipQuoteFailed"
+  | "shipQuoteSummary"
+  | "shipProcessing"
+  | "shipBookingConfirmed"
+  | "shipRiderAssigned"
+  | "shipNoRiderNearby"
+  | "shipStatusPickedUp"
+  | "shipStatusInTransit"
+  | "shipStatusDelivered"
+  | "riderApplyReceived"
+  | "riderStatusNone"
+  | "riderStatusSummary"
+  | "riderOnline"
+  | "riderOffline"
+  | "riderNever"
+  | "riderOfflineSet"
+  | "riderNotApproved"
+  | "riderShareLocation"
+  | "riderNeedLocationPin"
+  | "riderOnlineSet"
+  | "riderDispatchOffer"
+  | "bookFlight"
+  | "menuDescFlight"
+  | "flightDisabled"
+  | "flightSelectRoute"
+  | "flightChooseRoute"
+  | "flightInvalidRoute"
+  | "flightEnterDate"
+  | "flightDateTomorrow"
+  | "flightDateNextWeek"
+  | "flightDateHint"
+  | "flightInvalidDate"
+  | "flightSearching"
+  | "flightSearchFailed"
+  | "flightNoOffers"
+  | "flightSelectOffer"
+  | "flightChooseOffer"
+  | "flightInvalidOffer"
+  | "flightEnterPassenger"
+  | "flightInvalidPassenger"
+  | "flightQuoteSummary"
+  | "flightProcessing"
+  | "flightTicketConfirmed"
+  | "flightBookingFailed";
 
 type Catalog = Record<MessageKey, string>;
 
 const en: Catalog = {
   welcome:
-    "Welcome to *GetPower* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
+    "Welcome to *iwulo* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
   welcomePersonal:
-    "Hello *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+    "Hello *{name}*! 👋\n\nWelcome to *iwulo* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   welcomeGeneric:
-    "Hello! 👋\n\nWelcome to *GetPower* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
+    "Hello! 👋\n\nWelcome to *iwulo* ⚡\n\nPay for electricity, buy airtime, or get data — all on WhatsApp.\n\nFund once → pay in one tap • track monthly spend\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
-  tip: '_Tip: type naturally, e.g. "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
-  navigationHint:
-    "_Wrong step? Type *menu*, *cancel*, or *help*. You can switch to airtime or data anytime._",
-  navigationPrompt: "Need to go back or switch?",
+  mainMenuHeaderPersonal: "Hello *{name}*\nYour wallet balance is *{balance}*",
+  mainMenuHeaderGeneric: "Your wallet balance is *{balance}*",
+  mainMenuPrompt: "Pick a service:",
+  mainMenuRow2: "More:",
+  getStarted: "Get started",
+  menuSectionServices: "Services",
+  menuDescSell: "Airtime → bank or iwulo spend",
+  menuDescElectricity: "Prepaid token or bill",
+  menuDescBuyAirtime: "Top up any number",
+  menuDescData: "Data bundles",
+  menuDescFund: "Add money to wallet",
+  menuDescExam: "WAEC and JAMB PINs",
+  menuDescSpending: "This month's totals",
+  menuDescVerify: "BVN and bank link",
+  menuDescHelp: "How iwulo works",
+  menuDescLanguage: "Change language",
+  menuDescMainMenu: "Back to services",
+  buyElectricityShort: "Electricity",
+  onboardingWelcomeTitle: "Complete onboarding",
+  onboardingWelcomePersonal:
+    "Hello *{name}*! Welcome to *iwulo*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
+  onboardingWelcomeGeneric:
+    "Welcome to *iwulo*.\n\n• Sell airtime for cash\n• Pay electricity & buy airtime/data\n• Wallet for one-tap checkout\n\n_{voiceTip}_",
+  onboardingNext: "Next",
+  onboardingConsentTitle: "Complete onboarding",
+  onboardingConsentBody:
+    "iwulo works with *licensed payment partners* (including CBN-licensed institutions via Paystack) and regulated utility providers. Transactions are wallet-secured, protected by multiple layers of security, and your data is handled in line with NDPC requirements.",
+  onboardingTrustFooter: "iwulo — secure bills & payments on WhatsApp.",
+  onboardingConsentDisclaimer:
+    "By tapping *Continue*, you agree to our Terms of Service and Privacy Policy.",
+  onboardingReview: "Review",
+  onboardingLegalSection: "Legal",
+  onboardingTermsRow: "Terms of Service",
+  onboardingPrivacyRow: "Privacy Policy",
+  menuDescTerms: "Read our terms",
+  menuDescPrivacy: "Read our privacy policy",
+  menuDescAgreeContinue: "Agree and get started",
+  onboardingContinue: "Continue",
+  onboardingLegalLinks: "Terms: {termsUrl}\nPrivacy: {privacyUrl}",
+  onboardingPrivacyLink: "Privacy Policy: {privacyUrl}",
+  trustFooter: "Managed by iwulo. Secure payments on WhatsApp.",
+  tip: 'Type *menu* anytime — or send a *voice note*. Example: "Buy ₦5000 IKEDC prepaid 04212345678"',
+  navigationHint: "Type *menu* or *cancel*.",
+  navigationPrompt: "Type *menu* to go back.",
   walletBalance: "Wallet balance: *{balance}*",
   servicesOptions: "Buy Services",
-  servicesMenu: "Electricity, airtime & data:",
-  moreOptions: "More Options",
-  supportOptions: "Support",
-  moreOptionsMenu: "Wallet, spending & verification:",
-  supportMenu: "Help & settings:",
+  servicesMenu: "Buy electricity, airtime, data & exams:",
+  moreOptions: "More",
+  supportOptions: "Help",
+  moreOptionsMenu: "Account & extras:",
+  supportMenu: "Settings",
   backToMenu: "Main Menu",
-  menuExpandHint: "Need anything else?",
+  menuExpandHint: "More:",
   buyElectricity: "Buy Electricity",
   checkBalance: "Check Balance",
   fundWallet: "Fund Wallet",
@@ -217,12 +566,12 @@ const en: Catalog = {
   cancel: "Cancel",
   prepaid: "Prepaid",
   postpaid: "Postpaid",
-  selectDisco: "Select your electricity distribution company (DISCO):",
+  selectDisco: "Choose your DISCO:",
   chooseDisco: "Choose DISCO",
-  selectDiscoHint: 'Please select a DISCO from the list, or type e.g. "IKEDC" or "Ibadan".',
-  invalidDisco: "Invalid DISCO. Please try again.",
-  meterTypePrompt: "What type of meter do you have?",
-  enterMeter: "Please enter your *{meterType}* meter number for {disco}:",
+  selectDiscoHint: "Pick from the list or type e.g. IKEDC.",
+  invalidDisco: "Invalid DISCO. Try again.",
+  meterTypePrompt: "Prepaid or postpaid?",
+  enterMeter: "Enter your *{meterType}* meter number ({disco}):",
   enterMeterAgain: "Please enter your meter number again, or tap Cancel.",
   invalidMeter: "Invalid meter number. Please enter a valid meter number.",
   verifyingMeter: "Verifying meter number...",
@@ -246,19 +595,17 @@ const en: Catalog = {
   fundWalletFirst: "Fund Wallet",
   canPayFromWallet: "\n\nPay instantly from wallet, or use the secure Paystack link.",
   insufficientWallet: "\n\nWallet balance is low. Pay now with card/USSD, or fund your wallet for one-tap checkout.",
-  walletFirstHint:
-    "Tip: fund your wallet once — then every purchase is one tap. Check *My Spending* anytime to see where your utility money goes.",
+  walletFirstHint: "Fund your wallet for one-tap checkout.",
   choosePayment: "Please choose a payment method.",
   processing: "Processing your electricity purchase...",
   waitingTransfer:
     "Waiting for your payment. Once confirmed, we'll notify you automatically.\n\nType *menu* to go back, or *cancel* to start over.",
   orderProcessing: "Your order is being processed. Please wait...",
-  cancelled: "Cancelled. Back to main menu.",
-  errorGeneric: "Something went wrong. Please try again or type *help* for assistance.",
+  cancelled: "Cancelled.",
+  errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*GetPower Help*\n\n*Why GetPower?*\nPay utilities on WhatsApp — one-tap wallet checkout, secure Paystack links, and *My Spending* to track your monthly utility spend.\n\n*Verify account*\nLink your WhatsApp to your BVN + bank for a secure wallet. Tap *More Options* → *Verify Account*.\n\n*Go back anytime*\nType *menu* or tap *Main Menu*.\nType *cancel* to start over.\nType *help* to see this guide.\n\n*Main menu*\n• *Buy Services* — electricity, airtime, data\n• *More Options* — balance, spending, fund wallet, verify\n• *Support* — help, change language\n\n*Switch mid-flow*\nYou don't have to finish a step. Type *buy airtime*, *buy data*, or *buy light* to switch.\n\n*My Spending*\nTap *More Options* → *My Spending* (or type *spending*) for this month's GetPower totals.\n\n*Reminders*\nType *stop promos* to turn off helpful reminders.\n\n*Buy electricity*\n1. Tap *Buy Services* → *Buy Electricity*\n2. Select DISCO → prepaid/postpaid → meter → amount → pay\n\n*Buy airtime / data*\n1. Tap *Buy Services* → *Buy Airtime* or *Buy Data*\n2. Pick network → phone number → amount/plan → pay\n\n*Quick buy (type naturally)*\n\"Buy ₦5000 prepaid IKEDC meter 04212345678\"",
-  balanceMessage:
-    "Your wallet balance: *{balance}*\n\nFund once for one-tap pay, or use *Pay Now* at checkout.",
+    "*iwulo*\n\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Sell Crypto* — USDT → bank or iwulo Spend\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
+  balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
   settingUpWallet: "Setting up your wallet account...",
@@ -283,7 +630,7 @@ const en: Catalog = {
   tokenDelivered:
     "*Electricity Token Delivered* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# on your meter to load token.",
   billSuccess:
-    "*Bill Payment Successful* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Bill Payment Successful* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   transactionError: "Transaction error: missing order details. Contact support.",
   failedVendRefund: "Token delivery failed. *{amount}* has been refunded to your wallet.\n\nRef: {ref}",
   failedVendPending:
@@ -295,6 +642,11 @@ const en: Catalog = {
   confirmOrReenter: "Please confirm or re-enter your meter number.",
   selectPrepaidPostpaid: "Please select prepaid or postpaid.",
   gotItBuyElectricity: "Got it — you want to buy electricity. Which DISCO are you on?",
+  electricityFlowHeader: "Buy electricity",
+  electricityFlowBody: "Fill in your DISCO, meter type, meter number, and amount in one form.",
+  electricityFlowFooter: "Token is delivered here after payment",
+  electricityFlowCta: "Buy token",
+  electricityFlowInvalid: "That form response was incomplete. Please try again.",
   prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
   chooseAmount: "Choose Amount",
   wrongMeter: "Wrong Meter",
@@ -321,20 +673,129 @@ const en: Catalog = {
   dataOrderSummary:
     "*Data Order*\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: *{amount}*\n\nWallet balance: {balance}",
   airtimeDelivered:
-    "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Airtime Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   dataDelivered:
-    "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Data Bundle Sent* ✅\n\nNetwork: {telco}\nPhone: {phone}\nPlan: {plan}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
+  buyEducation: "Exam PIN",
+  servicesMenuMore: "More services:",
+  selectEducationExam: "Select exam body:",
+  chooseExam: "Choose exam",
+  selectEducationHint: 'Pick WAEC or JAMB from the list, or type *waec* / *jamb*.',
+  invalidEducationExam: "Invalid selection. Please choose from the list.",
+  loadingEducationPlans: "Loading exam PIN plans...",
+  educationPlansUnavailable: "Exam PIN plans are unavailable right now. Please try again later.",
+  selectEducationPlan: "Select PIN type:",
+  selectEducationPlanHint: "Please pick a plan from the list.",
+  invalidEducationPlan: "Invalid plan. Please try again.",
+  enterJambProfile: "Enter your *JAMB Profile ID* (from the JAMB portal):",
+  enterJambProfileHint: "Profile ID must be at least 8 digits. Sandbox test ID: 0123456789",
+  verifyingJambProfile: "Verifying JAMB Profile ID...",
+  jambProfileVerified: "Profile verified ✅\n\nName: *{name}*\nProfile ID: {profileId}\n\nContinue to payment?",
+  jambProfileFailed: "Could not verify that Profile ID. Check it on the JAMB portal and try again.",
+  confirmJambProfile: "Profile ID *{profileId}* entered.\n\nContinue to payment?",
+  educationOrderSummary:
+    "*Order Summary*\n\nExam: {exam}\nPlan: {plan}\nAmount: *{amount}*\nWallet: {balance}{jambLine}",
+  educationDelivered:
+    "*Exam PIN Delivered* ✅\n\nExam: {exam}\nPlan: {plan}\nAmount: {amount}\n\n*PIN:* {pin}\n\nRef: {ref}\n\nThank you for using iwulo!",
   mySpending: "My Spending",
   spendingSummary:
-    "*Your GetPower spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n\n*Total: {total}*",
-  noSpendingThisMonth:
-    "No completed purchases on GetPower this month yet.\n\nBuy light, airtime, or data — we'll track your spending here.",
+    "*Your iwulo spending — {month}*\n\n⚡ Light: {electricity} ({elecCount})\n📱 Airtime: {airtime} ({airCount})\n📶 Data: {data} ({dataCount})\n🎓 Exams: {education} ({eduCount})\n\n*Total: {total}*",
+  noSpendingThisMonth: "No purchases this month yet.",
   spendingRecommendationUp:
     "💡 Your spend is up {pct}% vs last month. Check *My Spending* anytime to stay on top of utility costs.",
   spendingRecommendationData:
     "💡 Airtime spend is up {pct}% — a data bundle might save you money on frequent top-ups.",
   spendingRecommendationAirtime:
     "💡 You buy electricity often but haven't tried airtime here — top up without leaving WhatsApp.",
+  budgetPlanner: "Budget Planner",
+  menuDescBudget: "Plan vs actual this month",
+  budgetMenuPrompt: "*Budget planner*\n\nSet monthly targets for light, airtime, data, and exams — then track what's left as you pay.",
+  budgetViewAction: "View budget",
+  budgetSetAction: "Set budget",
+  budgetUpdateAction: "Update budget",
+  budgetUseLastAction: "Copy last month",
+  budgetSaveAction: "Save budget",
+  budgetStartOverAction: "Start over",
+  budgetSkipCategory: "Skip",
+  budgetEnterCategory: "How much do you want to budget for *{category}* this month?",
+  budgetCustomHint: "Type an amount in naira (e.g. 15000 or ₦15,000).",
+  budgetInvalidAmount: "That amount isn't valid. Pick from the list or type a naira amount.",
+  budgetNotSet:
+    "*No budget set for {month}*\n\nSet targets so iwulo can show what's left before each payment.",
+  budgetSummary:
+    "*Budget — {month}*\n\n{lines}\n\n*Spent:* {totalSpent}\n*Planned:* {totalTarget}\n*Remaining:* {remaining}",
+  budgetCategoryLine: "{emoji} {category}: {spent} / {target} ({pct}%)",
+  budgetConfirmSummary: "*Confirm your budget — {month}*\n\n{lines}\n\n*Total planned:* {total}",
+  budgetConfirmLine: "• {category}: {amount}",
+  budgetSaved: "Budget saved ✅\n\nTotal planned: *{total}*",
+  budgetNoLastMonth: "No completed purchases last month to copy. Set your budget manually.",
+  budgetNothingSet: "You skipped every category. Set at least one amount to save a budget.",
+  budgetCategoryElectricity: "Light",
+  budgetCategoryAirtime: "Airtime",
+  budgetCategoryData: "Data",
+  budgetCategoryEducation: "Exams",
+  budgetOrderHintOk:
+    "📊 {category} budget: {spent} / {target}. After this payment: *{remaining}* left.",
+  budgetOrderHintOver:
+    "⚠️ {category} budget: {spent} / {target}. This payment would put you *{over}* over budget.",
+  budgetUseLastDesc: "Use last month's spend as a template",
+  budgetSectionPersonal: "Your budget",
+  budgetSectionFamily: "Family & reminders",
+  budgetRemindersDesc: "Weekly Monday check-in on WhatsApp",
+  budgetRemindersOnAction: "Turn reminders on",
+  budgetRemindersOffAction: "Turn reminders off",
+  budgetRemindersEnabled: "Weekly budget reminders are *on* ✅",
+  budgetRemindersDisabled: "Weekly budget reminders are *off*.",
+  budgetWeeklyReminder:
+    "*Weekly budget check — {month}*\n\nSpent: *{spent}* of *{target}*\nRemaining: *{remaining}*\n\n{alerts}",
+  budgetWeeklyNoBudget: "Set a monthly budget to get weekly check-ins.",
+  budgetWeeklyOnTrack: "You're on track across your budget categories.",
+  budgetWeeklyWarnLine: "🟡 {category}: only *{remaining}* left",
+  budgetWeeklyOverLine: "⚠️ {category}: *{spent}* spent (over *{target}*)",
+  budgetWeeklyPrompt: "Tap below to review your budget.",
+  householdSection: "Family budget",
+  householdMenuDesc: "Plan together with invite code",
+  householdIntro: "*Family budget*\n\nCreate a household and invite family on WhatsApp. Track combined spending against one shared plan.",
+  householdMenuPrompt: "*{name}* household",
+  householdCreateAction: "Create family",
+  householdCreateDesc: "Start a new household",
+  householdJoinAction: "Join family",
+  householdJoinDesc: "Enter invite code",
+  householdViewAction: "Family budget",
+  householdInviteAction: "Share invite",
+  householdInviteDesc: "Get your family code",
+  householdSetBudgetAction: "Set family budget",
+  householdSetBudgetDesc: "Admin only — monthly targets",
+  householdLeaveAction: "Leave family",
+  householdLeaveDesc: "Remove yourself",
+  householdBackAction: "Family menu",
+  householdEnterName: "What should we call your family? (e.g. *Azike Family*)",
+  householdEnterCode: "Enter your *6-character invite code* (or type *join CODE*).",
+  householdCreated:
+    "*Family created* ✅\n\nName: *{name}*\nInvite code: *{code}*\n\nShare the code so others can join from *Budget planner → Family budget*.",
+  householdJoined: "You joined *{name}* ✅\n\nYour spending now counts toward the family budget.",
+  householdInviteMessage:
+    "*Invite to {name}*\n\nCode: *{code}*\n\nIn WhatsApp, open iwulo → *Budget planner* → *Family budget* → *Join family* → enter the code.",
+  householdInviteShareHint: "Forward this code to family on WhatsApp.",
+  householdAdminOnly: "Only the family admin can set the shared budget.",
+  householdLeft: "You left the family budget group.",
+  householdAdminLeaveBlocked:
+    "You're the admin with other members still in the group. Ask someone else to create a new family first, or remove members before leaving.",
+  householdNotMember: "You're not in a family budget group.",
+  householdAlreadyMember: "You're already in a family budget group.",
+  householdInvalidCode: "That invite code isn't valid. Check and try again.",
+  householdBudgetNotSet:
+    "*{name}* — {month}\n\nNo family budget set yet ({members} members).\n\nAdmin can tap *Set family budget*.",
+  householdBudgetSummary:
+    "*{name} — {month}* ({members} members)\n\n{lines}\n\n*By person*\n{memberLines}\n\n*Family spent:* {totalSpent}\n*Planned:* {totalTarget}\n*Remaining:* {remaining}",
+  householdMemberSpendLine: "👤 {name}: {total}",
+  householdNoMemberSpend: "No family spending recorded yet this month.",
+  householdBudgetConfirmHeading: "*Confirm family budget*",
+  householdBudgetSaved: "Family budget saved ✅\n\nTotal planned: *{total}*",
+  householdOrderHintOk:
+    "👨‍👩‍👧 Family {category}: {spent} / {target}. After this: *{remaining}* left.",
+  householdOrderHintOver:
+    "👨‍👩‍👧 Family {category}: {spent} / {target}. This puts the family *{over}* over budget.",
   nudgeElectricityDue:
     "Based on your usual pattern, you often buy light every ~{usual} days — it's been {days} days. Need a top-up?",
   nudgeAirtimeDue:
@@ -342,12 +803,13 @@ const en: Catalog = {
   nudgeWalletLow:
     "Your wallet is running low. Fund once for instant one-tap checkout on light, airtime, and data.",
   nudgeSpendTipUp:
-    "Your GetPower spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
+    "Your iwulo spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
   marketingOptOutConfirm:
     "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
   verifyAccount: "Verify Account",
-  kycIntro:
-    "*Verify your account* 🔐\n\nLink your WhatsApp number to your BVN and bank account. This keeps your wallet secure and unlocks higher limits.\n\nYour BVN is encrypted — we only store a secure hash.",
+  kycFlowTitle: "Account details",
+  kycTrustFooter: "iwulo is NDPC-compliant — your personal data is protected.",
+  kycIntro: "*Verify account*\n\nLink BVN + bank to fund wallet and sell airtime.",
   kycEnterBvn: "Enter your *11-digit BVN* (Bank Verification Number):",
   kycInvalidBvn: "Invalid BVN. Enter exactly *11 digits*, or type *cancel*.",
   kycVerifyingBvn: "Checking your BVN with Paystack...",
@@ -391,23 +853,43 @@ const en: Catalog = {
   buySupermarket: "Shop Groceries",
   menuDescSupermarket: "Browse aisles, search, cart & pickup",
   supermarketUnavailable: "Grocery shopping is not available right now.",
+  supermarketHubTitle: "Shop groceries",
+  supermarketHubListButton: "Choose",
   supermarketWelcome:
-    "🏪 *iwulo Supermarket*\n\n1 Browse aisles\n2 Search items\n3 Cart\n4 Pay\n5 Help\n\nReply *3x2* to add 2 of item #3.",
-  supermarketBrowsePrompt: "Pick an aisle number:",
-  supermarketSearchPrompt: "🔍 Type an item name to search:",
-  supermarketSearchResults: "Search results:",
-  supermarketResultsHeader: "*{category}*",
-  supermarketAddHint: "Reply *3x2* to add qty (item × quantity). Type *0* to go back.",
+    "Browse aisles, search items, and checkout for store pickup.",
+  supermarketBrowseTitle: "Browse aisles",
+  supermarketBrowseListButton: "Pick aisle",
+  supermarketBrowsePrompt: "Tap an aisle to see products.",
+  supermarketSearchTitle: "Search items",
+  supermarketSearchPrompt: "🔍 Type what you're looking for (e.g. rice, coke):",
+  supermarketSearchResults: "Search results",
+  supermarketPickProduct: "Pick a product",
+  supermarketPickQty: "How many?",
+  supermarketProductDetail: "{icon} *{name}*\n{price}/{unit} · {category} · {floor}\n{stock}",
+  supermarketResultsHeader: "{category}",
+  supermarketAddHint: "Tap a product to add it to your cart.",
+  supermarketQtyOther: "Other amount",
+  supermarketEnterQty: "How many *{name}*? Reply with a number (max {max}).",
   supermarketAdded:
-    "✅ Added *{name}* × {qty} ({lineTotal})\n\nCart total: *{cartTotal}*",
-  supermarketEmptyCart: "Your cart is empty. Browse or search to add items.",
-  supermarketCartHeader: "🛒 *Your cart*",
-  supermarketCartTotal: "Total: *{total}*",
-  supermarketCartActions: "Reply *4* or *pay* to checkout. Type *0* for menu.",
+    "✅ Added *{name}* × {qty} ({lineTotal})\n\nCart: *{cartTotal}* ({itemCount} items)",
+  supermarketEmptyCart: "Your cart is empty.",
+  supermarketCartHeader: "Your cart",
+  supermarketCartTotal: "Total: *{total}* · {itemCount} items",
+  supermarketCartActions: "Tap an option below.",
+  supermarketCartRow: "My cart",
+  supermarketCartCleared: "Cart cleared.",
+  supermarketViewCart: "View cart",
+  supermarketKeepShopping: "Keep shopping",
+  supermarketPayNow: "Pay now",
+  supermarketAddMore: "Add more",
+  supermarketClearCart: "Clear cart",
+  supermarketNextPage: "Next page →",
+  supermarketPrevPage: "← Previous",
+  supermarketChooseAction: "Choose",
   supermarketHelp:
-    "*Supermarket help*\n\n1 Browse — pick a category\n2 Search — type item name\n3 Cart — view basket\n4 Pay — checkout\n\nAdd items: *2x1* = 1 unit of item #2",
-  supermarketInvalidOption: "Invalid option. Reply 1–5 or type *help*.",
-  supermarketInvalidAdd: "Invalid item or quantity. Use format *3x2* from the list above.",
+    "*Grocery help*\n\n• Tap *Browse aisles* to shop by category\n• Tap *Search* and type an item name\n• Tap *My cart* anytime to review or pay\n\nPickup QR is sent after payment.",
+  supermarketInvalidOption: "Tap an option from the list, or type *menu* to go back.",
+  supermarketInvalidAdd: "Couldn't add that item. Try again from the product list.",
   supermarketNoProducts: "No products in stock right now.",
   supermarketNoResults: 'No items found for "{query}".',
   supermarketOutOfStock: "Not enough stock for that quantity.",
@@ -416,14 +898,191 @@ const en: Catalog = {
     "*Grocery Order*\n\n{items}\n\nTotal: *{amount}*\n\nWallet balance: {balance}",
   supermarketDemoPay:
     "💳 Demo payment — open this link to simulate success:\n\n{url}",
+  sellAirtime: "Sell Airtime",
+  selectSellTelco: "Select the network you want to sell from:",
+  selectSellTelcoHint: "Pick your network from the list.",
+  enterSellAirtimeAmount: "Airtime amount to sell (face value).\nWe pay *{rate}* after verify.",
+  airtimeSellDisabled: "Sell airtime unavailable right now.",
+  airtimeSellKycRequired: "Verify account first (BVN + bank).",
+  airtimeSellMinAmount: "Minimum is ₦100.",
+  airtimeSellMaxAmount: "Maximum is ₦5,000 per sell.",
+  airtimeSellDailyLimit: "Daily sell limit reached. Try tomorrow.",
+  airtimeSellPendingOrder: "You have a pending sell. Wait for it to finish.",
+  airtimeSellQuote: "{telco} · {face} → *{payout}* ({rate})\n\nWhere should we send it?",
+  payoutWallet: "Wallet",
+  payoutBank: "Bank",
+  payoutBankCash: "Cash to bank",
+  payoutBankCashDesc: "Send Naira to your linked bank account",
+  payoutSpendBalance: "Iwulo Spend",
+  payoutSpendBalanceDesc: "Instant prepaid balance — pay bills & airtime in one tap",
+  payoutChooseDestination: "Choose payout",
+  airtimeSellChoosePayout: "Tap an option from the list.",
+  airtimeSellInstructions:
+    "Send *{face}* {telco} to *{collection}*\n\n{hint}\n\nYou get *{payout}* · Ref {ref}",
+  airtimeSellConfirmSent: "Sent the airtime?",
+  airtimeSent: "I've sent it",
+  airtimeSellTapSent: 'Tap *"I\'ve sent it"* when done.',
+  airtimeSellSubmitted: "Verifying *{face}* · Payout {payout}\nRef {ref}",
+  airtimeSellPaidWallet: "Credited *{payout}* to iwulo Spend · Ref {ref}",
+  airtimeSellBankPending: "Sending *{payout}* to {bank} · Ref {ref}",
+  airtimeSellRejected: "Sell cancelled · {face} · Ref {ref}",
+  airtimeSellPaidBank: "Paid *{payout}* to bank · Ref {ref}",
+  airtimeSellBankFailedWallet: "Bank failed — *{payout}* added to wallet · Ref {ref}",
+  collectPayment: "Collect payment",
+  menuDescCollect: "QR invoice for customers",
+  collectEnterAmount: "*Collect payment*\n\nHow much should the customer pay? Pick an amount or type e.g. *5000*.",
+  collectCustomAmountHint: "Type the amount in Naira (e.g. *3500*). Minimum ₦100.",
+  collectInvalidAmount: "Invalid amount. Enter at least *₦100*, or pick from the list.",
+  collectMinAmount: "Minimum collection is *{min}*.",
+  collectQrCaption: "*{amount}* · Ref {ref}\n\nCustomer scans with their bank app. Expires in 30 min.",
+  collectCheckoutFallback: "Or pay here:\n{url}",
+  collectImageFallback: "Tap the payment link below if the QR image did not appear.",
+  collectShareHint: "Show this QR to your customer. You'll get a receipt when they pay.",
+  collectNewAmount: "New amount",
+  collectCancelInvoice: "Cancel invoice",
+  collectKycRequired: "Verify your account first to receive payments into your wallet.",
+  collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
+  collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",
+  sellCrypto: "Sell crypto",
+  menuDescCrypto: "USDT → bank or iwulo spend",
+  cryptoSelectNetwork: "Which network is your USDT on?",
+  cryptoNetworkBep20: "BEP20 (BSC)",
+  cryptoNetworkTrc20: "TRC20 (Tron)",
+  cryptoEnterAmount: "How much *USDT* do you want to sell?\n\nNetwork: *{network}*\nType the amount (min {min} USDT).",
+  cryptoInvalidNetwork: "Pick a network from the list.",
+  cryptoInvalidAmount: "Enter a valid amount (minimum *{min} USDT*).",
+  cryptoConfirmQuote:
+    "You send *{amount} USDT* ({network})\nYou receive ~*{ngn}*\n\nPayout: *{payout}*\n{payoutDetail}\n\nConfirm to get your deposit address.",
+  cryptoPayoutIntro: "Selling *{amount} USDT* ({network}) for ~*{ngn}*\n\nWhere should we send your Naira?",
+  cryptoPayoutBankDetail: "To *{bank}* account ending *{last4}*",
+  cryptoPayoutSpendDetail: "To your *iwulo Spend* balance — use for electricity, airtime & data instantly",
+  cryptoSpendNotConfigured: "Iwulo Spend payout for crypto is not live yet. Choose *Cash to bank* or contact support.",
+  cryptoDepositInstructions:
+    "*Send USDT now*\n\nAmount: *{amount} USDT*\nNetwork: *{network}* (only this network)\n\nAddress:\n`{address}`\n\nYou receive ~*{ngn}*\n{payoutDetail}\nRef: {ref}\n\nExpires in 30 minutes.",
+  cryptoDepositTag: "Memo / Tag: `{tag}`",
+  cryptoDepositHint: "We'll notify you when your crypto is received and your payout is complete.",
+  cryptoTapConfirm: "Tap *Yes, continue* to get your deposit address.",
+  cryptoKycRequired: "Verify your account (BVN + bank) first to sell crypto and receive Naira in your bank.",
+  cryptoOfframpDisabled: "Sell crypto is not available right now. Try again later.",
+  cryptoOfframpProcessing: "Crypto deposit received — processing your *{amount} USDT* sell.\nRef {ref}",
+  cryptoOfframpPaidBank: "*Naira sent* ✅\n\n*{amount}* sent to your *{bank}* account ending *{last4}*\nRef {ref}",
+  cryptoOfframpPaidSpend:
+    "*Credited to iwulo Spend* ✅\n\n*{amount}* added · Balance: *{balance}*\nRef {ref}\n\nPay electricity, airtime & data in one tap.",
+  cryptoOfframpFailed: "Crypto sell failed · Ref {ref}\n{reason}",
+  voiceProcessing: "Listening to your voice note…",
+  voiceHeard: "I heard: _{text}_",
+  voiceTranscriptionFailed: "I couldn't understand that. Try again or tap _menu_.",
+  voiceDisabled: "Voice notes aren't available right now. Type _menu_ or tap an option.",
+  voiceTooLong: "Voice note too long. Keep it under {max} seconds.",
+  voiceConfirmPrompt: "Is that correct? Tap *Yes* to continue or *Cancel* to try again.",
+  voiceConfirmDigit: "{label}: *{text}* — correct?",
+  voiceLowConfidence: "I'm not fully sure I heard you right — please confirm below.",
+  voiceTryAgain: "No problem — send another voice note or type your reply.",
+  meterLabel: "Meter",
+  onboardingVoiceTip: "You can *speak* instead of typing — send a voice note anytime.",
+  buyGiftCard: "Gift cards",
+  menuDescGiftCard: "iTunes, Steam, Netflix & more",
+  loadingGiftCardBrands: "Loading gift card brands…",
+  selectGiftCardBrand: "Which gift card do you want?",
+  chooseGiftCard: "Choose brand",
+  selectGiftCardBrandHint: "Pick a gift card brand from the list.",
+  invalidGiftCardBrand: "That brand isn't available. Pick from the list.",
+  loadingGiftCardPlans: "Loading denominations…",
+  giftCardsUnavailable:
+    "Gift cards aren't live yet. VTpass doesn't offer iTunes, Steam, or similar cards — we're wiring Reloadly next. Type *menu* for other services.",
+  giftCardPlansUnavailable: "No denominations available for that brand right now. Try another brand or *menu*.",
+  selectGiftCardPlan: "Pick a denomination:",
+  chooseGiftCardPlan: "Choose amount",
+  selectGiftCardPlanHint: "Select a denomination from the list.",
+  invalidGiftCardPlan: "Invalid selection. Pick a denomination from the list.",
+  giftCardOrderSummary:
+    "*Gift card order*\n\nBrand: {brand}\nPlan: {plan}\nAmount: {amount}\n\nWallet balance: {balance}",
+  giftCardDelivered:
+    "*Gift card ready* 🎁\n\nBrand: *{brand}*\nPlan: {plan}\nAmount: {amount}\n\n*Code / PIN:*\n{code}\n\nRef: {ref}\n\nKeep this code safe — do not share publicly.",
+  shipParcel: "Ship parcel",
+  menuDescShip: "Send a package — pickup to delivery",
+  shipDisabled:
+    "Parcel shipping is in preview. Set LOGISTICS_ENABLED=true to try the mock flow. Type *menu* for other services.",
+  shipSelectSize: "What size is your parcel?",
+  shipChooseSize: "Choose size",
+  shipInvalidSize: "Pick a size from the list.",
+  shipEnterPickup:
+    "Where should we pick up?\n\nTap 📎 → *Location* → *Send location*.\n\nOr type the full address (or send a voice note).",
+  shipEnterDropoff:
+    "Where are we delivering to?\n\nTap 📎 → *Location* → *Send location*.\n\nOr type the full address.",
+  shipInvalidAddress:
+    "Share your location (📎 → Location → Send location) or send a fuller address (street, area, city).",
+  shipLocationPinned:
+    "📍 *Location pinned*\n\n{location}\n\nGoogle Maps:\n{mapsLink}",
+  shipLocationApprox:
+    "📍 *Location saved* (couldn't pin exactly)\n\n{location}\n\nSearch on Google Maps:\n{mapsLink}",
+  shipQuoteFailed: "We couldn't get a quote. Try again from *menu*.",
+  shipQuoteSummary:
+    "*Shipping quote* (mock)\n\nFrom: {pickup}\nTo: {dropoff}\nSize: {size}\nFee: *{amount}*\nPartner: {partner}\nETA: {eta}\n\nWallet: {balance}",
+  shipProcessing: "Payment received. Booking pickup with partner…",
+  shipBookingConfirmed:
+    "*Parcel booked*\n\nTracking: *{trackingRef}*\nCourier: {partner}\nETA: {eta}\n\nFrom: {pickup}\nTo: {dropoff}\nPaid: {amount}\n\nStatus updates will arrive here.",
+  shipRiderAssigned:
+    "🚚 *Nearest rider assigned*\n\nRider: *{rider}*\nDistance to pickup: {distance}\n\nWe're starting pickup now.",
+  shipNoRiderNearby:
+    "No rider is close enough right now. We'll continue with backup partner dispatch.",
+  shipStatusPickedUp: "📦 *Picked up* — {trackingRef}\nYour parcel is with the rider.",
+  shipStatusInTransit: "🚚 *In transit* — {trackingRef}\nOn the way to destination.",
+  shipStatusDelivered: "✅ *Delivered* — {trackingRef}\nParcel handed over. Thank you for using iwulo.",
+  riderApplyReceived:
+    "*Rider application received* ✅\n\nStatus: *{status}*\n\nOps will review and contact you for approval.",
+  riderStatusNone:
+    "You don't have a rider profile yet.\n\nType *rider apply* to start onboarding.",
+  riderStatusSummary:
+    "*Rider status*\n\nStatus: *{status}*\nAvailability: *{online}*\nLast location update: {lastLocation}",
+  riderOnline: "Online",
+  riderOffline: "Offline",
+  riderNever: "Never",
+  riderOfflineSet: "You're now *offline* for dispatch.",
+  riderNotApproved:
+    "Your rider account is not approved for dispatch yet. Type *rider status* to check progress.",
+  riderShareLocation:
+    "Share your live pickup position now.\n\nTap 📎 → *Location* → *Send your current location*.",
+  riderNeedLocationPin:
+    "Please send a location pin to go online for nearby orders.",
+  riderOnlineSet:
+    "You're now *online* ✅\n\nProximity dispatch is active. We'll assign orders near your pin.",
+  riderDispatchOffer:
+    "📦 *New nearby shipment assigned*\n\nPickup: {pickup}\nDropoff: {dropoff}\nFee: {amount}\nDistance to pickup: {distance}\n\nMove to pickup and update ops if blocked.",
+  bookFlight: "Book flight",
+  menuDescFlight: "Domestic flights — Lagos, Abuja & more",
+  flightDisabled:
+    "Flight booking is in preview. Set FLIGHTS_ENABLED=true to try the mock flow. Type *menu* for other services.",
+  flightSelectRoute: "Which route do you want to fly?",
+  flightChooseRoute: "Choose route",
+  flightInvalidRoute: "Pick a route from the list.",
+  flightEnterDate: "When do you want to fly?\n\n*{route}*",
+  flightDateTomorrow: "Tomorrow",
+  flightDateNextWeek: "In 1 week",
+  flightDateHint: "Or type a date as YYYY-MM-DD (e.g. 2026-07-15).",
+  flightInvalidDate: "Use *Tomorrow*, *In 1 week*, or a future date like 2026-07-15.",
+  flightSearching: "Searching flights…",
+  flightSearchFailed: "Could not search flights. Try again from *menu*.",
+  flightNoOffers: "No flights found for that date. Try another date or route.",
+  flightSelectOffer: "Pick a flight:",
+  flightChooseOffer: "Choose flight",
+  flightInvalidOffer: "Pick a flight from the list.",
+  flightEnterPassenger: "Passenger name (as on ID):\n\n*{airline} {flight}* · {amount}\n\nSend *First Last* (e.g. Ada Okonkwo).",
+  flightInvalidPassenger: "Send full name as *First Last* (must match travel ID).",
+  flightQuoteSummary:
+    "*Flight quote* (mock)\n\nRoute: {route}\nDate: {date}\nTime: {time}\n{airline} {flight}\nPassenger: {passenger}\nFee: *{amount}*\nPartner: {provider}\n\nWallet: {balance}",
+  flightProcessing: "Payment received. Issuing ticket…",
+  flightTicketConfirmed:
+    "*Ticket confirmed*\n\nPNR: *{pnr}*\nTicket: {ticketRef}\nPassenger: {passenger}\n{airline} {flight}\n{route} · {date}\n{time}\nPaid: {amount}\n\nSafe travels with iwulo.",
+  flightBookingFailed: "Ticket issue failed. Contact support with your payment reference.",
 };
 
 const yo: Catalog = {
   ...en,
   welcomePersonal:
-    "Pẹlẹ o *{name}*! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+    "Pẹlẹ o *{name}*! 👋\n\nKaabo si *iwulo* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
   welcomeGeneric:
-    "Pẹlẹ o! 👋\n\nKaabo si *GetPower* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
+    "Pẹlẹ o! 👋\n\nKaabo si *iwulo* ⚡\n\nSanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.\n\nIye owó wallet: *{balance}*",
   whatWouldYouLike: "Kí ni o fẹ́ ṣe lónìí? Yan ọ̀nà kan lókè.",
   tip: '_Àlàyé: kọ bíi pé "Ra iná ₦5000 prepaid IKEDC mita 04212345678" — tàbí kọ *menu*, *cancel*, tàbí *iranlọwọ*._',
   navigationHint:
@@ -476,7 +1135,7 @@ const yo: Catalog = {
   cancelled: "Ti fagilé. Padà sí àkójọ àkọ́kọ́.",
   errorGeneric: "Nǹkan kan ṣẹlẹ̀. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí tàbí kọ *ìrànlọ́wọ́*.",
   helpText:
-    "*Ìrànlọ́wọ́ GetPower*\n\n1. Tẹ *Ra Iná*\n2. Yan DISCO rẹ\n3. Yan prepaid tàbí postpaid\n4. Tẹ nọ́mbà mita\n5. Jẹ́rìísí àti san\n\nPrepaid: o gba àmì lẹ́sẹ̀kẹsẹ̀.\nPostpaid: a fi ìmúdájú ránṣẹ́ sí ọ.",
+    "*Ìrànlọ́wọ́ iwulo*\n\n1. Tẹ *Ra Iná*\n2. Yan DISCO rẹ\n3. Yan prepaid tàbí postpaid\n4. Tẹ nọ́mbà mita\n5. Jẹ́rìísí àti san\n\nPrepaid: o gba àmì lẹ́sẹ̀kẹsẹ̀.\nPostpaid: a fi ìmúdájú ránṣẹ́ sí ọ.",
   balanceMessage:
     "Iye owó wallet rẹ: *{balance}*\n\nFi owó sí wallet láti ra iná pẹ̀lú ìgbà kan.",
   noTransactions: "Kò sí ìṣowo iná sibẹ̀sibẹ̀.",
@@ -498,7 +1157,7 @@ const yo: Catalog = {
   tokenDelivered:
     "*Àmì Iná Ti Wá* ⚡\n\nDISCO: {disco}\nMita: {meter}\nIye: {amount}{units}\n*Àmì:*\n{token}\n\nRef: {ref}\n\nPe *100# lórí mita rẹ láti fi sínú.",
   billSuccess:
-    "*Ìsanwó Bílì Ṣe Àṣeyọrí* ✅\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: {amount}\n\nRef: {ref}\n\nO ṣeun fún lílo GetPower!",
+    "*Ìsanwó Bílì Ṣe Àṣeyọrí* ✅\n\nDISCO: {disco}\nMita: {meter}\nOníbàárà: {customer}\nIye: {amount}\n\nRef: {ref}\n\nO ṣeun fún lílo iwulo!",
   transactionError: "Àṣìṣe ìṣowo: àlàyé kò pọ̀. Kàn sí àtìlẹyìn.",
   failedVendRefund: "Àmì kò lè wá. A ti da *{amount}* padà sí wallet rẹ.\n\nRef: {ref}",
   failedVendPending:
@@ -509,6 +1168,11 @@ const yo: Catalog = {
   meterVerificationFailed: "Ìṣàyẹ̀wò mita kùnà.",
   selectPrepaidPostpaid: "Jọ̀wọ́ yan prepaid tàbí postpaid.",
   gotItBuyElectricity: "Ó dára — o fẹ́ ra iná. DISCO wo ni o wà?",
+  electricityFlowHeader: "Ra iná",
+  electricityFlowBody: "Kọ DISCO, irú mítà, nọ́mbà mítà, àti owó rẹ nínú fọ́ọ̀mù kan.",
+  electricityFlowFooter: "A ó fi tọ́kìn ránṣẹ́ síbí lẹ́yìn ìsanwó",
+  electricityFlowCta: "Ra tọ́kìn",
+  electricityFlowInvalid: "Ìdáhùn fọ́ọ̀mù kò pé. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kansí.",
   prepaidOrPostpaid: "{disco} — mita prepaid tàbí postpaid?",
   chooseAmount: "Yan Iye",
   wrongMeter: "Mita Kò Tọ̀nà",
@@ -517,9 +1181,9 @@ const yo: Catalog = {
 const ig: Catalog = {
   ...en,
   welcomePersonal:
-    "Ndewo *{name}*! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+    "Ndewo *{name}*! 👋\n\nNnọọ na *iwulo* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
   welcomeGeneric:
-    "Ndewo! 👋\n\nNnọọ na *GetPower* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
+    "Ndewo! 👋\n\nNnọọ na *iwulo* ⚡\n\nKwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.\n\nEgo wallet: *{balance}*",
   whatWouldYouLike: "Kedu ihe ị chọrọ ime taa? Họrọ nhọrọ n'okpuru.",
   tip: '_Ndụmọdụ: dee ka "Zụta ọkụ ₦5000 prepaid IKEDC mita 04212345678" — ma ọ bụ dee *menu*, *kagbuo*, ma ọ bụ *enyemaka*._',
   navigationHint:
@@ -572,7 +1236,7 @@ const ig: Catalog = {
   cancelled: "Akagburu. Lọghachi na menu isi.",
   errorGeneric: "Ihe adịghị mma. Biko nwaa ọzọ ma ọ bụ dee *enyemaka*.",
   helpText:
-    "*Enyemaka GetPower*\n\n1. Pịa *Zụta Ọkụ*\n2. Họrọ DISCO gị\n3. Họrọ prepaid ma ọ bụ postpaid\n4. Tinye nọmba mita\n5. Kwado ma kwụọ\n\nPrepaid: ị na-enweta token ozugbo.\nPostpaid: anyị zitere gị nkwenye.",
+    "*Enyemaka iwulo*\n\n1. Pịa *Zụta Ọkụ*\n2. Họrọ DISCO gị\n3. Họrọ prepaid ma ọ bụ postpaid\n4. Tinye nọmba mita\n5. Kwado ma kwụọ\n\nPrepaid: ị na-enweta token ozugbo.\nPostpaid: anyị zitere gị nkwenye.",
   balanceMessage:
     "Ego wallet gị: *{balance}*\n\nTinye ego na wallet iji zụta ọkụ na otu pịa.",
   noTransactions: "Enweghị azụmahịa ọkụ ugbu a.",
@@ -594,7 +1258,7 @@ const ig: Catalog = {
   tokenDelivered:
     "*Enyere Token Ọkụ* ⚡\n\nDISCO: {disco}\nMita: {meter}\nEgo: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nKpọọ *100# na mita gị iji tinye.",
   billSuccess:
-    "*Ịkwụ Ụgwọ Bill Gara Nkeọma* ✅\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: {amount}\n\nRef: {ref}\n\nDaalụ maka iji GetPower!",
+    "*Ịkwụ Ụgwọ Bill Gara Nkeọma* ✅\n\nDISCO: {disco}\nMita: {meter}\nOnye ahịa: {customer}\nEgo: {amount}\n\nRef: {ref}\n\nDaalụ maka iji iwulo!",
   transactionError: "Njehie azụmahịa: enweghị ozi zuru ezu. Kpọtụrụ nkwado.",
   failedVendRefund: "Enyereghị token. Ego *{amount}* laghachiri na wallet gị.\n\nRef: {ref}",
   failedVendPending:
@@ -605,6 +1269,11 @@ const ig: Catalog = {
   meterVerificationFailed: "Enyocha mita dara.",
   selectPrepaidPostpaid: "Biko họrọ prepaid ma ọ bụ postpaid.",
   gotItBuyElectricity: "Ọ dị mma — ị chọrọ ịzụta ọkụ. Kedu DISCO ị nọ?",
+  electricityFlowHeader: "Zụta ọkụ",
+  electricityFlowBody: "Dejupụta DISCO gị, ụdị mita, nọmba mita, na ego n'otu fọm.",
+  electricityFlowFooter: "A ga-enyere gị token ebe a mgbe ị gwụchara ịkwụ ụgwọ",
+  electricityFlowCta: "Zụta token",
+  electricityFlowInvalid: "Azịza fọm ahụ adịghị zuru oke. Biko nwaa ọzọ.",
   prepaidOrPostpaid: "{disco} — mita prepaid ma ọ bụ postpaid?",
   chooseAmount: "Họrọ Ego",
   wrongMeter: "Mita Ezighi Ezi",
@@ -613,9 +1282,9 @@ const ig: Catalog = {
 const ha: Catalog = {
   ...en,
   welcomePersonal:
-    "Sannu *{name}*! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+    "Sannu *{name}*! 👋\n\nBarka da zuwa *iwulo* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
   welcomeGeneric:
-    "Sannu! 👋\n\nBarka da zuwa *GetPower* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
+    "Sannu! 👋\n\nBarka da zuwa *iwulo* ⚡\n\nBiya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.\n\nMa'auni na wallet: *{balance}*",
   whatWouldYouLike: "Me kuke so ku yi yau? Zaɓi zaɓi a ƙasa.",
   tip: '_Shawara: rubuta kamar "Sayi wutar ₦5000 prepaid IKEDC mita 04212345678" — ko rubuta *menu*, *soke*, ko *taimako*._',
   navigationHint:
@@ -668,7 +1337,7 @@ const ha: Catalog = {
   cancelled: "An soke. Komawa babban menu.",
   errorGeneric: "Wani abu ya faru. Sake gwadawa ko rubuta *taimako*.",
   helpText:
-    "*Taimakon GetPower*\n\n1. Danna *Sayi Wuta*\n2. Zaɓi DISCO\n3. Zaɓi prepaid ko postpaid\n4. Shigar da lambar mita\n5. Tabbatar da biya\n\nPrepaid: kuna karɓar alama nan take.\nPostpaid: za a aika muku da tabbaci.",
+    "*Taimakon iwulo*\n\n1. Danna *Sayi Wuta*\n2. Zaɓi DISCO\n3. Zaɓi prepaid ko postpaid\n4. Shigar da lambar mita\n5. Tabbatar da biya\n\nPrepaid: kuna karɓar alama nan take.\nPostpaid: za a aika muku da tabbaci.",
   balanceMessage:
     "Ma'auni na wallet: *{balance}*\n\nCika wallet don sayen wutar lantarki da danna guda.",
   noTransactions: "Babu cinikin wutar lantarki tukuna.",
@@ -690,7 +1359,7 @@ const ha: Catalog = {
   tokenDelivered:
     "*An Isar da Alamar Wuta* ⚡\n\nDISCO: {disco}\nMita: {meter}\nAdadi: {amount}{units}\n*Alama:*\n{token}\n\nRef: {ref}\n\nKira *100# a mitar ku don loda.",
   billSuccess:
-    "*Biyan Bill Ya Yi Nasara* ✅\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: {amount}\n\nRef: {ref}\n\nNa gode da amfani da GetPower!",
+    "*Biyan Bill Ya Yi Nasara* ✅\n\nDISCO: {disco}\nMita: {meter}\nAbokin ciniki: {customer}\nAdadi: {amount}\n\nRef: {ref}\n\nNa gode da amfani da iwulo!",
   transactionError: "Kuskuren ciniki: bayanan bai cika ba. Tuntubi tallafi.",
   failedVendRefund: "Ba a iya isar da alama ba. An mayar da *{amount}* zuwa wallet.\n\nRef: {ref}",
   failedVendPending:
@@ -701,6 +1370,11 @@ const ha: Catalog = {
   meterVerificationFailed: "Tabbatar da mita ta gaza.",
   selectPrepaidPostpaid: "Da fatan za a zaɓi prepaid ko postpaid.",
   gotItBuyElectricity: "An fahimta — kuna so ku sayi wuta. Wane DISCO kuke?",
+  electricityFlowHeader: "Sayi wuta",
+  electricityFlowBody: "Cika DISCO, nau'in mita, lambar mita, da adadin ku a cikin fom ɗaya.",
+  electricityFlowFooter: "Za a turo muku token anan bayan biyan kuɗi",
+  electricityFlowCta: "Sayi token",
+  electricityFlowInvalid: "Amsar fom ba ta cika ba. Da fatan za a sake gwadawa.",
   prepaidOrPostpaid: "{disco} — mita prepaid ko postpaid?",
   chooseAmount: "Zaɓi Adadi",
   wrongMeter: "Mita Ba Daidai Ba",
@@ -709,9 +1383,9 @@ const ha: Catalog = {
 const pcm: Catalog = {
   ...en,
   welcomePersonal:
-    "How far *{name}*! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far *{name}*! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
   welcomeGeneric:
-    "How far! 👋\n\nWelcome to *GetPower* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
   whatWouldYouLike: "Wetin you wan do today? Pick one option below.",
   tip: '_Tip: type am like "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
   navigationHint:
@@ -764,7 +1438,7 @@ const pcm: Catalog = {
   cancelled: "Don cancel. Back to main menu.",
   errorGeneric: "Something spoil. Try again or type *help*.",
   helpText:
-    "*GetPower Help*\n\n1. Tap *Buy Light*\n2. Choose your DISCO\n3. Pick prepaid or postpaid\n4. Enter meter number\n5. Confirm and pay\n\nPrepaid: token go drop sharp.\nPostpaid: we go send confirmation.",
+    "*iwulo Help*\n\n1. Tap *Buy Light*\n2. Choose your DISCO\n3. Pick prepaid or postpaid\n4. Enter meter number\n5. Confirm and pay\n\nPrepaid: token go drop sharp.\nPostpaid: we go send confirmation.",
   balanceMessage:
     "Your wallet balance: *{balance}*\n\nFund wallet make you buy light with one tap.",
   noTransactions: "You never buy light before.",
@@ -786,7 +1460,7 @@ const pcm: Catalog = {
   tokenDelivered:
     "*Light Token Don Land* ⚡\n\nDISCO: {disco}\nMeter: {meter}\nAmount: {amount}{units}\n*Token:*\n{token}\n\nRef: {ref}\n\nDial *100# for your meter load am.",
   billSuccess:
-    "*Bill Payment Don Work* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using GetPower!",
+    "*Bill Payment Don Work* ✅\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nAmount: {amount}\n\nRef: {ref}\n\nThank you for using iwulo!",
   transactionError: "Transaction wahala: details no complete. Contact support.",
   failedVendRefund: "Token no drop. We don refund *{amount}* to your wallet.\n\nRef: {ref}",
   failedVendPending:
@@ -797,6 +1471,11 @@ const pcm: Catalog = {
   meterVerificationFailed: "Meter verification fail.",
   selectPrepaidPostpaid: "Abeg pick prepaid or postpaid.",
   gotItBuyElectricity: "I hear you — you wan buy light. Which DISCO you dey?",
+  electricityFlowHeader: "Buy light",
+  electricityFlowBody: "Fill your DISCO, meter type, meter number, and amount for one form.",
+  electricityFlowFooter: "We go send token here after you pay",
+  electricityFlowCta: "Buy token",
+  electricityFlowInvalid: "That form no complete. Abeg try again.",
   prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
   chooseAmount: "Pick Amount",
   wrongMeter: "Wrong Meter",
