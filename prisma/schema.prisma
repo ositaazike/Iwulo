@@ -55,10 +55,18 @@ enum ConversationState {
   SUPERMARKET_VIEW_CART
   RIDER_AWAIT_LOCATION
   BUDGET_MENU
+  BUDGET_SELECT_TIER
+  BUDGET_ENTER_INCOME
   BUDGET_ENTER_AMOUNT
   BUDGET_CONFIRM
   BUDGET_HOUSEHOLD_NAME
   BUDGET_HOUSEHOLD_JOIN
+}
+
+enum BudgetTier {
+  CUSTOM
+  FLEX_502020
+  ZERO_BASED
 }
 
 enum HouseholdRole {
@@ -153,17 +161,22 @@ model User {
 }
 
 model MonthlyBudget {
-  id              String   @id @default(cuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  year            Int
-  month           Int
-  electricityKobo Int      @default(0)
-  airtimeKobo     Int      @default(0)
-  dataKobo        Int      @default(0)
-  educationKobo   Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String     @id @default(cuid())
+  userId            String
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  year              Int
+  month             Int
+  tier              BudgetTier @default(CUSTOM)
+  monthlyIncomeKobo Int        @default(0)
+  needsKobo         Int        @default(0)
+  wantsKobo         Int        @default(0)
+  savingsKobo       Int        @default(0)
+  electricityKobo   Int        @default(0)
+  airtimeKobo       Int        @default(0)
+  dataKobo          Int        @default(0)
+  educationKobo     Int        @default(0)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
   @@unique([userId, year, month])
   @@index([userId])
@@ -196,17 +209,22 @@ model HouseholdMember {
 }
 
 model HouseholdMonthlyBudget {
-  id              String    @id @default(cuid())
-  householdId     String
-  household       Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
-  year            Int
-  month           Int
-  electricityKobo Int       @default(0)
-  airtimeKobo     Int       @default(0)
-  dataKobo        Int       @default(0)
-  educationKobo   Int       @default(0)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id                String     @id @default(cuid())
+  householdId       String
+  household         Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  year              Int
+  month             Int
+  tier              BudgetTier @default(CUSTOM)
+  monthlyIncomeKobo Int        @default(0)
+  needsKobo         Int        @default(0)
+  wantsKobo         Int        @default(0)
+  savingsKobo       Int        @default(0)
+  electricityKobo   Int        @default(0)
+  airtimeKobo       Int        @default(0)
+  dataKobo          Int        @default(0)
+  educationKobo     Int        @default(0)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
   @@unique([householdId, year, month])
   @@index([householdId])

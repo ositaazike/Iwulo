@@ -1,8 +1,12 @@
 import { prisma } from "../db/client.js";
+import type { BudgetTier } from "@prisma/client";
 import {
   BUDGET_CATEGORIES,
   emptyBudgetTargets,
+  emptyBudgetPlanMeta,
+  tierLabelKey,
   type BudgetCategory,
+  type BudgetPlanMeta,
   type BudgetTargets,
   productTypeToBudgetCategory,
 } from "../constants/budget.js";
@@ -10,6 +14,32 @@ import { getMonthlySpending } from "./spending.js";
 import { formatNaira } from "../utils/helpers.js";
 import { t, type Language } from "../i18n/index.js";
 import { memberDisplayName } from "./household.js";
+import { budgetCategoryRow } from "../bot/card-ui.js";
+
+const CATEGORY_EMOJI: Record<BudgetCategory, string> = {
+  electricity: "⚡",
+  airtime: "📱",
+  data: "📶",
+  education: "🎓",
+};
+
+function formatBudgetCategoryLine(lang: Language, category: BudgetCategory, row: {
+  spentKobo: number;
+  targetKobo: number;
+  pctUsed: number;
+}): string {
+  const remainingKobo = Math.max(0, row.targetKobo - row.spentKobo);
+  const line = budgetCategoryRow(
+    CATEGORY_EMOJI[category],
+    budgetCategoryLabel(lang, category),
+    formatNaira(row.spentKobo),
+    formatNaira(row.targetKobo),
+    row.pctUsed,
+    formatNaira(remainingKobo)
+  );
+  const alert = statusEmoji(row.pctUsed, true);
+  return alert === "✅" ? line : `${line} ${alert}`;
+}
 
 function lagosMonthParts(reference = new Date()): { year: number; month: number; label: string } {
   const ymd = new Intl.DateTimeFormat("en-CA", {
@@ -50,6 +80,11 @@ export interface BudgetCategoryStatus {
 export interface BudgetStatus {
   monthLabel: string;
   hasBudget: boolean;
+  tier: BudgetTier;
+  monthlyIncomeKobo: number;
+  needsKobo: number;
+  wantsKobo: number;
+  savingsKobo: number;
   targets: BudgetTargets;
   spent: BudgetTargets;
   totalTargetKobo: number;
@@ -90,36 +125,68 @@ function categorySpentFromMonthly(
   }
 }
 
-export async function getMonthlyBudgetTargets(
+function rowToMeta(row: {
+  tier: BudgetTier;
+  monthlyIncomeKobo: number;
+  needsKobo: number;
+  wantsKobo: number;
+  savingsKobo: number;
+}): BudgetPlanMeta {
+  return {
+    tier: row.tier,
+    monthlyIncomeKobo: row.monthlyIncomeKobo,
+    needsKobo: row.needsKobo,
+    wantsKobo: row.wantsKobo,
+    savingsKobo: row.savingsKobo,
+  };
+}
+
+function budgetDataFields(meta: BudgetPlanMeta, targets: BudgetTargets) {
+  return {
+    tier: meta.tier,
+    monthlyIncomeKobo: meta.monthlyIncomeKobo,
+    needsKobo: meta.needsKobo,
+    wantsKobo: meta.wantsKobo,
+    savingsKobo: meta.savingsKobo,
+    electricityKobo: targets.electricity,
+    airtimeKobo: targets.airtime,
+    dataKobo: targets.data,
+    educationKobo: targets.education,
+  };
+}
+
+export async function getMonthlyBudgetPlan(
   userId: string,
   reference = new Date()
-): Promise<BudgetTargets | null> {
+): Promise<{ targets: BudgetTargets; meta: BudgetPlanMeta } | null> {
   const { year, month } = lagosMonthParts(reference);
   const row = await prisma.monthlyBudget.findUnique({
     where: { userId_year_month: { userId, year, month } },
   });
-  return row ? rowToTargets(row) : null;
+  if (!row) return null;
+  return { targets: rowToTargets(row), meta: rowToMeta(row) };
 }
 
-export async function upsertMonthlyBudget(userId: string, targets: BudgetTargets, reference = new Date()) {
+export async function getMonthlyBudgetTargets(
+  userId: string,
+  reference = new Date()
+): Promise<BudgetTargets | null> {
+  const plan = await getMonthlyBudgetPlan(userId, reference);
+  return plan?.targets ?? null;
+}
+
+export async function upsertMonthlyBudget(
+  userId: string,
+  targets: BudgetTargets,
+  reference = new Date(),
+  meta: BudgetPlanMeta = { tier: "CUSTOM", monthlyIncomeKobo: 0, needsKobo: 0, wantsKobo: 0, savingsKobo: 0 }
+) {
   const { year, month } = lagosMonthParts(reference);
+  const data = budgetDataFields(meta, targets);
   return prisma.monthlyBudget.upsert({
     where: { userId_year_month: { userId, year, month } },
-    create: {
-      userId,
-      year,
-      month,
-      electricityKobo: targets.electricity,
-      airtimeKobo: targets.airtime,
-      dataKobo: targets.data,
-      educationKobo: targets.education,
-    },
-    update: {
-      electricityKobo: targets.electricity,
-      airtimeKobo: targets.airtime,
-      dataKobo: targets.data,
-      educationKobo: targets.education,
-    },
+    create: { userId, year, month, ...data },
+    update: data,
   });
 }
 
@@ -140,12 +207,19 @@ export async function buildBudgetTargetsFromLastMonth(userId: string): Promise<B
 
 export async function getBudgetStatus(userId: string, reference = new Date()): Promise<BudgetStatus> {
   const { label } = lagosMonthParts(reference);
-  const [targetsRow, spending] = await Promise.all([
-    getMonthlyBudgetTargets(userId, reference),
+  const [plan, spending] = await Promise.all([
+    getMonthlyBudgetPlan(userId, reference),
     getMonthlySpending(userId, reference),
   ]);
 
-  const targets = targetsRow ?? emptyBudgetTargets();
+  const meta = plan?.meta ?? {
+    tier: "CUSTOM" as BudgetTier,
+    monthlyIncomeKobo: 0,
+    needsKobo: 0,
+    wantsKobo: 0,
+    savingsKobo: 0,
+  };
+  const targets = plan?.targets ?? emptyBudgetTargets();
   const spent: BudgetTargets = {
     electricity: spending.electricity.totalKobo,
     airtime: spending.airtime.totalKobo,
@@ -167,11 +241,18 @@ export async function getBudgetStatus(userId: string, reference = new Date()): P
     totalSpentKobo += spentKobo;
   }
 
-  const hasBudget = targetsRow !== null && totalTargetKobo > 0;
+  const hasBudget =
+    plan !== null &&
+    (totalTargetKobo > 0 || meta.monthlyIncomeKobo > 0 || meta.savingsKobo > 0);
 
   return {
     monthLabel: label,
     hasBudget,
+    tier: meta.tier,
+    monthlyIncomeKobo: meta.monthlyIncomeKobo,
+    needsKobo: meta.needsKobo,
+    wantsKobo: meta.wantsKobo,
+    savingsKobo: meta.savingsKobo,
     targets,
     spent,
     totalTargetKobo,
@@ -184,7 +265,8 @@ function buildBudgetStatusFromParts(
   monthLabel: string,
   targets: BudgetTargets,
   spent: BudgetTargets,
-  hasBudgetRow: boolean
+  hasBudgetRow: boolean,
+  meta: BudgetPlanMeta = emptyBudgetPlanMeta()
 ): BudgetStatus {
   const categories = {} as Record<BudgetCategory, BudgetCategoryStatus>;
   let totalTargetKobo = 0;
@@ -202,7 +284,14 @@ function buildBudgetStatusFromParts(
 
   return {
     monthLabel,
-    hasBudget: hasBudgetRow && totalTargetKobo > 0,
+    hasBudget:
+      hasBudgetRow &&
+      (totalTargetKobo > 0 || meta.monthlyIncomeKobo > 0 || meta.savingsKobo > 0),
+    tier: meta.tier,
+    monthlyIncomeKobo: meta.monthlyIncomeKobo,
+    needsKobo: meta.needsKobo,
+    wantsKobo: meta.wantsKobo,
+    savingsKobo: meta.savingsKobo,
     targets,
     spent,
     totalTargetKobo,
@@ -225,26 +314,15 @@ export async function getHouseholdMonthlyBudgetTargets(
 export async function upsertHouseholdMonthlyBudget(
   householdId: string,
   targets: BudgetTargets,
-  reference = new Date()
+  reference = new Date(),
+  meta: BudgetPlanMeta = emptyBudgetPlanMeta()
 ) {
   const { year, month } = lagosMonthParts(reference);
+  const data = budgetDataFields(meta, targets);
   return prisma.householdMonthlyBudget.upsert({
     where: { householdId_year_month: { householdId, year, month } },
-    create: {
-      householdId,
-      year,
-      month,
-      electricityKobo: targets.electricity,
-      airtimeKobo: targets.airtime,
-      dataKobo: targets.data,
-      educationKobo: targets.education,
-    },
-    update: {
-      electricityKobo: targets.electricity,
-      airtimeKobo: targets.airtime,
-      dataKobo: targets.data,
-      educationKobo: targets.education,
-    },
+    create: { householdId, year, month, ...data },
+    update: data,
   });
 }
 
@@ -263,7 +341,10 @@ export async function getHouseholdBudgetStatus(
     throw new Error("Household not found");
   }
 
-  const [targetsRow] = await Promise.all([getHouseholdMonthlyBudgetTargets(householdId, reference)]);
+  const { year, month } = lagosMonthParts(reference);
+  const row = await prisma.householdMonthlyBudget.findUnique({
+    where: { householdId_year_month: { householdId, year, month } },
+  });
 
   const spent = emptyBudgetTargets();
   const members: HouseholdMemberSpend[] = [];
@@ -286,8 +367,9 @@ export async function getHouseholdBudgetStatus(
     spent.education += memberTotals.educationKobo;
   }
 
-  const targets = targetsRow ?? emptyBudgetTargets();
-  const base = buildBudgetStatusFromParts(label, targets, spent, targetsRow !== null);
+  const targets = row ? rowToTargets(row) : emptyBudgetTargets();
+  const meta = row ? rowToMeta(row) : emptyBudgetPlanMeta();
+  const base = buildBudgetStatusFromParts(label, targets, spent, row !== null, meta);
 
   return {
     ...base,
@@ -323,26 +405,89 @@ export function formatBudgetSummaryText(lang: Language, status: BudgetStatus): s
     return t(lang, "budgetNotSet", { month: status.monthLabel });
   }
 
+  const tierBlock =
+    status.tier !== "CUSTOM" && status.monthlyIncomeKobo > 0
+      ? formatBudgetTierBlock(lang, status) + "\n\n"
+      : "";
+
   const lines = BUDGET_CATEGORIES.map((category) => {
     const row = status.categories[category];
     if (row.targetKobo <= 0) return null;
-    const emoji = statusEmoji(row.pctUsed, true);
-    return t(lang, "budgetCategoryLine", {
-      emoji,
-      category: budgetCategoryLabel(lang, category),
-      spent: formatNaira(row.spentKobo),
-      target: formatNaira(row.targetKobo),
-      pct: String(row.pctUsed),
+    return t(lang, "budgetCategoryLineV2", {
+      row: formatBudgetCategoryLine(lang, category, row),
     });
   }).filter(Boolean);
 
-  return t(lang, "budgetSummary", {
+  return tierBlock + t(lang, "budgetSummary", {
     month: status.monthLabel,
     lines: lines.join("\n"),
     totalSpent: formatNaira(status.totalSpentKobo),
     totalTarget: formatNaira(status.totalTargetKobo),
     remaining: formatNaira(Math.max(0, status.totalTargetKobo - status.totalSpentKobo)),
   });
+}
+
+export function formatBudgetTierBlock(lang: Language, status: BudgetStatus): string {
+  return t(lang, "budgetTierSummary", {
+    tier: t(lang, tierLabelKey(status.tier)),
+    income: formatNaira(status.monthlyIncomeKobo),
+    needs: formatNaira(status.needsKobo),
+    wants: formatNaira(status.wantsKobo),
+    savings: formatNaira(status.savingsKobo),
+    billSpent: formatNaira(status.totalSpentKobo),
+  });
+}
+
+export async function formatBudgetExpenseLogged(
+  userId: string,
+  productType: string | undefined,
+  amountKobo: number,
+  lang: Language
+): Promise<string | null> {
+  const category = productTypeToBudgetCategory(productType);
+  if (!category || amountKobo <= 0) return null;
+
+  const status = await getBudgetStatus(userId);
+  if (!status.hasBudget) return null;
+
+  const row = status.categories[category];
+  if (row.targetKobo <= 0) return null;
+
+  const remainingAfter = row.targetKobo - row.spentKobo - amountKobo;
+  return t(lang, "budgetExpenseLogged", {
+    amount: formatNaira(amountKobo),
+    category: budgetCategoryLabel(lang, category),
+    remaining:
+      remainingAfter >= 0
+        ? formatNaira(remainingAfter)
+        : t(lang, "budgetExpenseOver", { over: formatNaira(Math.abs(remainingAfter)) }),
+  });
+}
+
+const SALARY_DEPOSIT_THRESHOLD_KOBO = 20_000_000;
+
+export async function notifySalarySavingsOnDeposit(
+  userId: string,
+  phone: string,
+  amountKobo: number,
+  lang: Language
+): Promise<void> {
+  if (amountKobo < SALARY_DEPOSIT_THRESHOLD_KOBO) return;
+
+  const status = await getBudgetStatus(userId);
+  if (status.tier !== "FLEX_502020" || status.savingsKobo <= 0) return;
+
+  const sweepKobo = Math.min(status.savingsKobo, Math.round(amountKobo * 0.2));
+  if (sweepKobo <= 0) return;
+
+  const { sendText } = await import("./whatsapp.js");
+  await sendText(
+    phone,
+    t(lang, "budgetSalarySavingsNotice", {
+      amount: formatNaira(amountKobo),
+      savings: formatNaira(sweepKobo),
+    })
+  );
 }
 
 export function formatBudgetConfirmText(lang: Language, status: BudgetStatus): string {
@@ -439,13 +584,8 @@ export function formatHouseholdBudgetSummaryText(
   const categoryLines = BUDGET_CATEGORIES.map((category) => {
     const row = status.categories[category];
     if (row.targetKobo <= 0) return null;
-    const emoji = statusEmoji(row.pctUsed, true);
-    return t(lang, "budgetCategoryLine", {
-      emoji,
-      category: budgetCategoryLabel(lang, category),
-      spent: formatNaira(row.spentKobo),
-      target: formatNaira(row.targetKobo),
-      pct: String(row.pctUsed),
+    return t(lang, "budgetCategoryLineV2", {
+      row: formatBudgetCategoryLine(lang, category, row),
     });
   }).filter(Boolean);
 

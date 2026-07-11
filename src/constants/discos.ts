@@ -127,6 +127,12 @@ export interface SessionContext {
   budgetCategoryIndex?: number;
   budgetScope?: "personal" | "household";
   budgetHouseholdId?: string;
+  budgetTier?: "CUSTOM" | "FLEX_502020" | "ZERO_BASED";
+  budgetIncomeKobo?: number;
+  budgetNeedsKobo?: number;
+  budgetWantsKobo?: number;
+  budgetSavingsKobo?: number;
+  budgetAssignWants?: boolean;
 }
 
 export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;

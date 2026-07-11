@@ -49,6 +49,8 @@ const ACTIVE_FLOW_STATES = new Set<ConversationState>([
   ConversationState.SUPERMARKET_SEARCH,
   ConversationState.SUPERMARKET_VIEW_CART,
   ConversationState.BUDGET_MENU,
+  ConversationState.BUDGET_SELECT_TIER,
+  ConversationState.BUDGET_ENTER_INCOME,
   ConversationState.BUDGET_ENTER_AMOUNT,
   ConversationState.BUDGET_CONFIRM,
   ConversationState.BUDGET_HOUSEHOLD_NAME,

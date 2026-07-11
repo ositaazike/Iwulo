@@ -1,0 +1,20 @@
+-- CreateEnum
+CREATE TYPE "BudgetTier" AS ENUM ('CUSTOM', 'FLEX_502020', 'ZERO_BASED');
+
+-- AlterEnum
+ALTER TYPE "ConversationState" ADD VALUE 'BUDGET_SELECT_TIER';
+ALTER TYPE "ConversationState" ADD VALUE 'BUDGET_ENTER_INCOME';
+
+-- AlterTable
+ALTER TABLE "MonthlyBudget" ADD COLUMN "tier" "BudgetTier" NOT NULL DEFAULT 'CUSTOM';
+ALTER TABLE "MonthlyBudget" ADD COLUMN "monthlyIncomeKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "MonthlyBudget" ADD COLUMN "needsKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "MonthlyBudget" ADD COLUMN "wantsKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "MonthlyBudget" ADD COLUMN "savingsKobo" INTEGER NOT NULL DEFAULT 0;
+
+-- AlterTable
+ALTER TABLE "HouseholdMonthlyBudget" ADD COLUMN "tier" "BudgetTier" NOT NULL DEFAULT 'CUSTOM';
+ALTER TABLE "HouseholdMonthlyBudget" ADD COLUMN "monthlyIncomeKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "HouseholdMonthlyBudget" ADD COLUMN "needsKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "HouseholdMonthlyBudget" ADD COLUMN "wantsKobo" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "HouseholdMonthlyBudget" ADD COLUMN "savingsKobo" INTEGER NOT NULL DEFAULT 0;

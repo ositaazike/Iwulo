@@ -364,6 +364,9 @@ export async function processWalletFunding(
 
   );
 
+  const { notifySalarySavingsOnDeposit } = await import("./budget.js");
+  await notifySalarySavingsOnDeposit(user.id, phone, amountKobo, lang);
+
 }
 
 

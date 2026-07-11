@@ -4,6 +4,7 @@ import { sendList, type WhatsAppListRow } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
+import { assistantHeader } from "./card-ui.js";
 import {
   isCryptoOfframpEnabled,
   isFlightsEnabled,
@@ -19,67 +20,11 @@ function langOf(user: User): Language {
 export function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
-  return name
-    ? t(lang, "mainMenuHeaderPersonal", { name, balance })
-    : t(lang, "mainMenuHeaderGeneric", { balance });
+  return assistantHeader(name, balance, t(lang, "mainMenuTagline"));
 }
 
-function mainMenuRows(lang: Language): WhatsAppListRow[] {
-  const rows: WhatsAppListRow[] = [
-    {
-      id: MENU_ACTIONS.SELL_AIRTIME,
-      title: t(lang, "sellAirtime"),
-      description: t(lang, "menuDescSell"),
-    },
-  ];
-
-  if (isCryptoOfframpEnabled()) {
-    rows.push({
-      id: MENU_ACTIONS.SELL_CRYPTO,
-      title: t(lang, "sellCrypto"),
-      description: t(lang, "menuDescCrypto"),
-    });
-  }
-
-  rows.push({
-    id: MENU_ACTIONS.COLLECT_PAYMENT,
-    title: t(lang, "collectPayment"),
-    description: t(lang, "menuDescCollect"),
-  });
-
-  if (isGiftCardsEnabled()) {
-    rows.push({
-      id: MENU_ACTIONS.BUY_GIFT_CARD,
-      title: t(lang, "buyGiftCard"),
-      description: t(lang, "menuDescGiftCard"),
-    });
-  }
-
-  if (isLogisticsEnabled()) {
-    rows.push({
-      id: MENU_ACTIONS.SHIP_PARCEL,
-      title: t(lang, "shipParcel"),
-      description: t(lang, "menuDescShip"),
-    });
-  }
-
-  if (isFlightsEnabled()) {
-    rows.push({
-      id: MENU_ACTIONS.BOOK_FLIGHT,
-      title: t(lang, "bookFlight"),
-      description: t(lang, "menuDescFlight"),
-    });
-  }
-
-  if (isSupermarketEnabled()) {
-    rows.push({
-      id: MENU_ACTIONS.BUY_SUPERMARKET,
-      title: t(lang, "buySupermarket"),
-      description: t(lang, "menuDescSupermarket"),
-    });
-  }
-
-  rows.push(
+function billPayRows(lang: Language): WhatsAppListRow[] {
+  return [
     {
       id: MENU_ACTIONS.BUY_ELECTRICITY,
       title: t(lang, "buyElectricityShort"),
@@ -96,47 +41,190 @@ function mainMenuRows(lang: Language): WhatsAppListRow[] {
       description: t(lang, "menuDescData"),
     },
     {
-      id: MENU_ACTIONS.FUND_WALLET,
-      title: t(lang, "fundWallet"),
-      description: t(lang, "menuDescFund"),
-    },
-    {
       id: MENU_ACTIONS.BUY_EDUCATION,
       title: t(lang, "buyEducation"),
       description: t(lang, "menuDescExam"),
     },
+  ];
+}
+
+function morePayRows(lang: Language): WhatsAppListRow[] {
+  const rows: WhatsAppListRow[] = [
     {
-      id: MENU_ACTIONS.MY_SPENDING,
-      title: t(lang, "mySpending"),
-      description: t(lang, "menuDescSpending"),
+      id: MENU_ACTIONS.SELL_AIRTIME,
+      title: t(lang, "sellAirtime"),
+      description: t(lang, "menuDescSell"),
     },
     {
-      id: MENU_ACTIONS.BUDGET_PLANNER,
-      title: t(lang, "budgetPlanner"),
-      description: t(lang, "menuDescBudget"),
+      id: MENU_ACTIONS.COLLECT_PAYMENT,
+      title: t(lang, "collectPayment"),
+      description: t(lang, "menuDescCollect"),
     },
-    {
-      id: MENU_ACTIONS.VERIFY_ACCOUNT,
-      title: t(lang, "verifyAccount"),
-      description: t(lang, "menuDescVerify"),
-    },
-    {
-      id: MENU_ACTIONS.HELP,
-      title: t(lang, "help"),
-      description: t(lang, "menuDescHelp"),
-    }
-  );
+  ];
+
+  if (isCryptoOfframpEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.SELL_CRYPTO,
+      title: t(lang, "sellCrypto"),
+      description: t(lang, "menuDescCrypto"),
+    });
+  }
+  if (isGiftCardsEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.BUY_GIFT_CARD,
+      title: t(lang, "buyGiftCard"),
+      description: t(lang, "menuDescGiftCard"),
+    });
+  }
+  if (isLogisticsEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.SHIP_PARCEL,
+      title: t(lang, "shipParcel"),
+      description: t(lang, "menuDescShip"),
+    });
+  }
+  if (isFlightsEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.BOOK_FLIGHT,
+      title: t(lang, "bookFlight"),
+      description: t(lang, "menuDescFlight"),
+    });
+  }
+  if (isSupermarketEnabled()) {
+    rows.push({
+      id: MENU_ACTIONS.BUY_SUPERMARKET,
+      title: t(lang, "buySupermarket"),
+      description: t(lang, "menuDescSupermarket"),
+    });
+  }
+
+  rows.push({
+    id: MENU_ACTIONS.BACK_TO_MENU,
+    title: t(lang, "backToMenu"),
+    description: t(lang, "menuDescMainMenu"),
+  });
 
   return rows;
 }
 
-/** Xara-style single list menu — one message, one tap to any service. */
+/** Primary hub — Pay / Plan / Track + wallet shortcuts. */
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
-  await sendList(phone, mainMenuHeader(lang, user), t(lang, "getStarted"), [
+  await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
     {
-      title: t(lang, "menuSectionServices"),
-      rows: mainMenuRows(lang),
+      title: t(lang, "menuSectionPay"),
+      rows: [
+        {
+          id: MENU_ACTIONS.HUB_PAY,
+          title: t(lang, "menuHubPay"),
+          description: t(lang, "menuDescHubPay"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionPlan"),
+      rows: [
+        {
+          id: MENU_ACTIONS.HUB_PLAN,
+          title: t(lang, "menuHubPlan"),
+          description: t(lang, "menuDescHubPlan"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionTrack"),
+      rows: [
+        {
+          id: MENU_ACTIONS.HUB_TRACK,
+          title: t(lang, "menuHubTrack"),
+          description: t(lang, "menuDescHubTrack"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionWallet"),
+      rows: [
+        {
+          id: MENU_ACTIONS.FUND_WALLET,
+          title: t(lang, "fundWallet"),
+          description: t(lang, "menuDescFund"),
+        },
+        {
+          id: MENU_ACTIONS.VERIFY_ACCOUNT,
+          title: t(lang, "verifyAccount"),
+          description: t(lang, "menuDescVerify"),
+        },
+        {
+          id: MENU_ACTIONS.HELP,
+          title: t(lang, "help"),
+          description: t(lang, "menuDescHelp"),
+        },
+      ],
+    },
+  ]);
+}
+
+export async function sendPayHubMenu(phone: string, user: User) {
+  const lang = langOf(user);
+  await sendList(phone, t(lang, "menuHubPayTitle"), t(lang, "getStarted"), [
+    { title: t(lang, "menuSectionBills"), rows: billPayRows(lang) },
+    { title: t(lang, "menuSectionMorePay"), rows: morePayRows(lang) },
+  ]);
+}
+
+export async function sendPlanHubMenu(phone: string, user: User) {
+  const lang = langOf(user);
+  await sendList(phone, t(lang, "menuHubPlanTitle"), t(lang, "getStarted"), [
+    {
+      title: t(lang, "menuSectionPlan"),
+      rows: [
+        {
+          id: MENU_ACTIONS.BUDGET_PLANNER,
+          title: t(lang, "budgetPlanner"),
+          description: t(lang, "menuDescBudget"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_VIEW,
+          title: t(lang, "budgetViewAction"),
+          description: t(lang, "menuDescSpending"),
+        },
+        {
+          id: MENU_ACTIONS.BACK_TO_MENU,
+          title: t(lang, "backToMenu"),
+          description: t(lang, "menuDescMainMenu"),
+        },
+      ],
+    },
+  ]);
+}
+
+export async function sendTrackHubMenu(phone: string, user: User) {
+  const lang = langOf(user);
+  await sendList(phone, t(lang, "menuHubTrackTitle"), t(lang, "getStarted"), [
+    {
+      title: t(lang, "menuSectionTrack"),
+      rows: [
+        {
+          id: MENU_ACTIONS.MY_SPENDING,
+          title: t(lang, "mySpending"),
+          description: t(lang, "menuDescSpending"),
+        },
+        {
+          id: MENU_ACTIONS.HISTORY,
+          title: t(lang, "history"),
+          description: t(lang, "menuDescHistory"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_VIEW,
+          title: t(lang, "budgetViewAction"),
+          description: t(lang, "menuDescBudget"),
+        },
+        {
+          id: MENU_ACTIONS.BACK_TO_MENU,
+          title: t(lang, "backToMenu"),
+          description: t(lang, "menuDescMainMenu"),
+        },
+      ],
     },
   ]);
 }
@@ -200,6 +288,19 @@ export async function routeMenuAction(
 ): Promise<boolean> {
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
+
+  if (input === MENU_ACTIONS.HUB_PAY || inputMatchesIntent(input, "pay")) {
+    await sendPayHubMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.HUB_PLAN || inputMatchesIntent(input, "plan")) {
+    await sendPlanHubMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.HUB_TRACK || inputMatchesIntent(input, "track")) {
+    await sendTrackHubMenu(phone, user);
+    return true;
+  }
 
   if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
     await handlers.startSellAirtimeFlow(phone, user, sessionId);

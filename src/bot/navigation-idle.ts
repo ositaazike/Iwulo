@@ -26,6 +26,8 @@ const ACTIVE_FLOW_STATES: ConversationState[] = [
   ConversationState.KYC_SELECT_BANK,
   ConversationState.KYC_ENTER_ACCOUNT,
   ConversationState.BUDGET_MENU,
+  ConversationState.BUDGET_SELECT_TIER,
+  ConversationState.BUDGET_ENTER_INCOME,
   ConversationState.BUDGET_ENTER_AMOUNT,
   ConversationState.BUDGET_CONFIRM,
   ConversationState.BUDGET_HOUSEHOLD_NAME,

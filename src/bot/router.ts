@@ -118,7 +118,9 @@ import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import {
   handleBudgetConfirm,
   handleBudgetEnterAmount,
+  handleBudgetEnterIncome,
   handleBudgetMenu,
+  handleBudgetSelectTier,
   startBudgetFlow,
 } from "./budget-router.js";
 import { canFundWallet } from "../services/kyc.js";
@@ -648,6 +650,16 @@ async function handleReviewOrder(
 
     await sendText(phone, t(lang, "processing"));
     await fulfillOrder(user.id, phone, reference, txType);
+    const { formatBudgetExpenseLogged } = await import("../services/budget.js");
+    const expenseNote = await formatBudgetExpenseLogged(
+      user.id,
+      context.productType,
+      context.amountKobo ?? 0,
+      lang
+    );
+    if (expenseNote) {
+      await sendText(phone, expenseNote);
+    }
     await resetSession(sessionId);
 
     const updatedUser = await getOrCreateUser(phone);
@@ -1081,6 +1093,12 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.BUDGET_MENU:
         await handleBudgetMenu(phone, user, session.id, msg);
+        break;
+      case ConversationState.BUDGET_SELECT_TIER:
+        await handleBudgetSelectTier(phone, user, session.id, msg);
+        break;
+      case ConversationState.BUDGET_ENTER_INCOME:
+        await handleBudgetEnterIncome(phone, user, session.id, msg, context);
         break;
       case ConversationState.BUDGET_ENTER_AMOUNT:
         await handleBudgetEnterAmount(phone, user, session.id, msg, context);
