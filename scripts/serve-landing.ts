@@ -12,7 +12,7 @@ const port = Number(process.env.PORT ?? 4173);
 const host = "127.0.0.1";
 const siteDir = join(fileURLToPath(import.meta.url), "../../public");
 const landingPath = join(fileURLToPath(import.meta.url), "../../api/landing.html");
-const loginPath = join(fileURLToPath(import.meta.url), "../../api/login.html");
+const loginPath = join(fileURLToPath(import.meta.url), "../../api/templates/login.html");
 
 const mime: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

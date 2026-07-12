@@ -12,7 +12,7 @@ let cachedLoginHtml: string | null = null;
 
 async function loadLoginHtml(): Promise<string> {
   if (!cachedLoginHtml) {
-    cachedLoginHtml = await readFile(join(apiDir, "login.html"), "utf8");
+    cachedLoginHtml = await readFile(join(apiDir, "templates/login.html"), "utf8");
   }
   return cachedLoginHtml;
 }

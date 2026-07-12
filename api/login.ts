@@ -8,7 +8,7 @@ import {
   resolveLandingWhatsAppDigitsFromApi,
 } from "../src/config/landing-whatsapp.js";
 
-const loginPath = join(dirname(fileURLToPath(import.meta.url)), "login.html");
+const loginPath = join(dirname(fileURLToPath(import.meta.url)), "templates/login.html");
 
 async function whatsAppDigitsForLogin(): Promise<string> {
   return (
