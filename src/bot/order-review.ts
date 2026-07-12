@@ -95,7 +95,7 @@ export async function showReviewOrder(
     reviewText += t(lang, "canPayFromWallet");
     await sendButtons(phone, reviewText, [
       { id: MENU_ACTIONS.PAY_WALLET, title: t(lang, "payFromWallet") },
-      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
+      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payNow") },
       { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
     ]);
   } else {

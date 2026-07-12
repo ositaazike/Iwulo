@@ -37,11 +37,12 @@ function payerEmail(reference: string): string {
   return brandEmail(`payer+${reference.toLowerCase()}`);
 }
 
-function collectionMetadata(seller: User): Record<string, unknown> {
+function collectionMetadata(seller: User, source?: string): Record<string, unknown> {
   return {
     type: "collection",
     merchant_phone: seller.phone,
     merchant_user_id: seller.id,
+    ...(source ? { source } : {}),
   };
 }
 
@@ -116,7 +117,10 @@ export async function createCollectionInvoice(
   }
 
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
-  const metadata = collectionMetadata(seller);
+  const metadata = collectionMetadata(
+    seller,
+    note === "merchant_pos" ? "merchant_pos" : undefined
+  );
   const provider = getPaymentProvider();
 
   // Monnify: checkout-URL QR only. Paystack: native Visa QR when available.

@@ -113,11 +113,12 @@ export async function generatePosCardPng(profile: MerchantPosProfile): Promise<B
 <svg width="${cardWidth}" height="${textHeight}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#ffffff"/>
   <text x="50%" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#096cf2">iwulo POS</text>
-  <text x="50%" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#64748b">Scan QR or transfer to account below</text>
-  <text x="50%" y="104" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#0d1117">${escapeSvg(profile.bankName)}</text>
-  <text x="50%" y="136" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#041528">${escapeSvg(profile.accountNumber)}</text>
-  <text x="50%" y="164" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#334155">${escapeSvg(profile.accountName)}</text>
-  <text x="50%" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#03c678">Pay any amount · Powered by iwulo</text>
+  <text x="50%" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#64748b">Scan to pay contactlessly</text>
+  <text x="50%" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#03c678">Card · USSD · bank — no ATM</text>
+  <text x="50%" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#0d1117">${escapeSvg(profile.bankName)}</text>
+  <text x="50%" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#041528">${escapeSvg(profile.accountNumber)}</text>
+  <text x="50%" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">${escapeSvg(profile.accountName)}</text>
+  <text x="50%" y="198" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Or transfer to account above</text>
 </svg>`;
 
   const textBuffer = await sharp(Buffer.from(svg)).png().toBuffer();

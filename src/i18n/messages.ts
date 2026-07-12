@@ -216,6 +216,7 @@ export type MessageKey =
   | "payNow"
   | "payLinkTitle"
   | "payLinkBody"
+  | "payLinkQrCaption"
   | "walletFirstHint"
   | "mySpending"
   | "spendingSummary"
@@ -619,9 +620,9 @@ const en: Catalog = {
   onboardingWelcomeGeneric:
     "Welcome to *iwulo*.\n\nYour money assistant on WhatsApp:\n• *Pay* — bills & services\n• *Plan* — monthly budget\n• *Track* — spending & history\n\n_{voiceTip}_",
   onboardingWelcomeBusiness:
-    "Hello *{name}*! Welcome to *iwulo Business*.\n\n• *Collect* — POS QR + bank account\n• *Pay* — bills & services for your shop\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+    "Hello *{name}*! Welcome to *iwulo Business*.\n\n• *Collect* — contactless POS QR\n• *Pay* — bills & services for your shop\n• *Track* — payments & wallet\n\n_{voiceTip}_",
   onboardingWelcomeBusinessGeneric:
-    "Welcome to *iwulo Business*.\n\n• *Collect* — POS QR + bank account\n• *Pay* — bills & services\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+    "Welcome to *iwulo Business*.\n\n• *Collect* — contactless POS QR\n• *Pay* — bills & services\n• *Track* — payments & wallet\n\n_{voiceTip}_",
   onboardingAccountTypeTitle: "Choose account type",
   onboardingAccountTypeBody:
     "How will you use iwulo?\n\n*Personal* — pay bills, airtime, budget\n*Business* — collect payments & POS",
@@ -635,9 +636,9 @@ const en: Catalog = {
   openBusinessAccount: "Open business account",
   menuDescOpenBusiness: "Collect payments & POS",
   openBusinessAccountBody:
-    "*Open a business account*\n\nGet a POS QR + bank account to collect payments from customers. Your wallet stays the same — business tools unlock after verification.",
+    "*Open a business account*\n\nAccept contactless payments — no POS machine needed. Get a scannable QR; customers pay with card, USSD, or bank on their phone.",
   openBusinessAccountConfirm: "Yes, open business",
-  businessAccountOpened: "Your *business account* is active. Tap *Collect payment* to get your POS card.",
+  businessAccountOpened: "Your *business account* is active. Tap *Collect payment* to get your contactless POS QR.",
   businessAccountAlreadyOpen: "You already have a business account. Tap *Collect payment* to get paid.",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
@@ -697,17 +698,20 @@ const en: Catalog = {
   minimumAmount: "Minimum amount is ₦100. Please enter a valid amount.",
   orderSummary: "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
   payFromWallet: "Pay from Wallet",
-  payWithLink: "Card / USSD",
-  payNow: "Pay Now",
+  payWithLink: "Scan & pay",
+  payNow: "Scan & pay",
   payLinkTitle: "*Pay {amount}*",
   payLinkBody:
-    "Tap the link below to pay with card, USSD, or bank — right from your phone:\n\n{url}\n\nYour order delivers automatically once payment confirms.",
+    "Tap the link below to pay contactlessly — card, USSD, or bank on your phone:\n\n{url}\n\nYour order delivers automatically once payment confirms.",
+  payLinkQrCaption:
+    "Scan this QR with your camera or bank app — pay contactlessly with card, USSD, or bank. No ATM needed.",
   payTransfer: "Bank Transfer",
   payViaTransfer: "Pay via Transfer",
-  fundWalletFirst: "Fund Wallet",
-  canPayFromWallet: "\n\nPay instantly from wallet, or use the secure Paystack link.",
-  insufficientWallet: "\n\nWallet balance is low. Pay now with card/USSD, or fund your wallet for one-tap checkout.",
-  walletFirstHint: "Fund your wallet for one-tap checkout.",
+  fundWalletFirst: "Fund wallet",
+  canPayFromWallet: "\n\nPay instantly from wallet, or *scan & pay* contactlessly.",
+  insufficientWallet:
+    "\n\n*Scan & pay* contactlessly with card, USSD, or bank — no ATM needed. Or fund your wallet for one-tap checkout.",
+  walletFirstHint: "Fund your wallet for one-tap checkout after the first contactless pay.",
   choosePayment: "Please choose a payment method.",
   processing: "Processing your electricity purchase...",
   waitingTransfer:
@@ -716,7 +720,7 @@ const en: Catalog = {
   cancelled: "Cancelled.",
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*iwulo*\n\n• *Fund Wallet* — creates your personal account automatically\n• *Open business account* — menu → Wallet (collect payments & POS)\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Electricity* — token or bill\n\nType *menu* anytime · *help* for this guide",
+    "*iwulo*\n\n• *Scan & pay* — contactless checkout with card, USSD, or bank (no ATM)\n• *Fund Wallet* — optional one-tap balance for repeat buys\n• *Open business account* — contactless POS QR for your shop\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Electricity* — token or bill\n\nType *menu* anytime · *help* for this guide",
   balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
@@ -986,7 +990,7 @@ const en: Catalog = {
     "You're already verified ✅\n\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
   kycCancelled: "Verification cancelled.",
   kycRequiredForWallet:
-    "Verify your account before funding your wallet. You can still pay per order with *Pay Now* at checkout.\n\nTap *Verify Account* to start — takes about 2 minutes.",
+    "Verify your account before funding your wallet. You can still *scan & pay* contactlessly at checkout — no verification needed.\n\nTap *Verify Account* to start — takes about 2 minutes.",
   kycWalletLimitReached:
     "This deposit would exceed your wallet limit of *{limit}*. Complete bank verification for a higher limit, or spend from your current balance first.",
   kycStatusNone:
@@ -1073,12 +1077,12 @@ const en: Catalog = {
   airtimeSellPaidBank: "Paid *{payout}* to bank · Ref {ref}",
   airtimeSellBankFailedWallet: "Bank failed — *{payout}* added to wallet · Ref {ref}",
   collectPayment: "Collect payment",
-  menuDescCollect: "Print QR + account to get paid",
+  menuDescCollect: "Contactless POS QR",
   collectEnterAmount: "*Collect payment*\n\nHow much should the customer pay? Pick an amount or type e.g. *5000*.",
   collectCustomAmountHint: "Type the amount in Naira (e.g. *3500*). Minimum ₦100.",
   collectInvalidAmount: "Invalid amount. Enter at least *₦100*, or pick from the list.",
   collectMinAmount: "Minimum collection is *{min}*.",
-  collectQrCaption: "*{amount}* · Ref {ref}\n\nCustomer scans with their bank app. Expires in 30 min.",
+  collectQrCaption: "*{amount}* · Ref {ref}\n\nCustomer scans to pay contactlessly — card, USSD, or bank. Expires in 30 min.",
   collectCheckoutFallback: "Or pay here:\n{url}",
   collectImageFallback: "Tap the payment link below if the QR image did not appear.",
   collectShareHint: "Show this QR to your customer. You'll get a receipt when they pay.",
@@ -1086,9 +1090,10 @@ const en: Catalog = {
   collectCancelInvoice: "Cancel invoice",
   collectKycRequired: "Verify your account first to receive payments into your wallet.",
   collectPosTitle: "*Your POS is ready* 📱",
-  collectPosCaption: "Print this card and display it at your shop. Customers scan the QR or copy your account number.",
+  collectPosCaption:
+    "Print this card at your shop. Customers scan the QR to pay contactlessly — card, USSD, or bank on their phone.",
   collectPosAccount: "*{bank}*\nAccount: *{account}*\nName: {name}",
-  collectPrintHint: "Any amount paid credits your iwulo wallet automatically.",
+  collectPrintHint: "Contactless payments credit your iwulo wallet automatically. Bank transfer fallback is on the card.",
   collectResendCard: "Send again",
   collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
   collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",

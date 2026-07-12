@@ -28,6 +28,7 @@ import {
   sendText,
   type InboundMessage,
 } from "../services/whatsapp.js";
+import { deliverContactlessCheckout } from "../services/contactless-pay.js";
 import {
   formatNaira,
   generateReference,
@@ -738,11 +739,12 @@ async function initiatePaymentLink(
         },
       });
 
-      await sendText(
+      await deliverContactlessCheckout(
         phone,
-        `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
-          url: init.checkoutUrl,
-        })}`
+        lang,
+        context.amountKobo!,
+        reference,
+        init.checkoutUrl
       );
     } catch (err) {
       console.error("Supermarket payment link init failed:", err);
@@ -784,11 +786,12 @@ async function initiatePaymentLink(
       },
     });
 
-    await sendText(
+    await deliverContactlessCheckout(
       phone,
-      `${t(lang, "payLinkTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payLinkBody", {
-        url: init.checkoutUrl,
-      })}`
+      lang,
+      context.amountKobo!,
+      reference,
+      init.checkoutUrl
     );
   } catch (err) {
     console.error("Payment link init failed, falling back to transfer:", err);
