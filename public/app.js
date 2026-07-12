@@ -3,38 +3,63 @@
   const navToggle = document.getElementById("nav-toggle");
   const navMobile = document.getElementById("nav-mobile");
   const sticky = document.getElementById("sticky-cta");
-  const hero = document.querySelector(".hero-copy");
+  const hero = document.querySelector(".hero-media-copy");
 
   const WA_COPY = {
     en: {
       welcome:
-        "Hello! 👋<br /><br />Welcome to <strong>iwulo</strong> ⚡<br /><br />Pay electricity, buy airtime, or get data — all on WhatsApp.<br /><br />Wallet balance: <strong>₦12,500</strong>",
-      listTitle: "Buy Services",
-      user: "Buy electricity",
+        "Hello! 👋<br /><br /><strong>iwulo</strong> — your money assistant on WhatsApp.<br /><br />💳 Wallet · <strong>₦12,500</strong>",
+      listTitle: "What would you like to do?",
+      rows: [
+        ["💸", "Pay a bill", "Light, airtime, data & more"],
+        ["📊", "Plan my money", "Budget & savings"],
+        ["📈", "Track spending", "History & totals"],
+      ],
+      user: "Pay a bill",
     },
     yo: {
       welcome:
-        "Pẹlẹ o! 👋<br /><br />Kaabo si <strong>iwulo</strong> ⚡<br /><br />Sanwo iná, ra airtime, tàbí ra data — gbogbo rẹ̀ lórí WhatsApp.<br /><br />Iye owó wallet: <strong>₦12,500</strong>",
-      listTitle: "Àwọn Iṣẹ́",
-      user: "Ra iná",
+        "Pẹlẹ o! 👋<br /><br /><strong>iwulo</strong> — olùrànlọwọ owó rẹ lórí WhatsApp.<br /><br />💳 Wallet · <strong>₦12,500</strong>",
+      listTitle: "Kí ni o fẹ́ ṣe?",
+      rows: [
+        ["💸", "Sanwo", "Iná, airtime, data & bẹ́ẹ̀ bẹ́ẹ̀"],
+        ["📊", "Plan owó", "Budget & savings"],
+        ["📈", "Wo iṣẹlẹ", "History & totals"],
+      ],
+      user: "Sanwo",
     },
     ig: {
       welcome:
-        "Ndewo! 👋<br /><br />Nnọọ na <strong>iwulo</strong> ⚡<br /><br />Kwụọ ụgwọ ọkụ, zụta airtime, ma ọ bụ data — niile na WhatsApp.<br /><br />Ego wallet: <strong>₦12,500</strong>",
-      listTitle: "Ọrụ Ụgwọ",
-      user: "Zụta ọkụ",
+        "Ndewo! 👋<br /><br /><strong>iwulo</strong> — onye enyemaka ego gị na WhatsApp.<br /><br />💳 Wallet · <strong>₦12,500</strong>",
+      listTitle: "Kedu ihe ị chọrọ?",
+      rows: [
+        ["💸", "Kwụọ ụgwọ", "Ọkụ, airtime, data & ndị ọzọ"],
+        ["📊", "Plan ego", "Budget & savings"],
+        ["📈", "Lelee mmefu", "History & totals"],
+      ],
+      user: "Kwụọ ụgwọ",
     },
     ha: {
       welcome:
-        "Sannu! 👋<br /><br />Barka da zuwa <strong>iwulo</strong> ⚡<br /><br />Biya wutar lantarki, sayi airtime, ko data — duka a WhatsApp.<br /><br />Ma'auni na wallet: <strong>₦12,500</strong>",
-      listTitle: "Sayi Sabis",
-      user: "Sayi wuta",
+        "Sannu! 👋<br /><br /><strong>iwulo</strong> — mataimakin kuɗi a WhatsApp.<br /><br />💳 Wallet · <strong>₦12,500</strong>",
+      listTitle: "Me kuke so?",
+      rows: [
+        ["💸", "Biya", "Wuta, airtime, data & sauran"],
+        ["📊", "Plan kuɗi", "Budget & savings"],
+        ["📈", "Bi sawan kuɗi", "History & totals"],
+      ],
+      user: "Biya",
     },
     pcm: {
       welcome:
-        "How far! 👋<br /><br />Welcome to <strong>iwulo</strong> ⚡<br /><br />Pay NEPA bill, buy airtime, or get data — all for WhatsApp.<br /><br />Wallet balance: <strong>₦12,500</strong>",
-      listTitle: "Buy Services",
-      user: "Buy light",
+        "How far! 👋<br /><br /><strong>iwulo</strong> — your money assistant for WhatsApp.<br /><br />💳 Wallet · <strong>₦12,500</strong>",
+      listTitle: "Wetin you wan do?",
+      rows: [
+        ["💸", "Pay bill", "Light, airtime, data & more"],
+        ["📊", "Plan money", "Budget & savings"],
+        ["📈", "Track spend", "History & totals"],
+      ],
+      user: "Pay bill",
     },
   };
 
@@ -59,11 +84,19 @@
     const copy = WA_COPY[lang] || WA_COPY.en;
     const welcome = document.getElementById("wa-welcome-msg");
     const listHeader = document.querySelector(".wa-list-header");
+    const listMsg = document.querySelector(".wa-list-msg");
     const userBubble = document.querySelector(".wa-bubble-out");
     if (welcome) {
       welcome.innerHTML = `${copy.welcome}<span class="wa-time">9:41</span>`;
     }
     if (listHeader) listHeader.textContent = copy.listTitle;
+    if (listMsg && copy.rows) {
+      const rows = listMsg.querySelectorAll(".wa-list-row");
+      copy.rows.forEach((row, i) => {
+        if (!rows[i]) return;
+        rows[i].innerHTML = `<span>${row[0]}</span> ${row[1]} <small>${row[2]}</small>`;
+      });
+    }
     if (userBubble) {
       userBubble.innerHTML = `${copy.user}<span class="wa-time">9:42 <span class="wa-ticks">✓✓</span></span>`;
     }
@@ -82,7 +115,10 @@
   });
 
   if (nav) {
-    const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 20);
+    const onScroll = () => {
+      const scrolled = window.scrollY > 48;
+      nav.classList.toggle("scrolled", scrolled);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
