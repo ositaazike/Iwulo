@@ -1,9 +1,9 @@
-src/
-dist/
-prisma/
-scripts/
-flows/
-docs/
-agent-tools/
-.cursor/
+/src/
+/dist/
+/prisma/
+/scripts/
+/flows/
+/docs/
+/agent-tools/
+/.cursor/
 *.log
