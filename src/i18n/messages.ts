@@ -565,7 +565,7 @@ const en: Catalog = {
   menuHubPayTitle: "*Pay & send*\n\nChoose what to pay for:",
   menuHubPlanTitle: "*Plan my money*\n\nBuild a simple monthly plan:",
   menuHubTrackTitle: "*Track spending*\n\nSee where your money went:",
-  hubChoiceAck: "✓ You selected *{choice}*",
+  hubChoiceAck: "*{choice}*",
   menuSectionBills: "Popular bills",
   menuSectionMorePay: "More services",
   budgetCategoryLineV2: "{row}",

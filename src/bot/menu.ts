@@ -30,7 +30,6 @@ async function ackHubChoice(phone: string, lang: Language, choiceKey: MessageKey
   await sendText(phone, t(lang, "hubChoiceAck", { choice: t(lang, choiceKey) }));
 }
 
-/** Visible confirmation when a list/button menu item is tapped (matches Pay/Plan/Track hubs). */
 const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
   [MENU_ACTIONS.HUB_PAY]: "menuHubPay",
   [MENU_ACTIONS.HUB_PLAN]: "menuHubPlan",
@@ -365,20 +364,17 @@ export async function routeMenuAction(
   }
 
   if (input === MENU_ACTIONS.HUB_PAY || freeTextIntent(input, "pay")) {
-    if (input === MENU_ACTIONS.HUB_PAY) await ackMenuChoice(phone, lang, input);
-    else await ackHubChoice(phone, lang, "menuHubPay");
+    await ackMenuChoice(phone, lang, input);
     await sendPayHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.HUB_PLAN || freeTextIntent(input, "plan")) {
-    if (input === MENU_ACTIONS.HUB_PLAN) await ackMenuChoice(phone, lang, input);
-    else await ackHubChoice(phone, lang, "menuHubPlan");
+    await ackMenuChoice(phone, lang, input);
     await sendPlanHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.HUB_TRACK || freeTextIntent(input, "track")) {
-    if (input === MENU_ACTIONS.HUB_TRACK) await ackMenuChoice(phone, lang, input);
-    else await ackHubChoice(phone, lang, "menuHubTrack");
+    await ackMenuChoice(phone, lang, input);
     await sendTrackHubMenu(phone, user);
     return true;
   }
