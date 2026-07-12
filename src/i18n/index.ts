@@ -126,6 +126,18 @@ export const INTENT_KEYWORDS: Record<string, string[]> = {
   main_menu: ["main menu", "menu", "start over", "restart", "home", "padà", "padà sí", "main"],
   more: ["more options", "more option", "awọn yòókù"],
   support: ["support", "help me", "taimako", "enyemaka", "ìrànlọ́wọ́"],
+  login: ["login", "log in", "sign in", "signin"],
+  signup: [
+    "sign up",
+    "signup",
+    "register",
+    "create account",
+    "open account",
+    "new account",
+    "join iwulo",
+    "get started",
+    "start iwulo",
+  ],
   services: [
     "services",
     "buy services",

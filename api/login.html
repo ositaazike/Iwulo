@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Log in — iwulo</title>
+    <meta name="description" content="Log in to iwulo on WhatsApp as a personal or business account." />
+    <meta name="theme-color" content="#041528" />
+    <link rel="icon" type="image/png" href="/iwulo-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page" data-wa-number="{{WHATSAPP_NUMBER}}" data-wa-configured="{{WHATSAPP_CONFIGURED}}">
+    <nav class="site-nav site-nav--media login-nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="/" class="logo logo-nav">
+          <img class="logo-mark" src="/iwulo-logo.png" alt="iwulo logo" />
+          iwulo
+        </a>
+        <div class="nav-actions">
+          <a class="btn btn-media-outline" href="/#faq">Help</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="login-main">
+      <div class="container login-shell">
+        <div class="login-card">
+          <p class="login-eyebrow">WhatsApp login</p>
+          <h1 class="login-title">How will you use iwulo?</h1>
+          <p class="login-lead">Choose an account type, then continue on WhatsApp. No password — your phone number is your login.</p>
+
+          <div class="login-config-error" id="login-config-error" hidden>
+            WhatsApp is not configured for this environment. Set <code>LANDING_WHATSAPP_NUMBER</code> in
+            <code>.env</code>, or ensure <code>WHATSAPP_TOKEN</code> and
+            <code>WHATSAPP_PHONE_NUMBER_ID</code> are set for auto-detection.
+          </div>
+
+          <div class="login-steps" aria-live="polite">
+            <section class="login-step login-step--active" id="step-type" aria-labelledby="step-type-heading">
+              <h2 id="step-type-heading" class="login-step-title">1. Account type</h2>
+              <div class="login-type-grid" role="list">
+                <button type="button" class="login-type-card" data-type="personal" aria-pressed="false">
+                  <span class="login-type-icon" aria-hidden="true">👤</span>
+                  <span class="login-type-label">Personal</span>
+                  <span class="login-type-desc">Pay bills, buy airtime & data, plan your month</span>
+                </button>
+                <button type="button" class="login-type-card" data-type="business" aria-pressed="false">
+                  <span class="login-type-icon" aria-hidden="true">🏪</span>
+                  <span class="login-type-label">Business</span>
+                  <span class="login-type-desc">Collect payments, POS QR + bank account, wallet</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="login-step" id="step-phone" aria-labelledby="step-phone-heading" hidden>
+              <h2 id="step-phone-heading" class="login-step-title">2. Phone number</h2>
+              <p class="login-step-hint">We’ll open WhatsApp with your account type. Use the same number you’ll chat from.</p>
+              <label class="login-field" for="login-phone">
+                <span class="login-field-label">Mobile number</span>
+                <input
+                  id="login-phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  placeholder="0801 234 5678"
+                  required
+                />
+              </label>
+              <p class="login-field-error" id="login-phone-error" hidden>Enter a valid Nigerian mobile number.</p>
+            </section>
+
+            <section class="login-step" id="step-whatsapp" aria-labelledby="step-whatsapp-heading" hidden>
+              <h2 id="step-whatsapp-heading" class="login-step-title">3. Continue on WhatsApp</h2>
+              <div class="login-summary" id="login-summary"></div>
+              <a class="btn btn-media-cta btn-lg btn-block login-wa-btn" id="login-wa-link" href="#" rel="noopener noreferrer">
+                Open WhatsApp
+              </a>
+              <p class="login-footnote">Send the pre-filled message to finish login. First time? You’ll complete a short setup in chat.</p>
+            </section>
+          </div>
+
+          <div class="login-actions">
+            <button type="button" class="btn btn-media-outline" id="login-back" hidden>Back</button>
+            <button type="button" class="btn btn-media-cta" id="login-next" disabled>Continue</button>
+          </div>
+        </div>
+
+        <aside class="login-aside" aria-label="Why WhatsApp login">
+          <h2>Why WhatsApp?</h2>
+          <ul>
+            <li>No app download — chat is your dashboard</li>
+            <li>Secure wallet funding via licensed partners</li>
+            <li>Switch account type anytime from Help in chat</li>
+          </ul>
+        </aside>
+      </div>
+    </main>
+
+    <script src="/login.js" defer></script>
+  </body>
+</html>

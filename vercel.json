@@ -1,7 +1,7 @@
 {
   "framework": null,
-  "buildCommand": "",
-  "installCommand": "npm install",
+  "buildCommand": "npm run build:web",
+  "installCommand": "npm install && npm install --prefix web",
   "redirects": [
     { "source": "/landing", "destination": "/", "permanent": true },
     { "source": "/landing/", "destination": "/", "permanent": true },
@@ -9,6 +9,7 @@
   ],
   "rewrites": [
     { "source": "/", "destination": "/api" },
+    { "source": "/login", "destination": "/api/login" },
     { "source": "/legal/:slug", "destination": "/api/legal/:slug" }
   ]
 }

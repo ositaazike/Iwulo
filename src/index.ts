@@ -8,6 +8,8 @@ import { registerMonnifyWebhook } from "./webhooks/monnify.js";
 import { registerQuidaxWebhook } from "./webhooks/quidax.js";
 import { registerLegalRoutes } from "./routes/legal.js";
 import { registerCollectionQrRoutes } from "./routes/collection-qr.js";
+import { registerMerchantPosRoutes } from "./routes/merchant-pos.js";
+import { registerLoginRoutes } from "./routes/login.js";
 import { registerLandingRoutes } from "./routes/landing.js";
 import { registerSupermarketApiRoutes } from "./routes/supermarket-api.js";
 import { registerSupermarketPickupRoutes } from "./routes/supermarket-pickup.js";
@@ -47,7 +49,9 @@ async function start() {
   await registerQuidaxWebhook(app);
   await registerLegalRoutes(app);
   await registerCollectionQrRoutes(app);
+  await registerMerchantPosRoutes(app);
   await registerLandingRoutes(app);
+  await registerLoginRoutes(app);
   await registerSupermarketApiRoutes(app);
   await registerSupermarketPickupRoutes(app);
 

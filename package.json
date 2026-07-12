@@ -32,7 +32,9 @@
     "test:monnify": "tsx scripts/test-monnify.ts",
     "publish:electricity-flow": "tsx scripts/publish-electricity-flow.ts",
     "import:supermarket": "tsx scripts/import-supermarket-inventory.ts",
-    "serve:landing": "tsx scripts/serve-landing.ts"
+    "serve:landing": "tsx --env-file=.env scripts/serve-landing.ts",
+    "dev:web": "npm run dev --prefix web",
+    "build:web": "npm run build --prefix web"
   },
   "keywords": [
     "whatsapp",
@@ -49,6 +51,7 @@
     "fastify": "^5.3.3",
     "fastify-raw-body": "^5.0.0",
     "qrcode": "^1.5.4",
+    "sharp": "^0.34.2",
     "zod": "^3.25.56"
   },
   "devDependencies": {

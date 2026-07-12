@@ -7,6 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum AccountType {
+  PERSONAL
+  BUSINESS
+}
+
 enum ConversationState {
   IDLE
   SELECT_DISCO
@@ -124,6 +129,7 @@ enum ShipmentJobStatus {
 model User {
   id                   String                @id @default(cuid())
   phone                String                @unique
+  accountType          AccountType?
   language             String                @default("en")
   displayName          String?
   paystackCustomerCode     String?
@@ -131,6 +137,7 @@ model User {
   dvaBankName              String?
   dvaProvider              String?               @default("paystack")
   monnifyAccountReference  String?
+  merchantPosCode          String?               @unique
   walletBalanceKobo    Int                   @default(0)
   kycStatus            KycStatus             @default(NONE)
   kycVerifiedAt        DateTime?

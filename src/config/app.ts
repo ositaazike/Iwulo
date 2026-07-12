@@ -24,3 +24,11 @@ export function privacyUrl(): string {
 export function collectionQrUrl(reference: string): string {
   return `${publicBaseUrl()}/pay/qr/${encodeURIComponent(reference)}`;
 }
+
+export function merchantPosPayUrl(code: string): string {
+  return `${publicBaseUrl()}/pay/pos/${encodeURIComponent(code.toUpperCase())}`;
+}
+
+export function merchantPosCardUrl(code: string): string {
+  return `${publicBaseUrl()}/pay/pos/${encodeURIComponent(code.toUpperCase())}/card.png`;
+}

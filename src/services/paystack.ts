@@ -172,6 +172,9 @@ export interface PaystackWebhookEvent {
     customer?: { email: string };
     metadata?: Record<string, unknown>;
     transfer_code?: string;
+    authorization?: { account_number?: string };
+    dedicated_account?: { account_number?: string };
+    account_number?: string;
   };
 }
 

@@ -1,23 +1,24 @@
-import { env } from "./env.js";
-
-/** E.164 digits only, e.g. 2348012345678 */
-function normalizeWaDigits(raw: string): string {
-  return raw.replace(/\D/g, "");
-}
+import type { LoginAccountKind } from "../services/account-type.js";
+import {
+  buildLandingWhatsAppUrl,
+  resolveLandingWhatsAppDigits,
+  resolveLandingWhatsAppDigitsWithFallback,
+} from "./landing-whatsapp.js";
 
 /**
  * Deep link for landing page CTAs.
- * Set LANDING_WHATSAPP_NUMBER (e.g. 2348012345678) in production.
+ * Set LANDING_WHATSAPP_NUMBER or LANDING_WHATSAPP_URL in production.
  */
-export function landingWhatsAppUrl(): string {
-  const raw = env.LANDING_WHATSAPP_NUMBER?.trim();
-  if (!raw) {
-    return "#how-it-works";
-  }
-  const digits = normalizeWaDigits(raw);
-  if (!digits) {
-    return "#how-it-works";
-  }
-  const text = encodeURIComponent("Hi iwulo");
-  return `https://wa.me/${digits}?text=${text}`;
+export function landingWhatsAppUrl(options?: { accountType?: LoginAccountKind }): string {
+  return buildLandingWhatsAppUrl(process.env, options);
 }
+
+export function landingWhatsAppNumber(): string | null {
+  return resolveLandingWhatsAppDigits(process.env);
+}
+
+export async function landingWhatsAppNumberWithFallback(): Promise<string | null> {
+  return resolveLandingWhatsAppDigitsWithFallback(process.env);
+}
+
+export { resolveLandingWhatsAppDigitsWithFallback } from "./landing-whatsapp.js";

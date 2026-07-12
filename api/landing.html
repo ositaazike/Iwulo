@@ -32,6 +32,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/dock/dock.css" />
   </head>
   <body class="has-media-hero">
     <a class="skip-link" href="#top">Skip to content</a>
@@ -42,55 +43,39 @@
           <img class="logo-mark" src="/iwulo-logo.png" alt="iwulo logo" />
           iwulo
         </a>
-        <div class="nav-center">
+        <div class="nav-center nav-center--dock-hidden">
           <a href="#features">Features</a>
           <a href="#how-it-works">How it works</a>
           <a href="#security">Security</a>
           <a href="#faq">FAQ</a>
         </div>
         <div class="nav-actions">
-          <a class="btn btn-media-outline" href="#faq">Help</a>
+          <a class="btn btn-media-outline" href="/login">Log in</a>
           <a class="btn btn-media-cta" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Start on WhatsApp</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <button type="button" class="nav-toggle nav-toggle--dock-hidden" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" hidden>
             <span></span><span></span><span></span>
           </button>
         </div>
       </div>
-      <div class="nav-mobile" id="nav-mobile" hidden>
+      <div class="nav-mobile nav-mobile--dock-hidden" id="nav-mobile" hidden>
         <a href="#features">Features</a>
         <a href="#how-it-works">How it works</a>
         <a href="#security">Security</a>
         <a href="#faq">FAQ</a>
+        <a class="btn btn-media-outline btn-block" href="/login">Log in</a>
         <a class="btn btn-media-cta btn-block" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Start on WhatsApp</a>
       </div>
     </nav>
+
+    <div id="iwulo-dock-root" data-whatsapp-url="{{WHATSAPP_URL}}"></div>
 
     <header class="hero hero-media" id="top" role="banner" aria-label="Hero">
       <div class="hero-media-bg" aria-hidden="true"></div>
       <div class="hero-media-glow" aria-hidden="true"></div>
 
-      <div class="hero-float-icons" aria-hidden="true">
-        <div class="hero-float-icon" style="left: 8%; top: 22%">
-          <div class="hero-float-icon-ring">⚡</div>
-          <span>Light</span>
-        </div>
-        <div class="hero-float-icon" style="left: 12%; top: 62%">
-          <div class="hero-float-icon-ring">📱</div>
-          <span>Airtime</span>
-        </div>
-        <div class="hero-float-icon hero-float-icon--delay" style="left: 82%; top: 24%">
-          <div class="hero-float-icon-ring">📶</div>
-          <span>Data</span>
-        </div>
-        <div class="hero-float-icon hero-float-icon--delay2" style="left: 78%; top: 58%">
-          <div class="hero-float-icon-ring">💳</div>
-          <span>Wallet</span>
-        </div>
-      </div>
-
       <div class="container hero-media-inner">
-        <div class="hero-media-copy reveal">
-          <p class="hero-media-badge">iwulo · Nigeria</p>
+        <div class="hero-media-copy">
+          <p class="hero-media-badge"><span class="hero-live-dot" aria-hidden="true"></span> iwulo · Nigeria · WhatsApp</p>
 
           <h1>
             Your money assistant on
@@ -114,7 +99,7 @@
           </ul>
         </div>
 
-        <div class="hero-phone-wrap reveal">
+        <div class="hero-phone-wrap">
           <div class="hero-phone-stage">
             <div class="hero-lang-orbit" role="tablist" aria-label="Preview language">
               <button
@@ -251,8 +236,12 @@
           <div class="hero-brand-fade hero-brand-fade--left" aria-hidden="true"></div>
           <div class="hero-brand-fade hero-brand-fade--right" aria-hidden="true"></div>
           <div class="hero-brand-track">
-            <span>IKEDC</span><span>EKEDC</span><span>AEDC</span><span>PHED</span><span>MTN</span><span>Airtel</span><span>Glo</span><span>9mobile</span><span>Paystack</span><span>WAEC</span><span>JAMB</span>
-            <span>IKEDC</span><span>EKEDC</span><span>AEDC</span><span>PHED</span><span>MTN</span><span>Airtel</span><span>Glo</span><span>9mobile</span><span>Paystack</span><span>WAEC</span><span>JAMB</span>
+            <div class="hero-brand-set" aria-hidden="false">
+              <span>IKEDC</span><span>EKEDC</span><span>AEDC</span><span>PHED</span><span>MTN</span><span>Airtel</span><span>Glo</span><span>9mobile</span><span>Paystack</span><span>WAEC</span><span>JAMB</span>
+            </div>
+            <div class="hero-brand-set" aria-hidden="true">
+              <span>IKEDC</span><span>EKEDC</span><span>AEDC</span><span>PHED</span><span>MTN</span><span>Airtel</span><span>Glo</span><span>9mobile</span><span>Paystack</span><span>WAEC</span><span>JAMB</span>
+            </div>
           </div>
         </div>
       </div>
@@ -263,18 +252,22 @@
         <p class="trust-strip-kicker">Built for everyday Nigerian payments</p>
         <div class="trust-strip-grid">
           <div class="trust-stat">
+            <span class="trust-stat-icon" aria-hidden="true">⚡</span>
             <span class="trust-stat-value">11+</span>
             <span class="trust-stat-label">DISCOs supported</span>
           </div>
           <div class="trust-stat">
+            <span class="trust-stat-icon" aria-hidden="true">📱</span>
             <span class="trust-stat-value">4</span>
             <span class="trust-stat-label">Mobile networks</span>
           </div>
           <div class="trust-stat">
+            <span class="trust-stat-icon" aria-hidden="true">🌍</span>
             <span class="trust-stat-value">5</span>
             <span class="trust-stat-label">Languages</span>
           </div>
           <div class="trust-stat">
+            <span class="trust-stat-icon" aria-hidden="true">🔒</span>
             <span class="trust-stat-value">100%</span>
             <span class="trust-stat-label">Paystack secured</span>
           </div>
@@ -543,6 +536,7 @@
         </div>
         <div class="testimonials-grid">
           <article class="testimonial-card reveal">
+            <div class="testimonial-stars" aria-hidden="true">★★★★★</div>
             <p class="testimonial-quote">
               &ldquo;I used to copy tokens from SMS and lose them. Now my IKEDC token lands in WhatsApp and I forward it
               to my family group. Took less than a minute the first time.&rdquo;
@@ -556,6 +550,7 @@
             </div>
           </article>
           <article class="testimonial-card reveal">
+            <div class="testimonial-stars" aria-hidden="true">★★★★★</div>
             <p class="testimonial-quote">
               &ldquo;I sell airtime through iwulo and buy NEPA for my shop weekly. No extra app on my phone — just one
               WhatsApp contact.&rdquo;
@@ -666,10 +661,11 @@
       </div>
     </footer>
 
-    <div class="sticky-cta" id="sticky-cta">
+    <div class="sticky-cta sticky-cta--dock-hidden" id="sticky-cta" hidden>
       <a class="btn btn-primary btn-block" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Start on WhatsApp</a>
     </div>
 
+    <script type="module" src="/dock/dock.js"></script>
     <script src="/app.js" defer></script>
   </body>
 </html>

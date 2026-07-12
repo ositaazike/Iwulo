@@ -6,6 +6,7 @@ import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
 import { assistantHeader } from "./card-ui.js";
+import { isBusinessAccount } from "../services/account-type.js";
 import {
   isCryptoOfframpEnabled,
   isFlightsEnabled,
@@ -62,7 +63,8 @@ async function ackMenuChoice(phone: string, lang: Language, input: string) {
 export function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
-  return assistantHeader(name, balance, t(lang, "mainMenuTagline"));
+  const tagline = isBusinessAccount(user) ? t(lang, "mainMenuTaglineBusiness") : t(lang, "mainMenuTagline");
+  return assistantHeader(name, balance, tagline);
 }
 
 function billPayRows(lang: Language): WhatsAppListRow[] {
@@ -149,9 +151,77 @@ function morePayRows(lang: Language): WhatsAppListRow[] {
   return rows;
 }
 
+function walletMenuRows(lang: Language, user: User): WhatsAppListRow[] {
+  const rows: WhatsAppListRow[] = [];
+
+  if (!user.accountType) {
+    rows.push({
+      id: MENU_ACTIONS.CREATE_ACCOUNT,
+      title: t(lang, "createAccount"),
+      description: t(lang, "menuDescCreateAccount"),
+    });
+  }
+
+  rows.push(
+    {
+      id: MENU_ACTIONS.FUND_WALLET,
+      title: t(lang, "fundWallet"),
+      description: t(lang, "menuDescFund"),
+    },
+    {
+      id: MENU_ACTIONS.VERIFY_ACCOUNT,
+      title: t(lang, "verifyAccount"),
+      description: t(lang, "menuDescVerify"),
+    },
+    {
+      id: MENU_ACTIONS.HELP,
+      title: t(lang, "help"),
+      description: t(lang, "menuDescHelp"),
+    }
+  );
+
+  return rows;
+}
+
 /** Primary hub — Pay / Plan / Track + wallet shortcuts. */
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
+
+  if (isBusinessAccount(user)) {
+    await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
+      {
+        title: t(lang, "menuSectionBusiness"),
+        rows: [
+          {
+            id: MENU_ACTIONS.COLLECT_PAYMENT,
+            title: t(lang, "collectPayment"),
+            description: t(lang, "menuDescCollect"),
+          },
+          {
+            id: MENU_ACTIONS.HUB_PAY,
+            title: t(lang, "menuHubPay"),
+            description: t(lang, "menuDescHubPay"),
+          },
+        ],
+      },
+      {
+        title: t(lang, "menuSectionTrack"),
+        rows: [
+          {
+            id: MENU_ACTIONS.HUB_TRACK,
+            title: t(lang, "menuHubTrack"),
+            description: t(lang, "menuDescHubTrack"),
+          },
+        ],
+      },
+      {
+        title: t(lang, "menuSectionWallet"),
+        rows: walletMenuRows(lang, user),
+      },
+    ]);
+    return;
+  }
+
   await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
     {
       title: t(lang, "menuSectionPay"),
@@ -185,23 +255,7 @@ export async function sendMainMenuToUser(phone: string, user: User) {
     },
     {
       title: t(lang, "menuSectionWallet"),
-      rows: [
-        {
-          id: MENU_ACTIONS.FUND_WALLET,
-          title: t(lang, "fundWallet"),
-          description: t(lang, "menuDescFund"),
-        },
-        {
-          id: MENU_ACTIONS.VERIFY_ACCOUNT,
-          title: t(lang, "verifyAccount"),
-          description: t(lang, "menuDescVerify"),
-        },
-        {
-          id: MENU_ACTIONS.HELP,
-          title: t(lang, "help"),
-          description: t(lang, "menuDescHelp"),
-        },
-      ],
+      rows: walletMenuRows(lang, user),
     },
   ]);
 }
@@ -278,6 +332,11 @@ export async function sendSupportMenu(phone: string, user: User) {
       title: t(lang, "supportMenu"),
       rows: [
         {
+          id: MENU_ACTIONS.CREATE_ACCOUNT,
+          title: t(lang, "createAccount"),
+          description: t(lang, "menuDescCreateAccount"),
+        },
+        {
           id: MENU_ACTIONS.HELP,
           title: t(lang, "help"),
           description: t(lang, "menuDescHelp"),
@@ -286,6 +345,11 @@ export async function sendSupportMenu(phone: string, user: User) {
           id: MENU_ACTIONS.CHANGE_LANGUAGE,
           title: t(lang, "changeLanguage"),
           description: t(lang, "menuDescLanguage"),
+        },
+        {
+          id: MENU_ACTIONS.CHANGE_ACCOUNT_TYPE,
+          title: t(lang, "changeAccountType"),
+          description: t(lang, "menuDescAccountType"),
         },
         {
           id: MENU_ACTIONS.BACK_TO_MENU,

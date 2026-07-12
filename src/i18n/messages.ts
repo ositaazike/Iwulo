@@ -8,11 +8,13 @@ export type MessageKey =
   | "mainMenuHeaderPersonal"
   | "mainMenuHeaderGeneric"
   | "mainMenuTagline"
+  | "mainMenuTaglineBusiness"
   | "mainMenuPrompt"
   | "menuSectionPay"
   | "menuSectionPlan"
   | "menuSectionTrack"
   | "menuSectionWallet"
+  | "menuSectionBusiness"
   | "menuHubPay"
   | "menuHubPlan"
   | "menuHubTrack"
@@ -46,6 +48,23 @@ export type MessageKey =
   | "onboardingWelcomeTitle"
   | "onboardingWelcomePersonal"
   | "onboardingWelcomeGeneric"
+  | "onboardingWelcomeBusiness"
+  | "onboardingWelcomeBusinessGeneric"
+  | "onboardingAccountTypeTitle"
+  | "onboardingAccountTypeBody"
+  | "onboardingAccountPersonal"
+  | "onboardingAccountBusiness"
+  | "accountTypeSet"
+  | "accountTypeSwitchTitle"
+  | "accountTypeSwitchBody"
+  | "changeAccountType"
+  | "menuDescAccountType"
+  | "createAccount"
+  | "menuDescCreateAccount"
+  | "whatsAppSignupIntro"
+  | "whatsAppCreateAccountTitle"
+  | "whatsAppCreateAccountBody"
+  | "accountAlreadyActive"
   | "onboardingNext"
   | "onboardingConsentTitle"
   | "onboardingConsentBody"
@@ -430,6 +449,11 @@ export type MessageKey =
   | "collectNewAmount"
   | "collectCancelInvoice"
   | "collectKycRequired"
+  | "collectPosTitle"
+  | "collectPosCaption"
+  | "collectPosAccount"
+  | "collectPrintHint"
+  | "collectResendCard"
   | "collectionPaid"
   | "collectionExpired"
   | "sellCrypto"
@@ -551,11 +575,13 @@ const en: Catalog = {
   mainMenuHeaderPersonal: "Hello *{name}*",
   mainMenuHeaderGeneric: "Hello",
   mainMenuTagline: "Your money assistant on WhatsApp",
+  mainMenuTaglineBusiness: "Your business wallet on WhatsApp",
   mainMenuPrompt: "What would you like to do?",
   menuSectionPay: "Pay",
   menuSectionPlan: "Plan",
   menuSectionTrack: "Track",
   menuSectionWallet: "Wallet & account",
+  menuSectionBusiness: "Business",
   menuHubPay: "Pay a bill",
   menuHubPlan: "Plan my money",
   menuHubTrack: "Track spending",
@@ -592,6 +618,28 @@ const en: Catalog = {
     "Hello *{name}*! Welcome to *iwulo*.\n\nYour money assistant on WhatsApp:\n• *Pay* — bills & services\n• *Plan* — monthly budget\n• *Track* — spending & history\n\n_{voiceTip}_",
   onboardingWelcomeGeneric:
     "Welcome to *iwulo*.\n\nYour money assistant on WhatsApp:\n• *Pay* — bills & services\n• *Plan* — monthly budget\n• *Track* — spending & history\n\n_{voiceTip}_",
+  onboardingWelcomeBusiness:
+    "Hello *{name}*! Welcome to *iwulo Business*.\n\n• *Collect* — POS QR + bank account\n• *Pay* — bills & services for your shop\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+  onboardingWelcomeBusinessGeneric:
+    "Welcome to *iwulo Business*.\n\n• *Collect* — POS QR + bank account\n• *Pay* — bills & services\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+  onboardingAccountTypeTitle: "Choose account type",
+  onboardingAccountTypeBody:
+    "How will you use iwulo?\n\n*Personal* — pay bills, airtime, budget\n*Business* — collect payments & POS",
+  onboardingAccountPersonal: "Personal",
+  onboardingAccountBusiness: "Business",
+  accountTypeSet: "Account set to *{type}*.",
+  accountTypeSwitchTitle: "Switch account type",
+  accountTypeSwitchBody: "Choose how you want to use iwulo going forward.",
+  changeAccountType: "Account type",
+  menuDescAccountType: "Personal or business",
+  createAccount: "Create account",
+  menuDescCreateAccount: "Personal or business on WhatsApp",
+  whatsAppSignupIntro:
+    "Let's create your iwulo account here on WhatsApp. Your phone number is your login — no password needed.",
+  whatsAppCreateAccountTitle: "*Create your account*",
+  whatsAppCreateAccountBody:
+    "How will you use iwulo?\n\n*Personal* — pay bills, airtime, budget\n*Business* — collect payments & POS",
+  accountAlreadyActive: "You're already on a *{type}* account. Switch below if you need to change it.",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
   onboardingConsentBody:
@@ -669,7 +717,7 @@ const en: Catalog = {
   cancelled: "Cancelled.",
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*iwulo*\n\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Sell Crypto* — USDT → bank or iwulo Spend\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
+    "*iwulo*\n\n• *Create account* — type *sign up* or *login* (Personal or Business)\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Sell Crypto* — USDT → bank or iwulo Spend\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
   balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
@@ -1026,7 +1074,7 @@ const en: Catalog = {
   airtimeSellPaidBank: "Paid *{payout}* to bank · Ref {ref}",
   airtimeSellBankFailedWallet: "Bank failed — *{payout}* added to wallet · Ref {ref}",
   collectPayment: "Collect payment",
-  menuDescCollect: "QR invoice for customers",
+  menuDescCollect: "Print QR + account to get paid",
   collectEnterAmount: "*Collect payment*\n\nHow much should the customer pay? Pick an amount or type e.g. *5000*.",
   collectCustomAmountHint: "Type the amount in Naira (e.g. *3500*). Minimum ₦100.",
   collectInvalidAmount: "Invalid amount. Enter at least *₦100*, or pick from the list.",
@@ -1038,6 +1086,11 @@ const en: Catalog = {
   collectNewAmount: "New amount",
   collectCancelInvoice: "Cancel invoice",
   collectKycRequired: "Verify your account first to receive payments into your wallet.",
+  collectPosTitle: "*Your POS is ready* 📱",
+  collectPosCaption: "Print this card and display it at your shop. Customers scan the QR or copy your account number.",
+  collectPosAccount: "*{bank}*\nAccount: *{account}*\nName: {name}",
+  collectPrintHint: "Any amount paid credits your iwulo wallet automatically.",
+  collectResendCard: "Send again",
   collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
   collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",
   sellCrypto: "Sell crypto",

@@ -424,6 +424,7 @@ export async function handlePaymentChargeSuccess(data: {
   amount: number;
   phone?: string;
   metadata?: Record<string, unknown>;
+  recipientAccountNumber?: string;
 }): Promise<void> {
 
   const { reference, amount: amountKobo } = data;
@@ -477,7 +478,12 @@ export async function handlePaymentChargeSuccess(data: {
 
   let phone = data.phone ?? (data.metadata?.phone as string | undefined);
 
-
+  if (!phone && data.recipientAccountNumber) {
+    const merchant = await prisma.user.findFirst({
+      where: { dvaAccountNumber: data.recipientAccountNumber },
+    });
+    if (merchant) phone = merchant.phone;
+  }
 
   if (!phone && data.metadata?.custom_fields) {
 

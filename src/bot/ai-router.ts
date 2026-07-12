@@ -52,7 +52,6 @@ import {
 
 import {
   startCollectFlow,
-  createCollectInvoiceFromAmount,
 } from "./collection-router.js";
 
 import {
@@ -155,27 +154,7 @@ export async function tryAiNavigation(
 
 
     case "collect_payment":
-
-      if (ai.amountNaira && ai.amountNaira >= 100) {
-
-        await createCollectInvoiceFromAmount(
-
-          phone,
-
-          user,
-
-          session.id,
-
-          Math.round(ai.amountNaira * 100)
-
-        );
-
-        return true;
-
-      }
-
       await startCollectFlow(phone, user, session.id);
-
       return true;
 
 
