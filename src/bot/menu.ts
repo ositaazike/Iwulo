@@ -1,6 +1,7 @@
 import type { User } from "@prisma/client";
 import { getUserLanguage, inputMatchesIntent, t, type Language } from "../i18n/index.js";
-import { sendList, type WhatsAppListRow } from "../services/whatsapp.js";
+import type { MessageKey } from "../i18n/messages.js";
+import { sendList, sendText, type WhatsAppListRow } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
@@ -13,8 +14,20 @@ import {
   isSupermarketEnabled,
 } from "../config/env.js";
 
+const MENU_ACTION_IDS = new Set<string>(Object.values(MENU_ACTIONS));
+
+/** List/button picks use stable ids — don't treat them as free-text keyword matches. */
+function freeTextIntent(input: string, intent: Parameters<typeof inputMatchesIntent>[1]): boolean {
+  if (MENU_ACTION_IDS.has(input)) return false;
+  return inputMatchesIntent(input, intent);
+}
+
 function langOf(user: User): Language {
   return getUserLanguage(user);
+}
+
+async function ackHubChoice(phone: string, lang: Language, choiceKey: MessageKey) {
+  await sendText(phone, t(lang, "hubChoiceAck", { choice: t(lang, choiceKey) }));
 }
 
 export function mainMenuHeader(lang: Language, user: User): string {
@@ -289,101 +302,8 @@ export async function routeMenuAction(
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
 
-  if (input === MENU_ACTIONS.HUB_PAY || inputMatchesIntent(input, "pay")) {
-    await sendPayHubMenu(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.HUB_PLAN || inputMatchesIntent(input, "plan")) {
-    await sendPlanHubMenu(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.HUB_TRACK || inputMatchesIntent(input, "track")) {
-    await sendTrackHubMenu(phone, user);
-    return true;
-  }
-
-  if (input === MENU_ACTIONS.SELL_AIRTIME || inputMatchesIntent(input, "sell_airtime")) {
-    await handlers.startSellAirtimeFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.COLLECT_PAYMENT || inputMatchesIntent(input, "collect")) {
-    await handlers.startCollectFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.SELL_CRYPTO || inputMatchesIntent(input, "sell_crypto")) {
-    await handlers.startCryptoFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUY_AIRTIME || inputMatchesIntent(input, "airtime")) {
-    await handlers.startAirtimeFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUY_DATA || inputMatchesIntent(input, "data")) {
-    await handlers.startDataFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUY_EDUCATION || inputMatchesIntent(input, "education")) {
-    await handlers.startEducationFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUY_GIFT_CARD || inputMatchesIntent(input, "gift_card")) {
-    await handlers.startGiftCardFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.SHIP_PARCEL || inputMatchesIntent(input, "ship_parcel")) {
-    await handlers.startShipFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BOOK_FLIGHT || inputMatchesIntent(input, "book_flight")) {
-    await handlers.startFlightFlow(phone, user, sessionId);
-    return true;
-  }
-  if (
-    input === MENU_ACTIONS.BUY_SUPERMARKET ||
-    input === "shop" ||
-    input === "supermarket" ||
-    input === "grocery"
-  ) {
-    await handlers.startSupermarketFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUY_ELECTRICITY || inputMatchesIntent(input, "buy")) {
-    await handlers.startElectricityFlow(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.CHECK_BALANCE || inputMatchesIntent(input, "balance")) {
-    await handlers.sendText(
-      phone,
-      handlers.balanceMessage(lang, formatNaira(user.walletBalanceKobo))
-    );
-    await handlers.sendMainMenu(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.FUND_WALLET || inputMatchesIntent(input, "fund")) {
-    await handlers.handleFundWallet(phone, user, sessionId);
-    return true;
-  }
-  if (input === MENU_ACTIONS.HISTORY || inputMatchesIntent(input, "history")) {
-    await handlers.sendHistory(phone, user);
-    await handlers.sendMainMenu(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.MY_SPENDING || inputMatchesIntent(input, "spending")) {
-    await handlers.sendSpendingSummary(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.BUDGET_PLANNER || inputMatchesIntent(input, "budget")) {
+  if (input === MENU_ACTIONS.BUDGET_PLANNER || freeTextIntent(input, "budget")) {
     await handlers.startBudgetFlow(phone, user, sessionId);
-    return true;
-  }
-  if (/^join\s+[a-z0-9]{4,10}$/i.test(input)) {
-    const household = await import("./household-budget-router.js");
-    await household.handleHouseholdJoin(phone, user, sessionId, {
-      id: "join-text",
-      from: phone,
-      type: "text",
-      text: input,
-    });
     return true;
   }
   if (input === MENU_ACTIONS.BUDGET_VIEW) {
@@ -411,32 +331,129 @@ export async function routeMenuAction(
     await budget.handleBudgetActionFromIdle(phone, user, sessionId, input);
     return true;
   }
-  if (input === MENU_ACTIONS.VERIFY_ACCOUNT || inputMatchesIntent(input, "verify")) {
+
+  if (input === MENU_ACTIONS.HUB_PAY || freeTextIntent(input, "pay")) {
+    await ackHubChoice(phone, lang, "menuHubPay");
+    await sendPayHubMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.HUB_PLAN || freeTextIntent(input, "plan")) {
+    await ackHubChoice(phone, lang, "menuHubPlan");
+    await sendPlanHubMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.HUB_TRACK || freeTextIntent(input, "track")) {
+    await ackHubChoice(phone, lang, "menuHubTrack");
+    await sendTrackHubMenu(phone, user);
+    return true;
+  }
+
+  if (input === MENU_ACTIONS.SELL_AIRTIME || freeTextIntent(input, "sell_airtime")) {
+    await handlers.startSellAirtimeFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.COLLECT_PAYMENT || freeTextIntent(input, "collect")) {
+    await handlers.startCollectFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.SELL_CRYPTO || freeTextIntent(input, "sell_crypto")) {
+    await handlers.startCryptoFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BUY_AIRTIME || freeTextIntent(input, "airtime")) {
+    await handlers.startAirtimeFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BUY_DATA || freeTextIntent(input, "data")) {
+    await handlers.startDataFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BUY_EDUCATION || freeTextIntent(input, "education")) {
+    await handlers.startEducationFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BUY_GIFT_CARD || freeTextIntent(input, "gift_card")) {
+    await handlers.startGiftCardFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.SHIP_PARCEL || freeTextIntent(input, "ship_parcel")) {
+    await handlers.startShipFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BOOK_FLIGHT || freeTextIntent(input, "book_flight")) {
+    await handlers.startFlightFlow(phone, user, sessionId);
+    return true;
+  }
+  if (
+    input === MENU_ACTIONS.BUY_SUPERMARKET ||
+    input === "shop" ||
+    input === "supermarket" ||
+    input === "grocery"
+  ) {
+    await handlers.startSupermarketFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BUY_ELECTRICITY || freeTextIntent(input, "buy")) {
+    await handlers.startElectricityFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.CHECK_BALANCE || freeTextIntent(input, "balance")) {
+    await handlers.sendText(
+      phone,
+      handlers.balanceMessage(lang, formatNaira(user.walletBalanceKobo))
+    );
+    await handlers.sendMainMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.FUND_WALLET || freeTextIntent(input, "fund")) {
+    await handlers.handleFundWallet(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.HISTORY || freeTextIntent(input, "history")) {
+    await handlers.sendHistory(phone, user);
+    await handlers.sendMainMenu(phone, user);
+    return true;
+  }
+  if (input === MENU_ACTIONS.MY_SPENDING || freeTextIntent(input, "spending")) {
+    await handlers.sendSpendingSummary(phone, user);
+    return true;
+  }
+  if (/^join\s+[a-z0-9]{4,10}$/i.test(input)) {
+    const household = await import("./household-budget-router.js");
+    await household.handleHouseholdJoin(phone, user, sessionId, {
+      id: "join-text",
+      from: phone,
+      type: "text",
+      text: input,
+    });
+    return true;
+  }
+  if (input === MENU_ACTIONS.VERIFY_ACCOUNT || freeTextIntent(input, "verify")) {
     await handlers.startKycFlow(phone, user, sessionId);
     return true;
   }
-  if (input === MENU_ACTIONS.HELP || inputMatchesIntent(input, "help")) {
+  if (input === MENU_ACTIONS.HELP || freeTextIntent(input, "help")) {
     await handlers.sendHelpGuide(phone, user);
     return true;
   }
-  if (input === MENU_ACTIONS.CHANGE_LANGUAGE || inputMatchesIntent(input, "language")) {
+  if (input === MENU_ACTIONS.CHANGE_LANGUAGE || freeTextIntent(input, "language")) {
     await handlers.sendLanguageList(phone, user);
     return true;
   }
   if (
     input === MENU_ACTIONS.SERVICES ||
     input === MENU_ACTIONS.MORE_OPTIONS ||
-    inputMatchesIntent(input, "services") ||
-    inputMatchesIntent(input, "more")
+    freeTextIntent(input, "services") ||
+    freeTextIntent(input, "more")
   ) {
     await handlers.sendMainMenu(phone, user);
     return true;
   }
-  if (input === MENU_ACTIONS.SUPPORT || inputMatchesIntent(input, "support")) {
+  if (input === MENU_ACTIONS.SUPPORT || freeTextIntent(input, "support")) {
     await handlers.sendSupportMenu(phone, user);
     return true;
   }
-  if (input === MENU_ACTIONS.BACK_TO_MENU || inputMatchesIntent(input, "main_menu")) {
+  if (input === MENU_ACTIONS.BACK_TO_MENU || freeTextIntent(input, "main_menu")) {
     await handlers.sendMainMenu(phone, user);
     return true;
   }
