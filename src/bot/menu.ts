@@ -30,6 +30,36 @@ async function ackHubChoice(phone: string, lang: Language, choiceKey: MessageKey
   await sendText(phone, t(lang, "hubChoiceAck", { choice: t(lang, choiceKey) }));
 }
 
+/** Visible confirmation when a list/button menu item is tapped (matches Pay/Plan/Track hubs). */
+const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
+  [MENU_ACTIONS.HUB_PAY]: "menuHubPay",
+  [MENU_ACTIONS.HUB_PLAN]: "menuHubPlan",
+  [MENU_ACTIONS.HUB_TRACK]: "menuHubTrack",
+  [MENU_ACTIONS.BUY_ELECTRICITY]: "buyElectricityShort",
+  [MENU_ACTIONS.BUY_AIRTIME]: "buyAirtime",
+  [MENU_ACTIONS.BUY_DATA]: "buyData",
+  [MENU_ACTIONS.BUY_EDUCATION]: "buyEducation",
+  [MENU_ACTIONS.SELL_AIRTIME]: "sellAirtime",
+  [MENU_ACTIONS.COLLECT_PAYMENT]: "collectPayment",
+  [MENU_ACTIONS.SELL_CRYPTO]: "sellCrypto",
+  [MENU_ACTIONS.BUY_GIFT_CARD]: "buyGiftCard",
+  [MENU_ACTIONS.SHIP_PARCEL]: "shipParcel",
+  [MENU_ACTIONS.BOOK_FLIGHT]: "bookFlight",
+  [MENU_ACTIONS.BUY_SUPERMARKET]: "buySupermarket",
+  [MENU_ACTIONS.BUDGET_PLANNER]: "budgetPlanner",
+  [MENU_ACTIONS.BUDGET_VIEW]: "budgetViewAction",
+  [MENU_ACTIONS.MY_SPENDING]: "mySpending",
+  [MENU_ACTIONS.HISTORY]: "history",
+  [MENU_ACTIONS.FUND_WALLET]: "fundWallet",
+  [MENU_ACTIONS.VERIFY_ACCOUNT]: "verifyAccount",
+  [MENU_ACTIONS.HELP]: "help",
+};
+
+async function ackMenuChoice(phone: string, lang: Language, input: string) {
+  const labelKey = MENU_CHOICE_LABEL[input];
+  if (labelKey) await ackHubChoice(phone, lang, labelKey);
+}
+
 export function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
@@ -303,10 +333,12 @@ export async function routeMenuAction(
   const lang = langOf(user);
 
   if (input === MENU_ACTIONS.BUDGET_PLANNER || freeTextIntent(input, "budget")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startBudgetFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUDGET_VIEW) {
+    await ackMenuChoice(phone, lang, input);
     const { sendBudgetSummaryToUser } = await import("../services/budget-display.js");
     await sendBudgetSummaryToUser(phone, user);
     return true;
@@ -333,54 +365,66 @@ export async function routeMenuAction(
   }
 
   if (input === MENU_ACTIONS.HUB_PAY || freeTextIntent(input, "pay")) {
-    await ackHubChoice(phone, lang, "menuHubPay");
+    if (input === MENU_ACTIONS.HUB_PAY) await ackMenuChoice(phone, lang, input);
+    else await ackHubChoice(phone, lang, "menuHubPay");
     await sendPayHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.HUB_PLAN || freeTextIntent(input, "plan")) {
-    await ackHubChoice(phone, lang, "menuHubPlan");
+    if (input === MENU_ACTIONS.HUB_PLAN) await ackMenuChoice(phone, lang, input);
+    else await ackHubChoice(phone, lang, "menuHubPlan");
     await sendPlanHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.HUB_TRACK || freeTextIntent(input, "track")) {
-    await ackHubChoice(phone, lang, "menuHubTrack");
+    if (input === MENU_ACTIONS.HUB_TRACK) await ackMenuChoice(phone, lang, input);
+    else await ackHubChoice(phone, lang, "menuHubTrack");
     await sendTrackHubMenu(phone, user);
     return true;
   }
 
   if (input === MENU_ACTIONS.SELL_AIRTIME || freeTextIntent(input, "sell_airtime")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startSellAirtimeFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.COLLECT_PAYMENT || freeTextIntent(input, "collect")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startCollectFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.SELL_CRYPTO || freeTextIntent(input, "sell_crypto")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startCryptoFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_AIRTIME || freeTextIntent(input, "airtime")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startAirtimeFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_DATA || freeTextIntent(input, "data")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startDataFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_EDUCATION || freeTextIntent(input, "education")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startEducationFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_GIFT_CARD || freeTextIntent(input, "gift_card")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startGiftCardFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.SHIP_PARCEL || freeTextIntent(input, "ship_parcel")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startShipFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BOOK_FLIGHT || freeTextIntent(input, "book_flight")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startFlightFlow(phone, user, sessionId);
     return true;
   }
@@ -390,10 +434,12 @@ export async function routeMenuAction(
     input === "supermarket" ||
     input === "grocery"
   ) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startSupermarketFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.BUY_ELECTRICITY || freeTextIntent(input, "buy")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startElectricityFlow(phone, user, sessionId);
     return true;
   }
@@ -406,15 +452,18 @@ export async function routeMenuAction(
     return true;
   }
   if (input === MENU_ACTIONS.FUND_WALLET || freeTextIntent(input, "fund")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.handleFundWallet(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.HISTORY || freeTextIntent(input, "history")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.sendHistory(phone, user);
     await handlers.sendMainMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.MY_SPENDING || freeTextIntent(input, "spending")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.sendSpendingSummary(phone, user);
     return true;
   }
@@ -429,10 +478,12 @@ export async function routeMenuAction(
     return true;
   }
   if (input === MENU_ACTIONS.VERIFY_ACCOUNT || freeTextIntent(input, "verify")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.startKycFlow(phone, user, sessionId);
     return true;
   }
   if (input === MENU_ACTIONS.HELP || freeTextIntent(input, "help")) {
+    await ackMenuChoice(phone, lang, input);
     await handlers.sendHelpGuide(phone, user);
     return true;
   }
