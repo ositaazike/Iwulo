@@ -112,8 +112,8 @@ import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } fr
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
 import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
-import { needsOnboarding, handleOnboarding, startOnboarding, handleAccountTypeChange, tryHandleAccountTypeAction, startWhatsAppAccountSignup } from "./onboarding.js";
-import { applyAccountTypeFromMessage, needsAccountTypeChoice, matchesLoginSignupIntent } from "../services/account-type.js";
+import { needsOnboarding, handleOnboarding, startOnboarding, tryHandleBusinessAccountAction } from "./onboarding.js";
+import { applyAccountTypeFromMessage, ensurePersonalAccount } from "../services/account-type.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import {
@@ -221,23 +221,13 @@ async function handleIdle(
   const riderHandled = await tryHandleRiderKeyword(phone, user, sessionId, msg);
   if (riderHandled) return;
 
-  if (input === MENU_ACTIONS.CHANGE_ACCOUNT_TYPE) {
-    await handleAccountTypeChange(phone, user);
+  if (await tryHandleBusinessAccountAction(phone, user, input)) {
     return;
   }
 
-  if (
-    input === MENU_ACTIONS.CREATE_ACCOUNT ||
-    matchesLoginSignupIntent(input) ||
-    inputMatchesIntent(input.toLowerCase(), "login") ||
-    inputMatchesIntent(input.toLowerCase(), "signup")
-  ) {
-    await startWhatsAppAccountSignup(phone, user, sessionId);
-    return;
-  }
-
-  const accountTypeUpdated = await tryHandleAccountTypeAction(phone, user, sessionId, input);
-  if (accountTypeUpdated) {
+  if (inputMatchesIntent(input.toLowerCase(), "open_business")) {
+    const { promptOpenBusinessAccount } = await import("./onboarding.js");
+    await promptOpenBusinessAccount(phone, user);
     return;
   }
 
@@ -873,6 +863,7 @@ export async function handleFundWalletFlow(
   savedContext?: SessionContext
 ) {
   const lang = langOf(user);
+  user = await ensurePersonalAccount(user);
 
   if (!canFundWallet(user)) {
     await sendText(phone, t(lang, "kycRequiredForWallet"));
@@ -1035,7 +1026,7 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       user = (await syncLanguageFromMessage(phone, user, rawInput, { notify: true })).user;
       if (needsOnboarding(user)) {
         const ctx = getContext(session);
-        const step = ctx.onboardingStep ?? (needsAccountTypeChoice(user) ? 0 : 1);
+        const step = ctx.onboardingStep ?? 1;
         if (session.state !== ConversationState.ONBOARDING) {
           await startOnboarding(phone, user, session.id, ctx);
         } else {
@@ -1050,16 +1041,8 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   if (needsOnboarding(user)) {
     const ctx = getContext(session);
-    const step = ctx.onboardingStep ?? (needsAccountTypeChoice(user) ? 0 : 1);
-    if (
-      session.state !== ConversationState.ONBOARDING &&
-      (matchesLoginSignupIntent(rawInput) ||
-        rawInput === MENU_ACTIONS.CREATE_ACCOUNT ||
-        inputMatchesIntent(rawInput.toLowerCase(), "login") ||
-        inputMatchesIntent(rawInput.toLowerCase(), "signup"))
-    ) {
-      await startWhatsAppAccountSignup(phone, user, session.id, ctx);
-    } else if (session.state !== ConversationState.ONBOARDING) {
+    const step = ctx.onboardingStep ?? 1;
+    if (session.state !== ConversationState.ONBOARDING) {
       await startOnboarding(phone, user, session.id, ctx);
     } else {
       await handleOnboarding(phone, user, session.id, rawInput, step);
@@ -1091,7 +1074,7 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   try {
     switch (session.state) {
       case ConversationState.ONBOARDING: {
-        const step = context.onboardingStep ?? (needsAccountTypeChoice(user) ? 0 : 1);
+        const step = context.onboardingStep ?? 1;
         const updated = await handleOnboarding(phone, user, session.id, rawInput, step);
         if (updated) user = updated;
         break;

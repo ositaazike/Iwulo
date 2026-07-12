@@ -154,11 +154,11 @@ function morePayRows(lang: Language): WhatsAppListRow[] {
 function walletMenuRows(lang: Language, user: User): WhatsAppListRow[] {
   const rows: WhatsAppListRow[] = [];
 
-  if (!user.accountType) {
+  if (!isBusinessAccount(user)) {
     rows.push({
-      id: MENU_ACTIONS.CREATE_ACCOUNT,
-      title: t(lang, "createAccount"),
-      description: t(lang, "menuDescCreateAccount"),
+      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
+      title: t(lang, "openBusinessAccount"),
+      description: t(lang, "menuDescOpenBusiness"),
     });
   }
 
@@ -327,36 +327,37 @@ export async function sendTrackHubMenu(phone: string, user: User) {
 
 export async function sendSupportMenu(phone: string, user: User) {
   const lang = langOf(user);
+  const rows: WhatsAppListRow[] = [
+    {
+      id: MENU_ACTIONS.HELP,
+      title: t(lang, "help"),
+      description: t(lang, "menuDescHelp"),
+    },
+    {
+      id: MENU_ACTIONS.CHANGE_LANGUAGE,
+      title: t(lang, "changeLanguage"),
+      description: t(lang, "menuDescLanguage"),
+    },
+  ];
+
+  if (!isBusinessAccount(user)) {
+    rows.unshift({
+      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
+      title: t(lang, "openBusinessAccount"),
+      description: t(lang, "menuDescOpenBusiness"),
+    });
+  }
+
+  rows.push({
+    id: MENU_ACTIONS.BACK_TO_MENU,
+    title: t(lang, "backToMenu"),
+    description: t(lang, "menuDescMainMenu"),
+  });
+
   await sendList(phone, t(lang, "supportMenu"), t(lang, "getStarted"), [
     {
       title: t(lang, "supportMenu"),
-      rows: [
-        {
-          id: MENU_ACTIONS.CREATE_ACCOUNT,
-          title: t(lang, "createAccount"),
-          description: t(lang, "menuDescCreateAccount"),
-        },
-        {
-          id: MENU_ACTIONS.HELP,
-          title: t(lang, "help"),
-          description: t(lang, "menuDescHelp"),
-        },
-        {
-          id: MENU_ACTIONS.CHANGE_LANGUAGE,
-          title: t(lang, "changeLanguage"),
-          description: t(lang, "menuDescLanguage"),
-        },
-        {
-          id: MENU_ACTIONS.CHANGE_ACCOUNT_TYPE,
-          title: t(lang, "changeAccountType"),
-          description: t(lang, "menuDescAccountType"),
-        },
-        {
-          id: MENU_ACTIONS.BACK_TO_MENU,
-          title: t(lang, "backToMenu"),
-          description: t(lang, "menuDescMainMenu"),
-        },
-      ],
+      rows,
     },
   ]);
 }

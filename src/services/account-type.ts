@@ -3,18 +3,13 @@ import { prisma } from "../db/client.js";
 
 export type LoginAccountKind = "personal" | "business";
 
-const PERSONAL_PATTERNS = [
-  /\bpersonal\b/i,
-  /\bfor myself\b/i,
-  /\bfor me\b/i,
-];
-
 const BUSINESS_PATTERNS = [
   /\bbusiness\b/i,
   /\bmerchant\b/i,
   /\bshop\b/i,
   /\bstore\b/i,
   /\bpos\b/i,
+  /\bopen business\b/i,
 ];
 
 export function parseAccountTypeFromText(text: string): AccountType | null {
@@ -22,15 +17,12 @@ export function parseAccountTypeFromText(text: string): AccountType | null {
   if (!normalized) return null;
 
   const businessHit = BUSINESS_PATTERNS.some((pattern) => pattern.test(normalized));
-  const personalHit = PERSONAL_PATTERNS.some((pattern) => pattern.test(normalized));
-
-  if (businessHit && !personalHit) return AccountType.BUSINESS;
-  if (personalHit && !businessHit) return AccountType.PERSONAL;
+  if (businessHit) return AccountType.BUSINESS;
   return null;
 }
 
 export function loginMessageForKind(kind: LoginAccountKind): string {
-  return kind === "business" ? "Hi iwulo — business account" : "Hi iwulo — personal account";
+  return kind === "business" ? "Hi iwulo — business account" : "Hi iwulo";
 }
 
 export function accountTypeFromKind(kind: LoginAccountKind): AccountType {
@@ -41,8 +33,9 @@ export function isBusinessAccount(user: Pick<User, "accountType">): boolean {
   return user.accountType === AccountType.BUSINESS;
 }
 
-export function needsAccountTypeChoice(user: Pick<User, "accountType" | "onboardingCompletedAt">): boolean {
-  return !user.accountType && !user.onboardingCompletedAt;
+/** Personal is implicit — null means personal until user opens a business account. */
+export function isPersonalAccount(user: Pick<User, "accountType">): boolean {
+  return user.accountType !== AccountType.BUSINESS;
 }
 
 export async function setUserAccountType(userId: string, accountType: AccountType): Promise<User> {
@@ -52,38 +45,18 @@ export async function setUserAccountType(userId: string, accountType: AccountTyp
   });
 }
 
+/** Set personal when the user funds their wallet (or starts funding). Skips business accounts. */
+export async function ensurePersonalAccount(user: User): Promise<User> {
+  if (user.accountType) return user;
+  return setUserAccountType(user.id, AccountType.PERSONAL);
+}
+
 export async function applyAccountTypeFromMessage(user: User, text: string): Promise<User> {
   const parsed = parseAccountTypeFromText(text);
-  if (!parsed || user.accountType === parsed) return user;
+  if (!parsed || parsed !== AccountType.BUSINESS || user.accountType === AccountType.BUSINESS) {
+    return user;
+  }
   return setUserAccountType(user.id, parsed);
-}
-
-const LOGIN_KEYWORDS = ["login", "log in", "sign in", "signin"];
-const SIGNUP_KEYWORDS = [
-  "sign up",
-  "signup",
-  "register",
-  "create account",
-  "open account",
-  "new account",
-  "join iwulo",
-  "get started",
-  "start iwulo",
-];
-
-export function matchesLoginSignupIntent(text: string): boolean {
-  const normalized = text.toLowerCase().trim().replace(/_/g, " ");
-  return (
-    LOGIN_KEYWORDS.some((kw) => normalized.includes(kw)) ||
-    SIGNUP_KEYWORDS.some((kw) => normalized.includes(kw))
-  );
-}
-
-export function accountTypeLabel(
-  accountType: AccountType,
-  labels: { personal: string; business: string }
-): string {
-  return accountType === AccountType.BUSINESS ? labels.business : labels.personal;
 }
 
 export function normalizeNgPhoneInput(raw: string): string | null {

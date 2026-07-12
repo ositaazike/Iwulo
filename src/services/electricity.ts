@@ -293,7 +293,8 @@ export async function processWalletFunding(
 
   if (!user) return;
 
-
+  const { ensurePersonalAccount } = await import("./account-type.js");
+  await ensurePersonalAccount(user);
 
   const lang = getUserLanguage(user);
 

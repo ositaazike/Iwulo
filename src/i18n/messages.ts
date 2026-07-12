@@ -59,12 +59,12 @@ export type MessageKey =
   | "accountTypeSwitchBody"
   | "changeAccountType"
   | "menuDescAccountType"
-  | "createAccount"
-  | "menuDescCreateAccount"
-  | "whatsAppSignupIntro"
-  | "whatsAppCreateAccountTitle"
-  | "whatsAppCreateAccountBody"
-  | "accountAlreadyActive"
+  | "openBusinessAccount"
+  | "menuDescOpenBusiness"
+  | "openBusinessAccountBody"
+  | "openBusinessAccountConfirm"
+  | "businessAccountOpened"
+  | "businessAccountAlreadyOpen"
   | "onboardingNext"
   | "onboardingConsentTitle"
   | "onboardingConsentBody"
@@ -632,14 +632,13 @@ const en: Catalog = {
   accountTypeSwitchBody: "Choose how you want to use iwulo going forward.",
   changeAccountType: "Account type",
   menuDescAccountType: "Personal or business",
-  createAccount: "Create account",
-  menuDescCreateAccount: "Personal or business on WhatsApp",
-  whatsAppSignupIntro:
-    "Let's create your iwulo account here on WhatsApp. Your phone number is your login — no password needed.",
-  whatsAppCreateAccountTitle: "*Create your account*",
-  whatsAppCreateAccountBody:
-    "How will you use iwulo?\n\n*Personal* — pay bills, airtime, budget\n*Business* — collect payments & POS",
-  accountAlreadyActive: "You're already on a *{type}* account. Switch below if you need to change it.",
+  openBusinessAccount: "Open business account",
+  menuDescOpenBusiness: "Collect payments & POS",
+  openBusinessAccountBody:
+    "*Open a business account*\n\nGet a POS QR + bank account to collect payments from customers. Your wallet stays the same — business tools unlock after verification.",
+  openBusinessAccountConfirm: "Yes, open business",
+  businessAccountOpened: "Your *business account* is active. Tap *Collect payment* to get your POS card.",
+  businessAccountAlreadyOpen: "You already have a business account. Tap *Collect payment* to get paid.",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
   onboardingConsentBody:
@@ -717,7 +716,7 @@ const en: Catalog = {
   cancelled: "Cancelled.",
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*iwulo*\n\n• *Create account* — type *sign up* or *login* (Personal or Business)\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Sell Crypto* — USDT → bank or iwulo Spend\n• *Electricity* — token or bill\n• *Airtime / Data* — top up\n• *Fund Wallet* — one-tap pay\n\nType *menu* anytime · *help* for this guide",
+    "*iwulo*\n\n• *Fund Wallet* — creates your personal account automatically\n• *Open business account* — menu → Wallet (collect payments & POS)\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Electricity* — token or bill\n\nType *menu* anytime · *help* for this guide",
   balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
