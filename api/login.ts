@@ -6,7 +6,7 @@ import {
   buildLandingWhatsAppUrl,
   resolveLandingWhatsAppDigits,
   resolveLandingWhatsAppDigitsFromApi,
-} from "../src/config/landing-whatsapp.js";
+} from "./lib/landing-whatsapp.js";
 
 const loginPath = join(dirname(fileURLToPath(import.meta.url)), "templates/login.html");
 

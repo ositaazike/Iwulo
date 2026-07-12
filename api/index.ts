@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { buildLandingWhatsAppUrl } from "../src/config/landing-whatsapp.js";
+import { buildLandingWhatsAppUrl } from "./lib/landing-whatsapp.js";
 
 const landingPath = join(dirname(fileURLToPath(import.meta.url)), "landing.html");
 
