@@ -66,10 +66,7 @@ async function ackMenuChoice(phone: string, lang: Language, input: string) {
 export function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
-  const tagline = isBusinessAccount(user)
-    ? t(lang, "mainMenuTaglineBusiness")
-    : t(lang, "mainMenuTagline");
-  return assistantHeader(name, balance, tagline);
+  return assistantHeader(name, balance, t(lang, "mainMenuTagline"));
 }
 
 function billPayRows(lang: Language): WhatsAppListRow[] {
@@ -97,19 +94,23 @@ function billPayRows(lang: Language): WhatsAppListRow[] {
   ];
 }
 
-function morePayRows(lang: Language): WhatsAppListRow[] {
+function morePayRows(lang: Language, user: User): WhatsAppListRow[] {
   const rows: WhatsAppListRow[] = [
     {
       id: MENU_ACTIONS.SELL_AIRTIME,
       title: t(lang, "sellAirtime"),
       description: t(lang, "menuDescSell"),
     },
-    {
+  ];
+
+  // Collect stays for existing merchants only — no business-account upsell.
+  if (isBusinessAccount(user)) {
+    rows.push({
       id: MENU_ACTIONS.COLLECT_PAYMENT,
       title: t(lang, "collectPayment"),
       description: t(lang, "menuDescCollect"),
-    },
-  ];
+    });
+  }
 
   if (isCryptoOfframpEnabled()) {
     rows.push({
@@ -156,8 +157,8 @@ function morePayRows(lang: Language): WhatsAppListRow[] {
   return rows;
 }
 
-function accountMenuRows(lang: Language, user: User): WhatsAppListRow[] {
-  const rows: WhatsAppListRow[] = [
+function accountMenuRows(lang: Language): WhatsAppListRow[] {
+  return [
     {
       id: MENU_ACTIONS.FUND_WALLET,
       title: t(lang, "fundWallet"),
@@ -184,82 +185,59 @@ function accountMenuRows(lang: Language, user: User): WhatsAppListRow[] {
       description: t(lang, "menuDescLanguage"),
     },
   ];
-
-  if (!isBusinessAccount(user)) {
-    rows.splice(2, 0, {
-      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
-      title: t(lang, "openBusinessAccount"),
-      description: t(lang, "menuDescOpenBusiness"),
-    });
-  }
-
-  return rows;
 }
 
 /**
- * Primary menu — three clear jobs:
- * 1. Family money (budget, household, ledger)
- * 2. Pay & services (iwulo products — an added advantage)
- * 3. Account (wallet, KYC, help)
+ * Primary menu = Family Finance Assistant.
+ * Budget + household sit on the main list; pay & account are secondary.
  */
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
 
-  if (isBusinessAccount(user)) {
-    await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
-      {
-        title: t(lang, "menuSectionBusiness"),
-        rows: [
-          {
-            id: MENU_ACTIONS.COLLECT_PAYMENT,
-            title: t(lang, "collectPayment"),
-            description: t(lang, "menuDescCollect"),
-          },
-          {
-            id: MENU_ACTIONS.HUB_PAY,
-            title: t(lang, "menuHubPay"),
-            description: t(lang, "menuDescHubPay"),
-          },
-        ],
-      },
-      {
-        title: t(lang, "menuSectionAccount"),
-        rows: [
-          {
-            id: MENU_ACTIONS.HUB_ACCOUNT,
-            title: t(lang, "menuHubAccount"),
-            description: t(lang, "menuDescHubAccount"),
-          },
-        ],
-      },
-    ]);
-    return;
-  }
-
   await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
     {
-      title: t(lang, "menuSectionMoney"),
+      title: t(lang, "menuSectionBudget"),
       rows: [
         {
-          id: MENU_ACTIONS.HUB_MONEY,
-          title: t(lang, "menuHubMoney"),
-          description: t(lang, "menuDescHubMoney"),
+          id: MENU_ACTIONS.BUDGET_VIEW,
+          title: t(lang, "budgetViewAction"),
+          description: t(lang, "menuDescBudgetView"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_SET,
+          title: t(lang, "budgetSetAction"),
+          description: t(lang, "menuDescBudget"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_PLANNER,
+          title: t(lang, "budgetPlanner"),
+          description: t(lang, "menuDescBudgetMenu"),
         },
       ],
     },
     {
-      title: t(lang, "menuSectionServices"),
+      title: t(lang, "menuSectionFamily"),
+      rows: [
+        {
+          id: MENU_ACTIONS.BUDGET_FAMILY_MENU,
+          title: t(lang, "householdSection"),
+          description: t(lang, "householdMenuDesc"),
+        },
+        {
+          id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+          title: t(lang, "householdLedgerAction"),
+          description: t(lang, "householdLedgerActionDesc"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionMore"),
       rows: [
         {
           id: MENU_ACTIONS.HUB_PAY,
           title: t(lang, "menuHubPay"),
           description: t(lang, "menuDescHubPay"),
         },
-      ],
-    },
-    {
-      title: t(lang, "menuSectionAccount"),
-      rows: [
         {
           id: MENU_ACTIONS.HUB_ACCOUNT,
           title: t(lang, "menuHubAccount"),
@@ -274,7 +252,7 @@ export async function sendPayHubMenu(phone: string, user: User) {
   const lang = langOf(user);
   await sendList(phone, t(lang, "menuHubPayTitle"), t(lang, "getStarted"), [
     { title: t(lang, "menuSectionBills"), rows: billPayRows(lang) },
-    { title: t(lang, "menuSectionMorePay"), rows: morePayRows(lang) },
+    { title: t(lang, "menuSectionMorePay"), rows: morePayRows(lang, user) },
   ]);
 }
 
@@ -341,7 +319,7 @@ export async function sendAccountHubMenu(phone: string, user: User) {
     {
       title: t(lang, "menuSectionAccount"),
       rows: [
-        ...accountMenuRows(lang, user),
+        ...accountMenuRows(lang),
         {
           id: MENU_ACTIONS.BACK_TO_MENU,
           title: t(lang, "backToMenu"),

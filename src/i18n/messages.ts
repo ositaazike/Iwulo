@@ -19,6 +19,7 @@ export type MessageKey =
   | "menuSectionAccount"
   | "menuSectionBudget"
   | "menuSectionFamily"
+  | "menuSectionMore"
   | "menuHubPay"
   | "menuHubPlan"
   | "menuHubTrack"
@@ -629,7 +630,7 @@ const en: Catalog = {
   mainMenuHeaderPersonal: "Hello *{name}*",
   mainMenuHeaderGeneric: "Hello",
   mainMenuTagline: "Your family finance assistant on WhatsApp",
-  mainMenuTaglineBusiness: "Your business wallet on WhatsApp",
+  mainMenuTaglineBusiness: "Your family finance assistant on WhatsApp",
   mainMenuPrompt: "What would you like to do?",
   menuSectionPay: "Pay",
   menuSectionPlan: "Plan",
@@ -640,6 +641,7 @@ const en: Catalog = {
   menuSectionAccount: "Account",
   menuSectionBudget: "Budget",
   menuSectionFamily: "Household",
+  menuSectionMore: "More",
   menuHubPay: "Pay & services",
   menuHubPlan: "Family money",
   menuHubTrack: "Family money",
@@ -677,20 +679,20 @@ const en: Catalog = {
   menuDescVerify: "BVN and bank link",
   menuDescHelp: "How iwulo works",
   menuDescLanguage: "Change language",
-  menuDescMainMenu: "Back to services",
+  menuDescMainMenu: "Back to main menu",
   buyElectricityShort: "Electricity",
   onboardingWelcomeTitle: "Complete onboarding",
   onboardingWelcomePersonal:
-    "Hello *{name}*! Welcome to *iwulo*.\n\nYour money assistant on WhatsApp:\n• *Pay* — bills & services\n• *Plan* — monthly budget\n• *Track* — spending & history\n\n_{voiceTip}_",
+    "Hello *{name}*! Welcome to *iwulo*.\n\nYour *family finance assistant* on WhatsApp:\n• *Budget* — needs · wants · savings\n• *Household* — log expenses together\n• *Pay* — bills & services when you need\n\n_{voiceTip}_",
   onboardingWelcomeGeneric:
-    "Welcome to *iwulo*.\n\nYour money assistant on WhatsApp:\n• *Pay* — bills & services\n• *Plan* — monthly budget\n• *Track* — spending & history\n\n_{voiceTip}_",
+    "Welcome to *iwulo*.\n\nYour *family finance assistant* on WhatsApp:\n• *Budget* — needs · wants · savings\n• *Household* — log expenses together\n• *Pay* — bills & services when you need\n\n_{voiceTip}_",
   onboardingWelcomeBusiness:
-    "Hello *{name}*! Welcome to *iwulo Business*.\n\n• *Collect* — contactless POS QR\n• *Pay* — bills & services for your shop\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+    "Hello *{name}*! Welcome to *iwulo*.\n\nYour *family finance assistant* on WhatsApp:\n• *Budget* — needs · wants · savings\n• *Household* — log expenses together\n• *Pay* — bills & services when you need\n\n_{voiceTip}_",
   onboardingWelcomeBusinessGeneric:
-    "Welcome to *iwulo Business*.\n\n• *Collect* — contactless POS QR\n• *Pay* — bills & services\n• *Track* — payments & wallet\n\n_{voiceTip}_",
+    "Welcome to *iwulo*.\n\nYour *family finance assistant* on WhatsApp:\n• *Budget* — needs · wants · savings\n• *Household* — log expenses together\n• *Pay* — bills & services when you need\n\n_{voiceTip}_",
   onboardingAccountTypeTitle: "Choose account type",
   onboardingAccountTypeBody:
-    "How will you use iwulo?\n\n*Personal* — pay bills, airtime, budget\n*Business* — collect payments & POS",
+    "How will you use iwulo?\n\n*Personal* — family budget, household ledger, bills",
   onboardingAccountPersonal: "Personal",
   onboardingAccountBusiness: "Business",
   accountTypeSet: "Account set to *{type}*.",
@@ -791,7 +793,7 @@ const en: Catalog = {
   cancelled: "Cancelled.",
   errorGeneric: "Something went wrong. Type *menu* or *help*.",
   helpText:
-    "*iwulo*\n\n• *Scan & pay* — contactless checkout with card, USSD, or bank (no ATM)\n• *Fund Wallet* — optional one-tap balance for repeat buys\n• *Open business account* — contactless POS QR for your shop\n• *Sell Airtime* — airtime → bank or iwulo Spend\n• *Electricity* — token or bill\n\nType *menu* anytime · *help* for this guide",
+    "*iwulo* — family finance on WhatsApp\n\n• *Budget* — needs · wants · savings for your household\n• *Household* — forward expenses or type `log ₦X` to track together\n• *Pay* — electricity, airtime, data & more when you need\n• *Fund Wallet* — optional one-tap balance\n\nType *menu* anytime · *help* for this guide",
   balanceMessage: "Your wallet balance is *{balance}*.",
   noTransactions: "No electricity transactions yet.",
   recentTransactions: "*Recent Transactions*\n\n{lines}",
@@ -1335,7 +1337,7 @@ const en: Catalog = {
     "Send the category (e.g. *Groceries*, *Transport*, *Rent*).",
   householdExpenseUpdated: "Updated. Review below and confirm.",
   householdExpenseNeedHousehold:
-    "You're not in a household yet. Create or join one from the *Plan* menu to log shared expenses.",
+    "You're not in a household yet. Create or join one from the main menu to log shared expenses.",
   householdExpenseNotFound: "That expense card has expired. Forward the message again to retry.",
   householdExpenseVisibilityShared: "Shared with household",
   householdExpenseVisibilityPrivate: "Private (only you)",
@@ -1656,9 +1658,9 @@ const ha: Catalog = {
 const pcm: Catalog = {
   ...en,
   welcomePersonal:
-    "How far *{name}*! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far *{name}*! 👋\n\n*iwulo* — your family finance assistant for WhatsApp.\n\nBudget together · log any expense · pay bills when you need\n\n💳 Wallet · *{balance}*",
   welcomeGeneric:
-    "How far! 👋\n\nWelcome to *iwulo* ⚡\n\nPay NEPA bill, buy airtime, or get data — all for WhatsApp.\n\nWallet balance: *{balance}*",
+    "How far! 👋\n\n*iwulo* — your family finance assistant for WhatsApp.\n\nBudget together · log any expense · pay bills when you need\n\n💳 Wallet · *{balance}*",
   whatWouldYouLike: "Wetin you wan do today? Pick one option below.",
   tip: '_Tip: type am like "Buy ₦5000 prepaid IKEDC meter 04212345678" — or type *menu*, *cancel*, or *help*._',
   navigationHint:
