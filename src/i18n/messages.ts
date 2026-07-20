@@ -15,15 +15,27 @@ export type MessageKey =
   | "menuSectionTrack"
   | "menuSectionWallet"
   | "menuSectionBusiness"
+  | "menuSectionMoney"
+  | "menuSectionAccount"
+  | "menuSectionBudget"
+  | "menuSectionFamily"
   | "menuHubPay"
   | "menuHubPlan"
   | "menuHubTrack"
+  | "menuHubMoney"
+  | "menuHubAccount"
   | "menuDescHubPay"
   | "menuDescHubPlan"
   | "menuDescHubTrack"
+  | "menuDescHubMoney"
+  | "menuDescHubAccount"
+  | "menuDescBudgetView"
+  | "menuDescBudgetMenu"
   | "menuHubPayTitle"
   | "menuHubPlanTitle"
   | "menuHubTrackTitle"
+  | "menuHubMoneyTitle"
+  | "menuHubAccountTitle"
   | "hubChoiceAck"
   | "menuSectionBills"
   | "menuSectionMorePay"
@@ -276,6 +288,15 @@ export type MessageKey =
   | "budgetTierZeroDesc"
   | "budgetTierCustom"
   | "budgetTierCustomDesc"
+  | "budgetEnvelopeNeeds"
+  | "budgetEnvelopeWants"
+  | "budgetEnvelopeSavings"
+  | "budgetEnterEnvelope"
+  | "budgetCustomizeEnvelopes"
+  | "budgetConfirmHint"
+  | "budgetIwuloServicesHeader"
+  | "budgetIwuloServicesHint"
+  | "budgetLedgerHint"
   | "budgetEnterIncome"
   | "budgetIncomePresets"
   | "budgetIncomePresetDesc"
@@ -601,13 +622,13 @@ const en: Catalog = {
   welcome:
     "Welcome to *iwulo* ⚡\n\nBuy electricity tokens and pay bills for all Nigerian DISCOs directly on WhatsApp.",
   welcomePersonal:
-    "Hello *{name}*! 👋\n\n*iwulo* — your money assistant on WhatsApp.\n\nPay bills · plan your month · track spending\n\n💳 Wallet · *{balance}*",
+    "Hello *{name}*! 👋\n\n*iwulo* — your family finance assistant on WhatsApp.\n\nBudget together · log any expense · pay bills when you need\n\n💳 Wallet · *{balance}*",
   welcomeGeneric:
-    "Hello! 👋\n\n*iwulo* — your money assistant on WhatsApp.\n\nPay bills · plan your month · track spending\n\n💳 Wallet · *{balance}*",
+    "Hello! 👋\n\n*iwulo* — your family finance assistant on WhatsApp.\n\nBudget together · log any expense · pay bills when you need\n\n💳 Wallet · *{balance}*",
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
   mainMenuHeaderPersonal: "Hello *{name}*",
   mainMenuHeaderGeneric: "Hello",
-  mainMenuTagline: "Your money assistant on WhatsApp",
+  mainMenuTagline: "Your family finance assistant on WhatsApp",
   mainMenuTaglineBusiness: "Your business wallet on WhatsApp",
   mainMenuPrompt: "What would you like to do?",
   menuSectionPay: "Pay",
@@ -615,15 +636,27 @@ const en: Catalog = {
   menuSectionTrack: "Track",
   menuSectionWallet: "Wallet & account",
   menuSectionBusiness: "Business",
-  menuHubPay: "Pay a bill",
-  menuHubPlan: "Plan my money",
-  menuHubTrack: "Track spending",
-  menuDescHubPay: "Light, airtime, data, exams & more",
-  menuDescHubPlan: "Budget, family plan, savings goals",
-  menuDescHubTrack: "Spending, history, receipts",
-  menuHubPayTitle: "*Pay & send*\n\nChoose what to pay for:",
-  menuHubPlanTitle: "*Plan my money*\n\nBuild a simple monthly plan:",
-  menuHubTrackTitle: "*Track spending*\n\nSee where your money went:",
+  menuSectionMoney: "Family money",
+  menuSectionAccount: "Account",
+  menuSectionBudget: "Budget",
+  menuSectionFamily: "Household",
+  menuHubPay: "Pay & services",
+  menuHubPlan: "Family money",
+  menuHubTrack: "Family money",
+  menuHubMoney: "Family money",
+  menuHubAccount: "Account",
+  menuDescHubPay: "Bills, airtime, data & extras — powered by iwulo",
+  menuDescHubPlan: "Budget, household & shared ledger",
+  menuDescHubTrack: "Budget, household & shared ledger",
+  menuDescHubMoney: "Budget, household & shared ledger",
+  menuDescHubAccount: "Wallet, verify, history & help",
+  menuDescBudgetView: "Income · needs · wants · savings",
+  menuDescBudgetMenu: "Reminders & household tools",
+  menuHubPayTitle: "*Pay & services*\n\nUse iwulo to pay bills and move money:",
+  menuHubPlanTitle: "*Family money*\n\nYour budget and household ledger:",
+  menuHubTrackTitle: "*Family money*\n\nYour budget and household ledger:",
+  menuHubMoneyTitle: "*Family money*\n\nPlan together. Log any expense. Stay on track.",
+  menuHubAccountTitle: "*Account*\n\nWallet, verification and support:",
   hubChoiceAck: "*{choice}*",
   menuSectionBills: "Popular bills",
   menuSectionMorePay: "More services",
@@ -862,9 +895,9 @@ const en: Catalog = {
   spendingRecommendationAirtime:
     "💡 You buy electricity often but haven't tried airtime here — top up without leaving WhatsApp.",
   budgetPlanner: "Budget Planner",
-  menuDescBudget: "Plan vs actual this month",
+  menuDescBudget: "Set income, needs, wants & savings",
   budgetMenuPrompt:
-    "*Plan my money*\n\nPick Easy 50/30/20, zero-based, or custom bill targets. iwulo tracks spending as you pay.",
+    "*Family money*\n\nSet a life budget (needs · wants · savings). Log any expense. Pay bills on iwulo when it helps.",
   budgetViewAction: "View budget",
   budgetSetAction: "Set budget",
   budgetUpdateAction: "Update budget",
@@ -876,13 +909,13 @@ const en: Catalog = {
   budgetCustomHint: "Type an amount in naira (e.g. 15000 or ₦15,000).",
   budgetInvalidAmount: "That amount isn't valid. Pick from the list or type a naira amount.",
   budgetNotSet:
-    "*No budget set for {month}*\n\nSet targets so iwulo can show what's left before each payment.",
+    "No budget for *{month}* yet.\n\nSet income → needs → wants → savings. Forward expenses or type `log ₦X` anytime.",
   budgetSummary:
     "*Budget — {month}*\n\n{lines}\n\n──────────\n*Spent* · {totalSpent}\n*Planned* · {totalTarget}\n*Left* · {remaining}",
   budgetCategoryLine: "{emoji} {category}: {spent} / {target} ({pct}%)",
   budgetConfirmSummary: "*Confirm your budget — {month}*\n\n{lines}\n\n*Total planned:* {total}",
   budgetConfirmLine: "• {category}: {amount}",
-  budgetSaved: "Budget saved ✅\n\nTotal planned: *{total}*",
+  budgetSaved: "Budget saved ✅\n\nTotal envelopes: *{total}*",
   budgetNoLastMonth: "No completed purchases last month to copy. Set your budget manually.",
   budgetNothingSet: "You skipped every category. Set at least one amount to save a budget.",
   budgetCategoryElectricity: "Light",
@@ -909,24 +942,33 @@ const en: Catalog = {
   budgetWeeklyOverLine: "⚠️ {category}: *{spent}* spent (over *{target}*)",
   budgetWeeklyPrompt: "Tap below to review your budget.",
   budgetTierPrompt:
-    "*Choose your budget style*\n\nFor most Nigerian households we recommend *Easy 50/30/20* — half for needs, 30% wants, 20% savings.",
+    "*Choose your budget style*\n\nBudget for *life* — rent, food, transport, everything — not just iwulo bills.\n\nFor most households we recommend *Easy 50/30/20*.",
   budgetTierSection: "Budget style",
   budgetTierFlex: "Easy 50/30/20",
   budgetTierFlexDesc: "Needs · wants · pay-yourself-first savings",
   budgetTierZero: "Zero-based",
   budgetTierZeroDesc: "Assign every naira — income minus expenses = 0",
-  budgetTierCustom: "Custom bills",
-  budgetTierCustomDesc: "Set light, airtime, data & exams only",
+  budgetTierCustom: "Custom envelopes",
+  budgetTierCustomDesc: "Set your own needs, wants & savings",
+  budgetEnvelopeNeeds: "Needs (rent, food, bills, transport…)",
+  budgetEnvelopeWants: "Wants (fun, dining, shopping…)",
+  budgetEnvelopeSavings: "Savings",
+  budgetEnterEnvelope: "How much for *{envelope}* this month?",
+  budgetCustomizeEnvelopes: "Customize amounts",
+  budgetConfirmHint: "Pay bills on iwulo anytime — they're an extra tool, not your whole budget.",
+  budgetIwuloServicesHeader: "*Paid via iwulo this month*",
+  budgetIwuloServicesHint: "_Tip: pay light, airtime or data on iwulo — it'll show up here automatically._",
+  budgetLedgerHint: "_Log any expense: forward a WhatsApp message or type `log ₦X for groceries`._",
   budgetEnterIncome: "What's your *monthly income*? (after tax, in naira)",
   budgetIncomePresets: "Common amounts",
   budgetIncomePresetDesc: "Tap or type your own amount",
   budgetIncomeCustomHint: "Type your monthly income in naira (e.g. 150000).",
   budgetInvalidIncome: "Enter a valid monthly income (at least ₦1,000).",
   budgetFlexPreview:
-    "*Easy 50/30/20 plan*\n\nIncome: *{income}*\n\n🟢 Needs (50%): *{needs}*\n🟡 Wants (30%): *{wants}*\n💰 Savings (20%): *{savings}*\n\nSuggested bill targets from needs: *{bills}*\n\nSave 20% first — PiggyVest/Cowrywise linking coming soon.",
-  budgetAdjustBillsAction: "Adjust bills",
+    "*Easy 50/30/20 plan*\n\nIncome: *{income}*\n\n🟢 Needs (50%): *{needs}*\n🟡 Wants (30%): *{wants}*\n💰 Savings (20%): *{savings}*\n\nCovers your whole life budget — groceries, rent, transport, everything. iwulo bill pay is optional.",
+  budgetAdjustBillsAction: "Customize amounts",
   budgetTierSummary:
-    "*{tier}* · Income *{income}*\nNeeds *{needs}* · Wants *{wants}* · Savings *{savings}*\nBills spent *{billSpent}*",
+    "*{tier}* · Income *{income}*\nNeeds *{needs}* · Wants *{wants}* · Savings *{savings}*\nSpent via iwulo *{billSpent}*",
   budgetZeroRemaining: "Unassigned: *{remaining}*",
   budgetZeroWantsPrompt: "How much for *wants* (entertainment, dining)?\n\nUnassigned: *{remaining}*",
   budgetTierZeroWantsDesc: "30% of income is a common starting point",
@@ -939,9 +981,10 @@ const en: Catalog = {
   budgetExpenseOver: "over by *{over}*",
   budgetSalarySavingsNotice:
     "💰 Salary received (*{amount}*). Set aside *{savings}* (20%) for savings this month — auto-sweep via savings partners coming soon.",
-  householdSection: "Family budget",
-  householdMenuDesc: "Plan together with invite code",
-  householdIntro: "*Family budget*\n\nCreate a household and invite family on WhatsApp. Track combined spending against one shared plan.",
+  householdSection: "Household",
+  householdMenuDesc: "Create or join your family group",
+  householdIntro:
+    "*Household*\n\nCreate a household and invite family. Share a budget and expense ledger — any category, not just iwulo bills.",
   householdMenuPrompt: "*{name}* household",
   householdCreateAction: "Create family",
   householdCreateDesc: "Start a new household",

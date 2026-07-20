@@ -2,21 +2,19 @@ import { ConversationState, type BudgetTier, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
 import {
   BUDGET_CATEGORIES,
+  BUDGET_ENVELOPES,
   BUDGET_INCOME_PREFIX,
   INCOME_PRESET_LABELS,
   INCOME_PRESETS_KOBO,
   emptyBudgetTargets,
   splitIncome502020,
-  suggestBillTargetsFromNeeds,
-  sumBudgetTargets,
-  type BudgetCategory,
+  type BudgetEnvelope,
   type BudgetPlanMeta,
   type BudgetTargets,
 } from "../constants/budget.js";
-import { resetSession, updateSession } from "../db/session.js";
+import { resetSession, updateSession, getSession, getContext } from "../db/session.js";
 import {
   buildBudgetTargetsFromLastMonth,
-  formatBudgetConfirmText,
   formatBudgetTierBlock,
   getBudgetStatus,
   upsertMonthlyBudget,
@@ -41,27 +39,15 @@ function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
 }
 
-function categoryLabel(lang: Language, category: BudgetCategory): string {
-  switch (category) {
-    case "electricity":
-      return t(lang, "budgetCategoryElectricity");
-    case "airtime":
-      return t(lang, "budgetCategoryAirtime");
-    case "data":
-      return t(lang, "budgetCategoryData");
-    case "education":
-      return t(lang, "budgetCategoryEducation");
+function categoryLabel(lang: Language, envelope: BudgetEnvelope): string {
+  switch (envelope) {
+    case "needs":
+      return t(lang, "budgetEnvelopeNeeds");
+    case "wants":
+      return t(lang, "budgetEnvelopeWants");
+    case "savings":
+      return t(lang, "budgetEnvelopeSavings");
   }
-}
-
-function draftFromContext(context: SessionContext): BudgetTargets {
-  const draft = context.budgetDraft ?? emptyBudgetTargets();
-  return {
-    electricity: draft.electricity ?? 0,
-    airtime: draft.airtime ?? 0,
-    data: draft.data ?? 0,
-    education: draft.education ?? 0,
-  };
 }
 
 async function sendBudgetMenu(phone: string, user: User) {
@@ -80,7 +66,7 @@ async function sendBudgetMenu(phone: string, user: User) {
         {
           id: MENU_ACTIONS.BUDGET_VIEW,
           title: t(lang, "budgetViewAction"),
-          description: t(lang, "menuDescSpending"),
+          description: t(lang, "menuDescBudgetView"),
         },
         {
           id: MENU_ACTIONS.BUDGET_SET,
@@ -88,9 +74,9 @@ async function sendBudgetMenu(phone: string, user: User) {
           description: t(lang, "menuDescBudget"),
         },
         {
-          id: MENU_ACTIONS.BUDGET_USE_LAST,
-          title: t(lang, "budgetUseLastAction"),
-          description: t(lang, "budgetUseLastDesc"),
+          id: remindersId,
+          title: remindersLabel,
+          description: t(lang, "budgetRemindersDesc"),
         },
       ],
     },
@@ -103,9 +89,14 @@ async function sendBudgetMenu(phone: string, user: User) {
           description: t(lang, "householdMenuDesc"),
         },
         {
-          id: remindersId,
-          title: remindersLabel,
-          description: t(lang, "budgetRemindersDesc"),
+          id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+          title: t(lang, "householdLedgerAction"),
+          description: t(lang, "householdLedgerActionDesc"),
+        },
+        {
+          id: MENU_ACTIONS.BACK_TO_MENU,
+          title: t(lang, "backToMenu"),
+          description: t(lang, "menuDescMainMenu"),
         },
       ],
     },
@@ -114,35 +105,17 @@ async function sendBudgetMenu(phone: string, user: User) {
 
 export { sendBudgetMenu };
 
-async function beginBudgetSetupInternal(
-  phone: string,
-  user: User,
-  sessionId: string,
-  draft: BudgetTargets,
-  scope: "personal" | "household",
-  householdId?: string,
-  extraContext: Partial<SessionContext> = {}
-) {
-  await updateSession(sessionId, {
-    state: ConversationState.BUDGET_ENTER_AMOUNT,
-    context: {
-      budgetDraft: draft,
-      budgetCategoryIndex: 0,
-      budgetScope: scope,
-      budgetHouseholdId: householdId,
-      ...extraContext,
-    },
-  });
-  await promptBudgetCategory(phone, user, sessionId, draft, 0, scope, householdId, extraContext);
-}
-
 export async function beginHouseholdBudgetSetup(
   phone: string,
   user: User,
   sessionId: string,
   householdId: string
 ) {
-  await beginBudgetSetupInternal(phone, user, sessionId, emptyBudgetTargets(), "household", householdId);
+  await promptMonthlyIncome(phone, user, sessionId, {
+    budgetTier: "FLEX_502020",
+    budgetScope: "household",
+    budgetHouseholdId: householdId,
+  });
 }
 
 function planMetaFromContext(context: SessionContext): BudgetPlanMeta {
@@ -155,11 +128,11 @@ function planMetaFromContext(context: SessionContext): BudgetPlanMeta {
   };
 }
 
-async function sendTierMenu(phone: string, user: User, sessionId: string) {
+async function sendTierMenu(phone: string, user: User, sessionId: string, scope: "personal" | "household" = "personal", householdId?: string) {
   const lang = langOf(user);
   await updateSession(sessionId, {
     state: ConversationState.BUDGET_SELECT_TIER,
-    context: { budgetScope: "personal" },
+    context: { budgetScope: scope, budgetHouseholdId: householdId },
   });
   await sendList(phone, t(lang, "budgetTierPrompt"), t(lang, "getStarted"), [
     {
@@ -224,7 +197,6 @@ async function showFlexTierPreview(
 ) {
   const lang = langOf(user);
   const split = splitIncome502020(incomeKobo);
-  const draft = suggestBillTargetsFromNeeds(split.needsKobo);
 
   await updateSession(sessionId, {
     state: ConversationState.BUDGET_CONFIRM,
@@ -235,7 +207,7 @@ async function showFlexTierPreview(
       budgetNeedsKobo: split.needsKobo,
       budgetWantsKobo: split.wantsKobo,
       budgetSavingsKobo: split.savingsKobo,
-      budgetDraft: draft,
+      budgetDraft: emptyBudgetTargets(),
     },
   });
 
@@ -246,52 +218,102 @@ async function showFlexTierPreview(
       needs: formatNaira(split.needsKobo),
       wants: formatNaira(split.wantsKobo),
       savings: formatNaira(split.savingsKobo),
-      bills: formatNaira(sumBudgetTargets(draft)),
     }),
     [
       { id: MENU_ACTIONS.BUDGET_FLEX_ACCEPT, title: t(lang, "budgetSaveAction") },
-      { id: MENU_ACTIONS.BUDGET_FLEX_ADJUST, title: t(lang, "budgetAdjustBillsAction") },
+      { id: MENU_ACTIONS.BUDGET_TIER_CUSTOM, title: t(lang, "budgetCustomizeEnvelopes") },
       { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
     ]
   );
 }
 
-function remainingZeroBasedKobo(context: SessionContext, draft: BudgetTargets): number {
-  const income = context.budgetIncomeKobo ?? 0;
-  const wants = context.budgetWantsKobo ?? 0;
-  return income - sumBudgetTargets(draft) - wants;
-}
-
-async function promptZeroBasedWants(
+async function promptEnvelope(
   phone: string,
   user: User,
   sessionId: string,
-  context: SessionContext,
-  draft: BudgetTargets
+  index: number,
+  scope: "personal" | "household",
+  householdId: string | undefined,
+  context: Partial<SessionContext>
 ) {
   const lang = langOf(user);
-  const remaining = remainingZeroBasedKobo(context, draft);
-  const suggested = Math.max(0, Math.round((context.budgetIncomeKobo ?? 0) * 0.3));
+  const envelope = BUDGET_ENVELOPES[index];
+
+  if (!envelope) {
+    await showBudgetConfirm(
+      phone,
+      user,
+      sessionId,
+      emptyBudgetTargets(),
+      scope,
+      householdId,
+      context
+    );
+    return;
+  }
+
+  // Zero-based: auto-fill savings as remaining after needs + wants
+  if (
+    context.budgetTier === "ZERO_BASED" &&
+    envelope === "savings" &&
+    (context.budgetIncomeKobo ?? 0) > 0
+  ) {
+    const income = context.budgetIncomeKobo ?? 0;
+    const needs = context.budgetNeedsKobo ?? 0;
+    const wants = context.budgetWantsKobo ?? 0;
+    const savings = Math.max(0, income - needs - wants);
+    await showBudgetConfirm(phone, user, sessionId, emptyBudgetTargets(), scope, householdId, {
+      ...context,
+      budgetSavingsKobo: savings,
+    });
+    return;
+  }
 
   await updateSession(sessionId, {
     state: ConversationState.BUDGET_ENTER_AMOUNT,
-    context: { ...context, budgetDraft: draft, budgetAssignWants: true },
+    context: {
+      ...context,
+      budgetEnvelopeIndex: index,
+      budgetScope: scope,
+      budgetHouseholdId: householdId,
+      budgetDraft: context.budgetDraft ?? emptyBudgetTargets(),
+    },
   });
+
+  const income = context.budgetIncomeKobo ?? 0;
+  const assigned =
+    (context.budgetNeedsKobo ?? 0) +
+    (context.budgetWantsKobo ?? 0) +
+    (context.budgetSavingsKobo ?? 0);
+  const remainingHint =
+    income > 0
+      ? `\n\n${t(lang, "budgetZeroRemaining", { remaining: formatNaira(Math.max(0, income - assigned)) })}`
+      : "";
 
   await sendList(
     phone,
-    t(lang, "budgetZeroWantsPrompt", { remaining: formatNaira(remaining) }),
+    t(lang, "budgetEnterEnvelope", { envelope: categoryLabel(lang, envelope) }) + remainingHint,
     t(lang, "chooseAmount"),
     [
       {
         title: t(lang, "chooseAmount"),
         rows: [
           {
-            id: `${BUDGET_AMOUNT_PREFIX}${suggested}`,
-            title: formatNaira(suggested),
-            description: t(lang, "budgetTierZeroWantsDesc"),
+            id: `${BUDGET_AMOUNT_PREFIX}${Math.round(income * 0.5) || 5_000_000}`,
+            title: formatNaira(Math.round(income * 0.5) || 5_000_000),
+            description: categoryLabel(lang, envelope),
           },
-          { id: MENU_ACTIONS.BUDGET_ZERO_WANTS_SKIP, title: t(lang, "budgetSkipCategory"), description: "₦0" },
+          {
+            id: `${BUDGET_AMOUNT_PREFIX}${Math.round(income * 0.3) || 3_000_000}`,
+            title: formatNaira(Math.round(income * 0.3) || 3_000_000),
+            description: categoryLabel(lang, envelope),
+          },
+          {
+            id: `${BUDGET_AMOUNT_PREFIX}${Math.round(income * 0.2) || 2_000_000}`,
+            title: formatNaira(Math.round(income * 0.2) || 2_000_000),
+            description: categoryLabel(lang, envelope),
+          },
+          { id: MENU_ACTIONS.BUDGET_SKIP, title: t(lang, "budgetSkipCategory"), description: "₦0" },
           {
             id: `${AMOUNT_BUTTON_PREFIX}custom`,
             title: t(lang, "customAmount"),
@@ -310,6 +332,9 @@ export async function handleBudgetSelectTier(
   msg: InboundMessage
 ) {
   const input = getInput(msg).trim();
+  const sessionCtx = getContext(await getSession(user.id));
+  const scope = sessionCtx.budgetScope === "household" ? "household" : "personal";
+  const householdId = sessionCtx.budgetHouseholdId;
 
   if (input === MENU_ACTIONS.CANCEL || input === MENU_ACTIONS.BACK_TO_MENU) {
     await resetSession(sessionId);
@@ -319,23 +344,33 @@ export async function handleBudgetSelectTier(
   }
 
   if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM) {
-    await beginBudgetSetup(phone, user, sessionId, emptyBudgetTargets(), {
+    await promptMonthlyIncome(phone, user, sessionId, {
       budgetTier: "CUSTOM",
+      budgetScope: scope,
+      budgetHouseholdId: householdId,
     });
     return;
   }
 
   if (input === MENU_ACTIONS.BUDGET_TIER_FLEX) {
-    await promptMonthlyIncome(phone, user, sessionId, { budgetTier: "FLEX_502020", budgetScope: "personal" });
+    await promptMonthlyIncome(phone, user, sessionId, {
+      budgetTier: "FLEX_502020",
+      budgetScope: scope,
+      budgetHouseholdId: householdId,
+    });
     return;
   }
 
   if (input === MENU_ACTIONS.BUDGET_TIER_ZERO) {
-    await promptMonthlyIncome(phone, user, sessionId, { budgetTier: "ZERO_BASED", budgetScope: "personal" });
+    await promptMonthlyIncome(phone, user, sessionId, {
+      budgetTier: "ZERO_BASED",
+      budgetScope: scope,
+      budgetHouseholdId: householdId,
+    });
     return;
   }
 
-  await sendTierMenu(phone, user, sessionId);
+  await sendTierMenu(phone, user, sessionId, scope, householdId);
 }
 
 export async function handleBudgetEnterIncome(
@@ -378,98 +413,22 @@ export async function handleBudgetEnterIncome(
     return;
   }
 
-  if (context.budgetTier === "ZERO_BASED") {
-    await beginBudgetSetup(phone, user, sessionId, emptyBudgetTargets(), {
+  // CUSTOM + ZERO_BASED: walk life envelopes (needs → wants → savings)
+  await promptEnvelope(
+    phone,
+    user,
+    sessionId,
+    0,
+    context.budgetScope ?? "personal",
+    context.budgetHouseholdId,
+    {
       ...context,
       budgetIncomeKobo: incomeKobo,
-    });
-    return;
-  }
-
-  await sendTierMenu(phone, user, sessionId);
-}
-
-async function beginBudgetSetup(
-  phone: string,
-  user: User,
-  sessionId: string,
-  draft: BudgetTargets,
-  extraContext: Partial<SessionContext> = {}
-) {
-  await beginBudgetSetupInternal(phone, user, sessionId, draft, "personal", undefined, extraContext);
-}
-
-async function promptBudgetCategory(
-  phone: string,
-  user: User,
-  sessionId: string,
-  draft: BudgetTargets,
-  index: number,
-  scope: "personal" | "household" = "personal",
-  householdId?: string,
-  extraContext: Partial<SessionContext> = {}
-) {
-  const lang = langOf(user);
-  const category = BUDGET_CATEGORIES[index];
-  if (!category) {
-    if (extraContext.budgetTier === "ZERO_BASED" && !extraContext.budgetAssignWants) {
-      await promptZeroBasedWants(phone, user, sessionId, extraContext as SessionContext, draft);
-      return;
+      budgetNeedsKobo: 0,
+      budgetWantsKobo: 0,
+      budgetSavingsKobo: 0,
+      budgetDraft: emptyBudgetTargets(),
     }
-    await showBudgetConfirm(phone, user, sessionId, draft, scope, householdId, extraContext);
-    return;
-  }
-
-  const incomeHint =
-    extraContext.budgetTier === "ZERO_BASED" && extraContext.budgetIncomeKobo
-      ? `\n\n${t(lang, "budgetZeroRemaining", {
-          remaining: formatNaira(remainingZeroBasedKobo(extraContext as SessionContext, draft)),
-        })}`
-      : "";
-
-  await updateSession(sessionId, {
-    state: ConversationState.BUDGET_ENTER_AMOUNT,
-    context: {
-      budgetDraft: draft,
-      budgetCategoryIndex: index,
-      budgetScope: scope,
-      budgetHouseholdId: householdId,
-      ...extraContext,
-    },
-  });
-
-  await sendList(
-    phone,
-    t(lang, "budgetEnterCategory", { category: categoryLabel(lang, category) }) + incomeHint,
-    t(lang, "chooseAmount"),
-    [
-      {
-        title: t(lang, "chooseAmount"),
-        rows: [
-          {
-            id: `${BUDGET_AMOUNT_PREFIX}500000`,
-            title: "₦5,000",
-            description: categoryLabel(lang, category),
-          },
-          {
-            id: `${BUDGET_AMOUNT_PREFIX}1000000`,
-            title: "₦10,000",
-            description: categoryLabel(lang, category),
-          },
-          {
-            id: `${BUDGET_AMOUNT_PREFIX}2000000`,
-            title: "₦20,000",
-            description: categoryLabel(lang, category),
-          },
-          { id: MENU_ACTIONS.BUDGET_SKIP, title: t(lang, "budgetSkipCategory"), description: "₦0" },
-          {
-            id: `${AMOUNT_BUTTON_PREFIX}custom`,
-            title: t(lang, "customAmount"),
-            description: t(lang, "budgetCustomHint"),
-          },
-        ],
-      },
-    ]
   );
 }
 
@@ -485,7 +444,10 @@ async function showBudgetConfirm(
   const lang = langOf(user);
   const status = await getBudgetStatus(user.id);
   status.targets = draft;
-  status.totalTargetKobo = BUDGET_CATEGORIES.reduce((sum, key) => sum + draft[key], 0);
+  status.totalTargetKobo =
+    (extraContext.budgetNeedsKobo ?? 0) +
+    (extraContext.budgetWantsKobo ?? 0) +
+    (extraContext.budgetSavingsKobo ?? 0);
   status.tier = (extraContext.budgetTier ?? status.tier) as BudgetTier;
   status.monthlyIncomeKobo = extraContext.budgetIncomeKobo ?? status.monthlyIncomeKobo;
   status.needsKobo = extraContext.budgetNeedsKobo ?? status.needsKobo;
@@ -494,9 +456,8 @@ async function showBudgetConfirm(
   status.hasBudget = status.totalTargetKobo > 0 || status.monthlyIncomeKobo > 0;
 
   if (status.tier === "ZERO_BASED" && status.monthlyIncomeKobo > 0) {
-    const assigned =
-      status.totalTargetKobo + status.wantsKobo + status.savingsKobo;
-    if (assigned !== status.monthlyIncomeKobo) {
+    const assigned = status.needsKobo + status.wantsKobo + status.savingsKobo;
+    if (Math.abs(assigned - status.monthlyIncomeKobo) > 100) {
       await sendText(
         phone,
         t(lang, "budgetZeroUnbalanced", {
@@ -505,7 +466,12 @@ async function showBudgetConfirm(
           diff: formatNaira(Math.abs(status.monthlyIncomeKobo - assigned)),
         })
       );
-      await promptBudgetCategory(phone, user, sessionId, draft, 0, scope, householdId, extraContext);
+      await promptEnvelope(phone, user, sessionId, 0, scope, householdId, {
+        ...extraContext,
+        budgetNeedsKobo: 0,
+        budgetWantsKobo: 0,
+        budgetSavingsKobo: 0,
+      });
       return;
     }
   }
@@ -528,16 +494,12 @@ async function showBudgetConfirm(
     },
   });
 
-  const tierBlock =
-    status.tier !== "CUSTOM" && status.monthlyIncomeKobo > 0
-      ? `${formatBudgetTierBlock(lang, status)}\n\n`
-      : "";
   const heading =
     scope === "household"
-      ? `${t(lang, "householdBudgetConfirmHeading")}\n\n${tierBlock}${formatBudgetConfirmText(lang, status)}`
-      : tierBlock + formatBudgetConfirmText(lang, status);
+      ? `${t(lang, "householdBudgetConfirmHeading")}\n\n${formatBudgetTierBlock(lang, status)}`
+      : formatBudgetTierBlock(lang, status);
 
-  await sendButtons(phone, heading, [
+  await sendButtons(phone, `${heading}\n\n${t(lang, "budgetConfirmHint")}`, [
     { id: MENU_ACTIONS.BUDGET_CONFIRM_YES, title: t(lang, "budgetSaveAction") },
     { id: MENU_ACTIONS.BUDGET_SET, title: t(lang, "budgetStartOverAction") },
     { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
@@ -609,14 +571,36 @@ export async function handleBudgetMenu(
   }
 
   if (input === MENU_ACTIONS.BUDGET_USE_LAST) {
-    const draft = await buildBudgetTargetsFromLastMonth(user.id);
-    const total = BUDGET_CATEGORIES.reduce((sum, key) => sum + draft[key], 0);
-    if (total <= 0) {
-      await sendText(phone, t(lang, "budgetNoLastMonth"));
-      await sendBudgetMenu(phone, user);
+    const last = await getBudgetStatus(user.id);
+    if (!last.hasBudget && last.monthlyIncomeKobo <= 0) {
+      const draft = await buildBudgetTargetsFromLastMonth(user.id);
+      const total = BUDGET_CATEGORIES.reduce((sum, key) => sum + draft[key], 0);
+      if (total <= 0) {
+        await sendText(phone, t(lang, "budgetNoLastMonth"));
+        await sendBudgetMenu(phone, user);
+        return;
+      }
+    }
+    // Prefer last month's income envelopes when available
+    if (last.monthlyIncomeKobo > 0) {
+      await showBudgetConfirm(phone, user, sessionId, emptyBudgetTargets(), "personal", undefined, {
+        budgetTier: last.tier,
+        budgetIncomeKobo: last.monthlyIncomeKobo,
+        budgetNeedsKobo: last.needsKobo,
+        budgetWantsKobo: last.wantsKobo,
+        budgetSavingsKobo: last.savingsKobo,
+        budgetDraft: emptyBudgetTargets(),
+      });
       return;
     }
-    await beginBudgetSetup(phone, user, sessionId, draft);
+    await sendTierMenu(phone, user, sessionId);
+    return;
+  }
+
+  if (input === MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER) {
+    const { sendHouseholdLedger } = await import("./household-expense-router.js");
+    await sendHouseholdLedger(phone, user);
+    await sendBudgetMenu(phone, user);
     return;
   }
 
@@ -680,17 +664,11 @@ export async function handleBudgetEnterAmount(
   }
   if (parsed === null) {
     await sendText(phone, t(lang, "budgetInvalidAmount"));
-    const draft = draftFromContext(context);
-    if (context.budgetAssignWants) {
-      await promptZeroBasedWants(phone, user, sessionId, context, draft);
-      return;
-    }
-    const index = context.budgetCategoryIndex ?? 0;
-    await promptBudgetCategory(
+    const index = context.budgetEnvelopeIndex ?? 0;
+    await promptEnvelope(
       phone,
       user,
       sessionId,
-      draft,
       index,
       context.budgetScope ?? "personal",
       context.budgetHouseholdId,
@@ -699,47 +677,22 @@ export async function handleBudgetEnterAmount(
     return;
   }
 
-  const draft = draftFromContext(context);
+  const amount = parsed === "skip" ? 0 : parsed;
+  const index = context.budgetEnvelopeIndex ?? 0;
+  const envelope = BUDGET_ENVELOPES[index] ?? "needs";
+  const nextContext: SessionContext = { ...context };
+  if (envelope === "needs") nextContext.budgetNeedsKobo = amount;
+  else if (envelope === "wants") nextContext.budgetWantsKobo = amount;
+  else nextContext.budgetSavingsKobo = amount;
 
-  if (context.budgetAssignWants) {
-    const wantsKobo = parsed === "skip" ? 0 : parsed;
-    const income = context.budgetIncomeKobo ?? 0;
-    const savingsKobo = income - sumBudgetTargets(draft) - wantsKobo;
-    await showBudgetConfirm(phone, user, sessionId, draft, context.budgetScope ?? "personal", context.budgetHouseholdId, {
-      ...context,
-      budgetWantsKobo: wantsKobo,
-      budgetSavingsKobo: Math.max(0, savingsKobo),
-      budgetNeedsKobo: sumBudgetTargets(draft),
-    });
-    return;
-  }
-
-  const index = context.budgetCategoryIndex ?? 0;
-  const category = BUDGET_CATEGORIES[index];
-  if (!category) {
-    await showBudgetConfirm(
-      phone,
-      user,
-      sessionId,
-      draft,
-      context.budgetScope ?? "personal",
-      context.budgetHouseholdId,
-      context
-    );
-    return;
-  }
-
-  draft[category] = parsed === "skip" ? 0 : parsed;
-  const nextIndex = index + 1;
-  await promptBudgetCategory(
+  await promptEnvelope(
     phone,
     user,
     sessionId,
-    draft,
-    nextIndex,
+    index + 1,
     context.budgetScope ?? "personal",
     context.budgetHouseholdId,
-    context
+    nextContext
   );
 }
 
@@ -760,9 +713,27 @@ export async function handleBudgetConfirm(
     return;
   }
 
-  if (input === MENU_ACTIONS.BUDGET_SET) {
+  if (input === MENU_ACTIONS.BUDGET_SET || input === MENU_ACTIONS.BUDGET_TIER_CUSTOM) {
     if (context.budgetScope === "household" && context.budgetHouseholdId) {
-      await beginHouseholdBudgetSetup(phone, user, sessionId, context.budgetHouseholdId);
+      if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM && context.budgetIncomeKobo) {
+        await promptEnvelope(phone, user, sessionId, 0, "household", context.budgetHouseholdId, {
+          ...context,
+          budgetTier: "CUSTOM",
+          budgetNeedsKobo: 0,
+          budgetWantsKobo: 0,
+          budgetSavingsKobo: 0,
+        });
+        return;
+      }
+      await sendTierMenu(phone, user, sessionId, "household", context.budgetHouseholdId);
+    } else if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM && context.budgetIncomeKobo) {
+      await promptEnvelope(phone, user, sessionId, 0, "personal", undefined, {
+        ...context,
+        budgetTier: "CUSTOM",
+        budgetNeedsKobo: 0,
+        budgetWantsKobo: 0,
+        budgetSavingsKobo: 0,
+      });
     } else {
       await sendTierMenu(phone, user, sessionId);
     }
@@ -770,9 +741,9 @@ export async function handleBudgetConfirm(
   }
 
   if (input === MENU_ACTIONS.BUDGET_FLEX_ACCEPT || input === MENU_ACTIONS.BUDGET_CONFIRM_YES) {
-    const draft = draftFromContext(context);
+    const draft = emptyBudgetTargets();
     const meta = planMetaFromContext(context);
-    const total = BUDGET_CATEGORIES.reduce((s, k) => s + draft[k], 0);
+    const total = meta.needsKobo + meta.wantsKobo + meta.savingsKobo;
     if (context.budgetScope === "household" && context.budgetHouseholdId) {
       await upsertHouseholdMonthlyBudget(context.budgetHouseholdId, draft, new Date(), meta);
       await resetSession(sessionId);
@@ -800,23 +771,21 @@ export async function handleBudgetConfirm(
   }
 
   if (input === MENU_ACTIONS.BUDGET_FLEX_ADJUST) {
-    const draft = draftFromContext(context);
-    await beginBudgetSetup(phone, user, sessionId, draft, {
-      budgetTier: context.budgetTier,
-      budgetIncomeKobo: context.budgetIncomeKobo,
-      budgetNeedsKobo: context.budgetNeedsKobo,
-      budgetWantsKobo: context.budgetWantsKobo,
-      budgetSavingsKobo: context.budgetSavingsKobo,
+    await promptEnvelope(phone, user, sessionId, 0, context.budgetScope ?? "personal", context.budgetHouseholdId, {
+      ...context,
+      budgetTier: "CUSTOM",
+      budgetNeedsKobo: 0,
+      budgetWantsKobo: 0,
+      budgetSavingsKobo: 0,
     });
     return;
   }
 
-  const draft = draftFromContext(context);
   await showBudgetConfirm(
     phone,
     user,
     sessionId,
-    draft,
+    emptyBudgetTargets(),
     context.budgetScope ?? "personal",
     context.budgetHouseholdId,
     context

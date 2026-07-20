@@ -6,6 +6,11 @@ export type BudgetCategory = (typeof BUDGET_CATEGORIES)[number];
 
 export type BudgetTargets = Record<BudgetCategory, number>;
 
+/** Life envelopes — not limited to iwulo bill products. */
+export const BUDGET_ENVELOPES = ["needs", "wants", "savings"] as const;
+
+export type BudgetEnvelope = (typeof BUDGET_ENVELOPES)[number];
+
 /** Typical Nigerian household income presets (kobo). */
 export const INCOME_PRESETS_KOBO = [7_000_000, 15_000_000, 33_900_000, 50_000_000] as const;
 
@@ -61,7 +66,10 @@ export function splitIncome502020(incomeKobo: number): Pick<BudgetPlanMeta, "nee
   };
 }
 
-/** Allocate ~60% of the needs bucket to iwulo-tracked bills. */
+/**
+ * Optional soft split of the needs envelope into iwulo bill product
+ * targets. Kept for analytics / use-last-month — never required in setup.
+ */
 export function suggestBillTargetsFromNeeds(needsKobo: number): BudgetTargets {
   const bills = Math.round(needsKobo * 0.6);
   return {

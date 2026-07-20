@@ -33,8 +33,10 @@ async function ackHubChoice(phone: string, lang: Language, choiceKey: MessageKey
 
 const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
   [MENU_ACTIONS.HUB_PAY]: "menuHubPay",
-  [MENU_ACTIONS.HUB_PLAN]: "menuHubPlan",
-  [MENU_ACTIONS.HUB_TRACK]: "menuHubTrack",
+  [MENU_ACTIONS.HUB_PLAN]: "menuHubMoney",
+  [MENU_ACTIONS.HUB_MONEY]: "menuHubMoney",
+  [MENU_ACTIONS.HUB_TRACK]: "menuHubMoney",
+  [MENU_ACTIONS.HUB_ACCOUNT]: "menuHubAccount",
   [MENU_ACTIONS.BUY_ELECTRICITY]: "buyElectricityShort",
   [MENU_ACTIONS.BUY_AIRTIME]: "buyAirtime",
   [MENU_ACTIONS.BUY_DATA]: "buyData",
@@ -53,6 +55,7 @@ const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
   [MENU_ACTIONS.FUND_WALLET]: "fundWallet",
   [MENU_ACTIONS.VERIFY_ACCOUNT]: "verifyAccount",
   [MENU_ACTIONS.HELP]: "help",
+  [MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER]: "householdLedgerAction",
 };
 
 async function ackMenuChoice(phone: string, lang: Language, input: string) {
@@ -63,7 +66,9 @@ async function ackMenuChoice(phone: string, lang: Language, input: string) {
 export function mainMenuHeader(lang: Language, user: User): string {
   const balance = formatNaira(user.walletBalanceKobo);
   const name = firstNameFromProfile(user.displayName);
-  const tagline = isBusinessAccount(user) ? t(lang, "mainMenuTaglineBusiness") : t(lang, "mainMenuTagline");
+  const tagline = isBusinessAccount(user)
+    ? t(lang, "mainMenuTaglineBusiness")
+    : t(lang, "mainMenuTagline");
   return assistantHeader(name, balance, tagline);
 }
 
@@ -151,18 +156,8 @@ function morePayRows(lang: Language): WhatsAppListRow[] {
   return rows;
 }
 
-function walletMenuRows(lang: Language, user: User): WhatsAppListRow[] {
-  const rows: WhatsAppListRow[] = [];
-
-  if (!isBusinessAccount(user)) {
-    rows.push({
-      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
-      title: t(lang, "openBusinessAccount"),
-      description: t(lang, "menuDescOpenBusiness"),
-    });
-  }
-
-  rows.push(
+function accountMenuRows(lang: Language, user: User): WhatsAppListRow[] {
+  const rows: WhatsAppListRow[] = [
     {
       id: MENU_ACTIONS.FUND_WALLET,
       title: t(lang, "fundWallet"),
@@ -174,16 +169,39 @@ function walletMenuRows(lang: Language, user: User): WhatsAppListRow[] {
       description: t(lang, "menuDescVerify"),
     },
     {
+      id: MENU_ACTIONS.HISTORY,
+      title: t(lang, "history"),
+      description: t(lang, "menuDescHistory"),
+    },
+    {
       id: MENU_ACTIONS.HELP,
       title: t(lang, "help"),
       description: t(lang, "menuDescHelp"),
-    }
-  );
+    },
+    {
+      id: MENU_ACTIONS.CHANGE_LANGUAGE,
+      title: t(lang, "changeLanguage"),
+      description: t(lang, "menuDescLanguage"),
+    },
+  ];
+
+  if (!isBusinessAccount(user)) {
+    rows.splice(2, 0, {
+      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
+      title: t(lang, "openBusinessAccount"),
+      description: t(lang, "menuDescOpenBusiness"),
+    });
+  }
 
   return rows;
 }
 
-/** Primary hub — Pay / Plan / Track + wallet shortcuts. */
+/**
+ * Primary menu — three clear jobs:
+ * 1. Family money (budget, household, ledger)
+ * 2. Pay & services (iwulo products — an added advantage)
+ * 3. Account (wallet, KYC, help)
+ */
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
 
@@ -205,18 +223,14 @@ export async function sendMainMenuToUser(phone: string, user: User) {
         ],
       },
       {
-        title: t(lang, "menuSectionTrack"),
+        title: t(lang, "menuSectionAccount"),
         rows: [
           {
-            id: MENU_ACTIONS.HUB_TRACK,
-            title: t(lang, "menuHubTrack"),
-            description: t(lang, "menuDescHubTrack"),
+            id: MENU_ACTIONS.HUB_ACCOUNT,
+            title: t(lang, "menuHubAccount"),
+            description: t(lang, "menuDescHubAccount"),
           },
         ],
-      },
-      {
-        title: t(lang, "menuSectionWallet"),
-        rows: walletMenuRows(lang, user),
       },
     ]);
     return;
@@ -224,7 +238,17 @@ export async function sendMainMenuToUser(phone: string, user: User) {
 
   await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
     {
-      title: t(lang, "menuSectionPay"),
+      title: t(lang, "menuSectionMoney"),
+      rows: [
+        {
+          id: MENU_ACTIONS.HUB_MONEY,
+          title: t(lang, "menuHubMoney"),
+          description: t(lang, "menuDescHubMoney"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionServices"),
       rows: [
         {
           id: MENU_ACTIONS.HUB_PAY,
@@ -234,28 +258,14 @@ export async function sendMainMenuToUser(phone: string, user: User) {
       ],
     },
     {
-      title: t(lang, "menuSectionPlan"),
+      title: t(lang, "menuSectionAccount"),
       rows: [
         {
-          id: MENU_ACTIONS.HUB_PLAN,
-          title: t(lang, "menuHubPlan"),
-          description: t(lang, "menuDescHubPlan"),
+          id: MENU_ACTIONS.HUB_ACCOUNT,
+          title: t(lang, "menuHubAccount"),
+          description: t(lang, "menuDescHubAccount"),
         },
       ],
-    },
-    {
-      title: t(lang, "menuSectionTrack"),
-      rows: [
-        {
-          id: MENU_ACTIONS.HUB_TRACK,
-          title: t(lang, "menuHubTrack"),
-          description: t(lang, "menuDescHubTrack"),
-        },
-      ],
-    },
-    {
-      title: t(lang, "menuSectionWallet"),
-      rows: walletMenuRows(lang, user),
     },
   ]);
 }
@@ -268,21 +278,37 @@ export async function sendPayHubMenu(phone: string, user: User) {
   ]);
 }
 
-export async function sendPlanHubMenu(phone: string, user: User) {
+/** Family money hub — budget + household + ledger (no duplicate “track” hub). */
+export async function sendMoneyHubMenu(phone: string, user: User) {
   const lang = langOf(user);
-  await sendList(phone, t(lang, "menuHubPlanTitle"), t(lang, "getStarted"), [
+  await sendList(phone, t(lang, "menuHubMoneyTitle"), t(lang, "getStarted"), [
     {
-      title: t(lang, "menuSectionPlan"),
+      title: t(lang, "menuSectionBudget"),
       rows: [
-        {
-          id: MENU_ACTIONS.BUDGET_PLANNER,
-          title: t(lang, "budgetPlanner"),
-          description: t(lang, "menuDescBudget"),
-        },
         {
           id: MENU_ACTIONS.BUDGET_VIEW,
           title: t(lang, "budgetViewAction"),
-          description: t(lang, "menuDescSpending"),
+          description: t(lang, "menuDescBudgetView"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_SET,
+          title: t(lang, "budgetSetAction"),
+          description: t(lang, "menuDescBudget"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_PLANNER,
+          title: t(lang, "budgetPlanner"),
+          description: t(lang, "menuDescBudgetMenu"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionFamily"),
+      rows: [
+        {
+          id: MENU_ACTIONS.BUDGET_FAMILY_MENU,
+          title: t(lang, "householdSection"),
+          description: t(lang, "householdMenuDesc"),
         },
         {
           id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
@@ -299,27 +325,23 @@ export async function sendPlanHubMenu(phone: string, user: User) {
   ]);
 }
 
+/** @deprecated Use sendMoneyHubMenu */
+export async function sendPlanHubMenu(phone: string, user: User) {
+  await sendMoneyHubMenu(phone, user);
+}
+
+/** @deprecated Track merged into Family money */
 export async function sendTrackHubMenu(phone: string, user: User) {
+  await sendMoneyHubMenu(phone, user);
+}
+
+export async function sendAccountHubMenu(phone: string, user: User) {
   const lang = langOf(user);
-  await sendList(phone, t(lang, "menuHubTrackTitle"), t(lang, "getStarted"), [
+  await sendList(phone, t(lang, "menuHubAccountTitle"), t(lang, "getStarted"), [
     {
-      title: t(lang, "menuSectionTrack"),
+      title: t(lang, "menuSectionAccount"),
       rows: [
-        {
-          id: MENU_ACTIONS.MY_SPENDING,
-          title: t(lang, "mySpending"),
-          description: t(lang, "menuDescSpending"),
-        },
-        {
-          id: MENU_ACTIONS.HISTORY,
-          title: t(lang, "history"),
-          description: t(lang, "menuDescHistory"),
-        },
-        {
-          id: MENU_ACTIONS.BUDGET_VIEW,
-          title: t(lang, "budgetViewAction"),
-          description: t(lang, "menuDescBudget"),
-        },
+        ...accountMenuRows(lang, user),
         {
           id: MENU_ACTIONS.BACK_TO_MENU,
           title: t(lang, "backToMenu"),
@@ -331,40 +353,7 @@ export async function sendTrackHubMenu(phone: string, user: User) {
 }
 
 export async function sendSupportMenu(phone: string, user: User) {
-  const lang = langOf(user);
-  const rows: WhatsAppListRow[] = [
-    {
-      id: MENU_ACTIONS.HELP,
-      title: t(lang, "help"),
-      description: t(lang, "menuDescHelp"),
-    },
-    {
-      id: MENU_ACTIONS.CHANGE_LANGUAGE,
-      title: t(lang, "changeLanguage"),
-      description: t(lang, "menuDescLanguage"),
-    },
-  ];
-
-  if (!isBusinessAccount(user)) {
-    rows.unshift({
-      id: MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT,
-      title: t(lang, "openBusinessAccount"),
-      description: t(lang, "menuDescOpenBusiness"),
-    });
-  }
-
-  rows.push({
-    id: MENU_ACTIONS.BACK_TO_MENU,
-    title: t(lang, "backToMenu"),
-    description: t(lang, "menuDescMainMenu"),
-  });
-
-  await sendList(phone, t(lang, "supportMenu"), t(lang, "getStarted"), [
-    {
-      title: t(lang, "supportMenu"),
-      rows,
-    },
-  ]);
+  await sendAccountHubMenu(phone, user);
 }
 
 /** @returns true if the input was a menu action and was handled. */
@@ -415,7 +404,7 @@ export async function routeMenuAction(
   if (input === MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER) {
     const { sendHouseholdLedger } = await import("./household-expense-router.js");
     await sendHouseholdLedger(phone, user);
-    await handlers.sendMainMenu(phone, user);
+    await sendMoneyHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.BUDGET_SET || input === MENU_ACTIONS.BUDGET_USE_LAST) {
@@ -439,19 +428,25 @@ export async function routeMenuAction(
     return true;
   }
 
+  if (
+    input === MENU_ACTIONS.HUB_MONEY ||
+    input === MENU_ACTIONS.HUB_PLAN ||
+    input === MENU_ACTIONS.HUB_TRACK ||
+    freeTextIntent(input, "plan") ||
+    freeTextIntent(input, "track")
+  ) {
+    await ackMenuChoice(phone, lang, input);
+    await sendMoneyHubMenu(phone, user);
+    return true;
+  }
   if (input === MENU_ACTIONS.HUB_PAY || freeTextIntent(input, "pay")) {
     await ackMenuChoice(phone, lang, input);
     await sendPayHubMenu(phone, user);
     return true;
   }
-  if (input === MENU_ACTIONS.HUB_PLAN || freeTextIntent(input, "plan")) {
+  if (input === MENU_ACTIONS.HUB_ACCOUNT || freeTextIntent(input, "support")) {
     await ackMenuChoice(phone, lang, input);
-    await sendPlanHubMenu(phone, user);
-    return true;
-  }
-  if (input === MENU_ACTIONS.HUB_TRACK || freeTextIntent(input, "track")) {
-    await ackMenuChoice(phone, lang, input);
-    await sendTrackHubMenu(phone, user);
+    await sendAccountHubMenu(phone, user);
     return true;
   }
 
@@ -536,12 +531,13 @@ export async function routeMenuAction(
   if (input === MENU_ACTIONS.HISTORY || freeTextIntent(input, "history")) {
     await ackMenuChoice(phone, lang, input);
     await handlers.sendHistory(phone, user);
-    await handlers.sendMainMenu(phone, user);
+    await sendAccountHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.MY_SPENDING || freeTextIntent(input, "spending")) {
     await ackMenuChoice(phone, lang, input);
-    await handlers.sendSpendingSummary(phone, user);
+    const { sendBudgetSummaryToUser } = await import("../services/budget-display.js");
+    await sendBudgetSummaryToUser(phone, user);
     return true;
   }
   if (/^join\s+[a-z0-9]{4,10}$/i.test(input)) {
@@ -577,8 +573,8 @@ export async function routeMenuAction(
     await handlers.sendMainMenu(phone, user);
     return true;
   }
-  if (input === MENU_ACTIONS.SUPPORT || freeTextIntent(input, "support")) {
-    await handlers.sendSupportMenu(phone, user);
+  if (input === MENU_ACTIONS.SUPPORT) {
+    await sendAccountHubMenu(phone, user);
     return true;
   }
   if (input === MENU_ACTIONS.BACK_TO_MENU || freeTextIntent(input, "main_menu")) {

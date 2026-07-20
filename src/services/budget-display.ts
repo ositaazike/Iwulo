@@ -15,16 +15,16 @@ export async function sendBudgetSummaryToUser(phone: string, user: User) {
 
   if (!status.hasBudget) {
     await sendButtons(phone, body, [
-      { id: MENU_ACTIONS.BUDGET_SET, title: t(lang, "budgetSetAction") },
-      { id: MENU_ACTIONS.BUDGET_USE_LAST, title: t(lang, "budgetUseLastAction") },
-      { id: MENU_ACTIONS.HUB_PLAN, title: t(lang, "menuHubPlan") },
-    ]);
+    { id: MENU_ACTIONS.BUDGET_SET, title: t(lang, "budgetSetAction") },
+    { id: MENU_ACTIONS.HUB_MONEY, title: t(lang, "menuHubMoney") },
+    { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+  ]);
     return;
   }
 
   await sendButtons(phone, body, [
     { id: MENU_ACTIONS.BUDGET_SET, title: t(lang, "budgetUpdateAction") },
-    { id: MENU_ACTIONS.HUB_TRACK, title: t(lang, "menuHubTrack") },
+    { id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER, title: t(lang, "householdLedgerAction") },
     { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
   ]);
 }

@@ -18,7 +18,10 @@ export const MENU_ACTIONS = {
   SUPPORT: "support",
   HUB_PAY: "hub_pay",
   HUB_PLAN: "hub_plan",
+  /** @deprecated Prefer HUB_MONEY — kept for old list replies */
   HUB_TRACK: "hub_track",
+  HUB_MONEY: "hub_money",
+  HUB_ACCOUNT: "hub_account",
   BACK_TO_MENU: "back_to_menu",
   CANCEL: "cancel",
   CONFIRM: "confirm",

@@ -126,6 +126,8 @@ export interface SessionContext {
     education?: number;
   };
   budgetCategoryIndex?: number;
+  /** 0=needs, 1=wants, 2=savings when setting life envelopes (not bill products). */
+  budgetEnvelopeIndex?: number;
   budgetScope?: "personal" | "household";
   budgetHouseholdId?: string;
   budgetTier?: "CUSTOM" | "FLEX_502020" | "ZERO_BASED";

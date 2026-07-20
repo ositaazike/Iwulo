@@ -401,15 +401,33 @@ function statusEmoji(pctUsed: number, hasTarget: boolean): string {
 }
 
 export function formatBudgetSummaryText(lang: Language, status: BudgetStatus): string {
-  if (!status.hasBudget) {
+  if (!status.hasBudget && status.monthlyIncomeKobo <= 0) {
     return t(lang, "budgetNotSet", { month: status.monthLabel });
   }
 
-  const tierBlock =
-    status.tier !== "CUSTOM" && status.monthlyIncomeKobo > 0
-      ? formatBudgetTierBlock(lang, status) + "\n\n"
-      : "";
+  const envelopeTotal = status.needsKobo + status.wantsKobo + status.savingsKobo;
+  if (status.monthlyIncomeKobo > 0 || envelopeTotal > 0) {
+    const billLines = BUDGET_CATEGORIES.map((category) => {
+      const row = status.categories[category];
+      if (row.spentKobo <= 0 && row.targetKobo <= 0) return null;
+      return t(lang, "budgetCategoryLineV2", {
+        row: formatBudgetCategoryLine(lang, category, row),
+      });
+    }).filter(Boolean);
 
+    const iwuloNote =
+      billLines.length > 0
+        ? `\n\n${t(lang, "budgetIwuloServicesHeader")}\n${billLines.join("\n")}`
+        : `\n\n${t(lang, "budgetIwuloServicesHint")}`;
+
+    return (
+      formatBudgetTierBlock(lang, status) +
+      iwuloNote +
+      `\n\n${t(lang, "budgetLedgerHint")}`
+    );
+  }
+
+  // Legacy bill-only budgets
   const lines = BUDGET_CATEGORIES.map((category) => {
     const row = status.categories[category];
     if (row.targetKobo <= 0) return null;
@@ -418,7 +436,7 @@ export function formatBudgetSummaryText(lang: Language, status: BudgetStatus): s
     });
   }).filter(Boolean);
 
-  return tierBlock + t(lang, "budgetSummary", {
+  return t(lang, "budgetSummary", {
     month: status.monthLabel,
     lines: lines.join("\n"),
     totalSpent: formatNaira(status.totalSpentKobo),
