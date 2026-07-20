@@ -77,6 +77,14 @@ export const MENU_ACTIONS = {
   SHIP_PARCEL: "ship_parcel",
   BOOK_FLIGHT: "book_flight",
   BUY_SUPERMARKET: "buy_supermarket",
+  HOUSEHOLD_MENU: "household_menu",
+  HOUSEHOLD_VIEW_LEDGER: "household_view_ledger",
+  HOUSEHOLD_EXPENSE_ADD: "household_expense_add",
+  HOUSEHOLD_EXPENSE_EDIT: "household_expense_edit",
+  HOUSEHOLD_EXPENSE_IGNORE: "household_expense_ignore",
+  HOUSEHOLD_EXPENSE_TOGGLE_PRIVATE: "household_expense_toggle_private",
+  HOUSEHOLD_EXPENSE_EDIT_AMOUNT: "household_expense_edit_amount",
+  HOUSEHOLD_EXPENSE_EDIT_CATEGORY: "household_expense_edit_category",
 } as const;
 
 export const AMOUNT_BUTTON_PREFIX = "amount_";

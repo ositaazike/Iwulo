@@ -285,6 +285,11 @@ export async function sendPlanHubMenu(phone: string, user: User) {
           description: t(lang, "menuDescSpending"),
         },
         {
+          id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+          title: t(lang, "householdLedgerAction"),
+          description: t(lang, "householdLedgerActionDesc"),
+        },
+        {
           id: MENU_ACTIONS.BACK_TO_MENU,
           title: t(lang, "backToMenu"),
           description: t(lang, "menuDescMainMenu"),
@@ -407,6 +412,12 @@ export async function routeMenuAction(
     await sendBudgetSummaryToUser(phone, user);
     return true;
   }
+  if (input === MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER) {
+    const { sendHouseholdLedger } = await import("./household-expense-router.js");
+    await sendHouseholdLedger(phone, user);
+    await handlers.sendMainMenu(phone, user);
+    return true;
+  }
   if (input === MENU_ACTIONS.BUDGET_SET || input === MENU_ACTIONS.BUDGET_USE_LAST) {
     const budget = await import("./budget-router.js");
     await budget.handleBudgetActionFromIdle(phone, user, sessionId, input);
@@ -450,6 +461,11 @@ export async function routeMenuAction(
     return true;
   }
   if (input === MENU_ACTIONS.COLLECT_PAYMENT || freeTextIntent(input, "collect")) {
+    await ackMenuChoice(phone, lang, input);
+    await handlers.startCollectFlow(phone, user, sessionId);
+    return true;
+  }
+  if (input === MENU_ACTIONS.COLLECT_NEW) {
     await ackMenuChoice(phone, lang, input);
     await handlers.startCollectFlow(phone, user, sessionId);
     return true;

@@ -64,6 +64,9 @@ export type MessageKey =
   | "openBusinessAccountBody"
   | "openBusinessAccountConfirm"
   | "businessAccountOpened"
+  | "businessAccountReadyWithBank"
+  | "businessAccountNeedsKyc"
+  | "businessAccountContactlessOnly"
   | "businessAccountAlreadyOpen"
   | "onboardingNext"
   | "onboardingConsentTitle"
@@ -453,6 +456,9 @@ export type MessageKey =
   | "collectPosTitle"
   | "collectPosCaption"
   | "collectPosAccount"
+  | "collectPosPayLink"
+  | "collectPosContactlessOnly"
+  | "collectPosDvaUnavailable"
   | "collectPrintHint"
   | "collectResendCard"
   | "collectionPaid"
@@ -561,7 +567,33 @@ export type MessageKey =
   | "flightQuoteSummary"
   | "flightProcessing"
   | "flightTicketConfirmed"
-  | "flightBookingFailed";
+  | "flightBookingFailed"
+  | "householdExpenseFoundTitle"
+  | "householdExpenseCardBody"
+  | "householdExpenseCardHint"
+  | "householdExpenseAddAction"
+  | "householdExpenseEditAction"
+  | "householdExpenseIgnoreAction"
+  | "householdExpenseToggleShared"
+  | "householdExpenseToggleShareThis"
+  | "householdExpenseTogglePrivate"
+  | "householdExpenseTogglePrivateThis"
+  | "householdExpenseAdded"
+  | "householdExpenseIgnored"
+  | "householdExpensePromptEditAmount"
+  | "householdExpensePromptEditCategory"
+  | "householdExpenseUpdated"
+  | "householdExpenseNeedHousehold"
+  | "householdExpenseNotFound"
+  | "householdExpenseVisibilityShared"
+  | "householdExpenseVisibilityPrivate"
+  | "householdLedgerHeader"
+  | "householdLedgerRow"
+  | "householdLedgerEmpty"
+  | "householdLedgerFooter"
+  | "householdPartnerNotified"
+  | "householdLedgerAction"
+  | "householdLedgerActionDesc";
 
 type Catalog = Record<MessageKey, string>;
 
@@ -639,6 +671,12 @@ const en: Catalog = {
     "*Open a business account*\n\nAccept contactless payments — no POS machine needed. Get a scannable QR; customers pay with card, USSD, or bank on their phone.",
   openBusinessAccountConfirm: "Yes, open business",
   businessAccountOpened: "Your *business account* is active. Tap *Collect payment* to get your contactless POS QR.",
+  businessAccountReadyWithBank:
+    "Your *business account* is active.\n\n*{bank}*\nAccount: *{account}*\nName: {name}\n\nCustomers can transfer here or pay contactlessly. Tap *Collect payment* for your POS QR.",
+  businessAccountNeedsKyc:
+    "Your *business account* is registered. Verify your identity next — we'll assign your settlement bank account automatically.",
+  businessAccountContactlessOnly:
+    "Your *business account* is active. Contactless POS is ready; we're still setting up your bank account. Tap *Collect payment* to get your QR.",
   businessAccountAlreadyOpen: "You already have a business account. Tap *Collect payment* to get paid.",
   onboardingNext: "Next",
   onboardingConsentTitle: "Complete onboarding",
@@ -1093,7 +1131,12 @@ const en: Catalog = {
   collectPosCaption:
     "Print this card at your shop. Customers scan the QR to pay contactlessly — card, USSD, or bank on their phone.",
   collectPosAccount: "*{bank}*\nAccount: *{account}*\nName: {name}",
-  collectPrintHint: "Contactless payments credit your iwulo wallet automatically. Bank transfer fallback is on the card.",
+  collectPosPayLink: "Pay link:\n{url}",
+  collectPosContactlessOnly:
+    "Bank transfer isn't on your account yet — customers pay contactlessly via the QR/link above. Payments still credit your wallet.",
+  collectPosDvaUnavailable:
+    "Your Paystack account doesn't have a dedicated bank number yet. Contactless POS works — share the QR or link below.",
+  collectPrintHint: "Contactless payments credit your iwulo wallet automatically.",
   collectResendCard: "Send again",
   collectionPaid: "*Payment received* ✅\n\n*{amount}* added to wallet · Ref {ref}\nBalance: *{balance}*",
   collectionExpired: "Invoice *{ref}* expired. Generate a new one anytime.",
@@ -1229,6 +1272,39 @@ const en: Catalog = {
   flightTicketConfirmed:
     "*Ticket confirmed*\n\nPNR: *{pnr}*\nTicket: {ticketRef}\nPassenger: {passenger}\n{airline} {flight}\n{route} · {date}\n{time}\nPaid: {amount}\n\nSafe travels with iwulo.",
   flightBookingFailed: "Ticket issue failed. Contact support with your payment reference.",
+  householdExpenseFoundTitle: "*Possible household expense*",
+  householdExpenseCardBody:
+    "Amount: *{amount}*\nCategory: *{category}*\nPaid by: *{payer}*\nVisibility: *{visibility}*",
+  householdExpenseCardHint: "Add to your shared ledger?",
+  householdExpenseAddAction: "Add expense",
+  householdExpenseEditAction: "Edit",
+  householdExpenseIgnoreAction: "Ignore",
+  householdExpenseToggleShared: "Shared",
+  householdExpenseToggleShareThis: "Share",
+  householdExpenseTogglePrivate: "Private",
+  householdExpenseTogglePrivateThis: "Make private",
+  householdExpenseAdded:
+    "Added *{amount}* for *{category}* to your household ledger.",
+  householdExpenseIgnored: "Okay, I won't add this to your ledger.",
+  householdExpensePromptEditAmount:
+    "Send the correct amount (e.g. *₦12,500* or *12500*).",
+  householdExpensePromptEditCategory:
+    "Send the category (e.g. *Groceries*, *Transport*, *Rent*).",
+  householdExpenseUpdated: "Updated. Review below and confirm.",
+  householdExpenseNeedHousehold:
+    "You're not in a household yet. Create or join one from the *Plan* menu to log shared expenses.",
+  householdExpenseNotFound: "That expense card has expired. Forward the message again to retry.",
+  householdExpenseVisibilityShared: "Shared with household",
+  householdExpenseVisibilityPrivate: "Private (only you)",
+  householdLedgerHeader: "*{household}* — last {count} expenses",
+  householdLedgerRow: "• {date} · {category} · {amount} · {payer}{privacy}",
+  householdLedgerEmpty:
+    "No shared expenses yet. Forward a WhatsApp message here or type `log ₦X for Y` to start.",
+  householdLedgerFooter: "Tip: forward any WhatsApp message with an amount to log it.",
+  householdPartnerNotified:
+    "🏠 *{payer}* logged *{amount}* for *{category}* on your household ledger.",
+  householdLedgerAction: "View shared ledger",
+  householdLedgerActionDesc: "See recent household expenses",
 };
 
 const yo: Catalog = {
@@ -1633,6 +1709,24 @@ const pcm: Catalog = {
   prepaidOrPostpaid: "{disco} — prepaid or postpaid meter?",
   chooseAmount: "Pick Amount",
   wrongMeter: "Wrong Meter",
+  householdExpenseFoundTitle: "*E fit be household expense*",
+  householdExpenseCardHint: "Add am to your family ledger?",
+  householdExpenseAddAction: "Add am",
+  householdExpenseEditAction: "Edit am",
+  householdExpenseIgnoreAction: "Ignore",
+  householdExpenseAdded:
+    "I don add *{amount}* for *{category}* to your family ledger.",
+  householdExpenseIgnored: "No wahala, I no go add am.",
+  householdExpensePromptEditAmount:
+    "Send the correct amount (e.g. *₦12,500* or *12500*).",
+  householdExpensePromptEditCategory:
+    "Wetin be the category? (e.g. *Groceries*, *Transport*, *Rent*)",
+  householdExpenseNeedHousehold:
+    "You never join family group. Go *Plan* menu create or join one first.",
+  householdPartnerNotified:
+    "🏠 *{payer}* just log *{amount}* for *{category}* for una ledger.",
+  householdLedgerEmpty:
+    "No expense dey yet. Forward any WhatsApp message with amount here, or type `log ₦X for Y`.",
 };
 
 export const catalogs: Record<Language, Catalog> = { en, yo, ig, ha, pcm };

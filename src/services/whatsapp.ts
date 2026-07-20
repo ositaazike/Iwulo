@@ -36,6 +36,12 @@ export interface InboundMessage {
   voiceConfidence?: number;
   /** WhatsApp Flow completion payload (nfm_reply) */
   nfmReplyJson?: string;
+  /** True when WhatsApp marked this message as forwarded (or frequently forwarded). */
+  forwarded?: boolean;
+  /** True when WhatsApp marked this message as frequently forwarded. */
+  frequentlyForwarded?: boolean;
+  /** WhatsApp message id this message was sent in reply to, if any. */
+  contextMessageId?: string;
 }
 
 function authHeaders(): Record<string, string> {
@@ -212,6 +218,11 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
             id: string;
             from: string;
             type: string;
+            context?: {
+              id?: string;
+              forwarded?: boolean;
+              frequently_forwarded?: boolean;
+            };
             text?: { body: string };
             interactive?: {
               type: string;
@@ -252,6 +263,9 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
 
       for (const msg of change.value?.messages ?? []) {
         const profileName = nameByWaId.get(msg.from);
+        const forwarded = msg.context?.forwarded === true;
+        const frequentlyForwarded = msg.context?.frequently_forwarded === true;
+        const contextMessageId = msg.context?.id;
 
         if (msg.type === "text" && msg.text?.body) {
           messages.push({
@@ -260,6 +274,9 @@ export function parseInboundMessage(body: unknown): InboundMessage[] {
             profileName,
             type: "text",
             text: msg.text.body.trim(),
+            forwarded: forwarded || frequentlyForwarded || undefined,
+            frequentlyForwarded: frequentlyForwarded || undefined,
+            contextMessageId,
           });
         } else if (msg.type === "interactive") {
           const nfmReply = msg.interactive?.nfm_reply;

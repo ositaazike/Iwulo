@@ -66,6 +66,9 @@ enum ConversationState {
   BUDGET_CONFIRM
   BUDGET_HOUSEHOLD_NAME
   BUDGET_HOUSEHOLD_JOIN
+  HOUSEHOLD_EXPENSE_REVIEW
+  HOUSEHOLD_EXPENSE_EDIT_AMOUNT
+  HOUSEHOLD_EXPENSE_EDIT_CATEGORY
 }
 
 enum BudgetTier {
@@ -77,6 +80,23 @@ enum BudgetTier {
 enum HouseholdRole {
   ADMIN
   MEMBER
+}
+
+enum HouseholdExpenseVisibility {
+  SHARED
+  PRIVATE
+}
+
+enum HouseholdExpenseSource {
+  FORWARDED
+  MANUAL
+  TXN_LINKED
+}
+
+enum HouseholdExpenseStatus {
+  DRAFT
+  CONFIRMED
+  IGNORED
 }
 
 enum KycStatus {
@@ -165,6 +185,7 @@ model User {
   monthlyBudgets       MonthlyBudget[]
   householdMember      HouseholdMember?
   createdHouseholds    Household[]           @relation("HouseholdCreator")
+  householdExpenses    HouseholdExpense[]    @relation("HouseholdExpensePayer")
 }
 
 model MonthlyBudget {
@@ -197,6 +218,7 @@ model Household {
   createdBy      User                     @relation("HouseholdCreator", fields: [createdById], references: [id], onDelete: Cascade)
   members        HouseholdMember[]
   monthlyBudgets HouseholdMonthlyBudget[]
+  expenses       HouseholdExpense[]
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
 
@@ -235,6 +257,30 @@ model HouseholdMonthlyBudget {
 
   @@unique([householdId, year, month])
   @@index([householdId])
+}
+
+model HouseholdExpense {
+  id          String                     @id @default(cuid())
+  householdId String
+  household   Household                  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  payerId     String
+  payer       User                       @relation("HouseholdExpensePayer", fields: [payerId], references: [id], onDelete: Cascade)
+  amountKobo  Int
+  category    String
+  merchant    String?
+  note        String?
+  visibility  HouseholdExpenseVisibility @default(SHARED)
+  source      HouseholdExpenseSource     @default(FORWARDED)
+  status      HouseholdExpenseStatus     @default(DRAFT)
+  sourceText  String?
+  sourceMsgId String?
+  occurredAt  DateTime                   @default(now())
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+
+  @@index([householdId, occurredAt])
+  @@index([payerId])
+  @@index([status])
 }
 
 model ConversationSession {

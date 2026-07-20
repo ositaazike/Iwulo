@@ -105,6 +105,7 @@ export interface SessionContext {
   awaitingVoiceConfirm?: boolean;
   /** Monnify reserved account requires BVN at creation */
   awaitingMonnifyBvn?: boolean;
+  awaitingBusinessBvn?: boolean;
   supermarketBrowseIds?: string[];
   supermarketCategories?: string[];
   supermarketCartSummary?: string;
@@ -133,6 +134,12 @@ export interface SessionContext {
   budgetWantsKobo?: number;
   budgetSavingsKobo?: number;
   budgetAssignWants?: boolean;
+  /** ID of the HouseholdExpense draft currently being reviewed/edited. */
+  householdExpenseId?: string;
+  /** True when the review card is expecting an amount entry from the user. */
+  householdExpenseAwaitingAmount?: boolean;
+  /** True when the review card is expecting a category entry from the user. */
+  householdExpenseAwaitingCategory?: boolean;
 }
 
 export const AMOUNT_PRESETS_KOBO = [100_000, 200_000, 500_000, 1_000_000] as const;

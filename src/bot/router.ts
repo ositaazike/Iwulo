@@ -1,4 +1,5 @@
 import {
+  AccountType,
   ConversationState,
   TransactionStatus,
   TransactionType,
@@ -113,8 +114,8 @@ import { MENU_ACTIONS, AMOUNT_BUTTON_PREFIX, DISCO_LIST_PREFIX, LANG_PREFIX } fr
 import { tryFlowSwitch } from "./flow-switch.js";
 import { sendHelpGuide, withNavigationHint } from "./navigation.js";
 import { sendMainMenuToUser, sendSupportMenu, routeMenuAction } from "./menu.js";
-import { needsOnboarding, handleOnboarding, startOnboarding, tryHandleBusinessAccountAction } from "./onboarding.js";
-import { applyAccountTypeFromMessage, ensurePersonalAccount } from "../services/account-type.js";
+import { needsOnboarding, handleOnboarding, startOnboarding, tryHandleBusinessAccountAction, provisionBusinessAfterSignup } from "./onboarding.js";
+import { applyAccountTypeFromMessage, ensurePersonalAccount, isBusinessAccount } from "../services/account-type.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
 import {
@@ -222,7 +223,7 @@ async function handleIdle(
   const riderHandled = await tryHandleRiderKeyword(phone, user, sessionId, msg);
   if (riderHandled) return;
 
-  if (await tryHandleBusinessAccountAction(phone, user, input)) {
+  if (await tryHandleBusinessAccountAction(phone, user, input, sessionId)) {
     return;
   }
 
@@ -997,7 +998,15 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
   user = await getOrCreateUser(phone);
 
   if (msg.type === "text" && msg.text?.trim()) {
+    const beforeType = user.accountType;
     user = await applyAccountTypeFromMessage(user, msg.text.trim());
+    if (
+      !needsOnboarding(user) &&
+      isBusinessAccount(user) &&
+      beforeType !== AccountType.BUSINESS
+    ) {
+      user = await provisionBusinessAfterSignup(phone, user);
+    }
   }
 
   if (msg.type === "text" && msg.text && isMarketingOptOut(msg.text)) {
@@ -1014,6 +1023,11 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   const { tryHandleVoiceConfirmation } = await import("./voice-router.js");
   if (await tryHandleVoiceConfirmation(msg, user, session)) return;
+
+  session = await getSession(user.id);
+
+  const { tryHandleForwardedExpense } = await import("./household-expense-router.js");
+  if (await tryHandleForwardedExpense(msg, user)) return;
 
   session = await getSession(user.id);
 
@@ -1111,6 +1125,13 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.BUDGET_HOUSEHOLD_JOIN: {
         const household = await import("./household-budget-router.js");
         await household.handleHouseholdJoin(phone, user, session.id, msg);
+        break;
+      }
+      case ConversationState.HOUSEHOLD_EXPENSE_REVIEW:
+      case ConversationState.HOUSEHOLD_EXPENSE_EDIT_AMOUNT:
+      case ConversationState.HOUSEHOLD_EXPENSE_EDIT_CATEGORY: {
+        const expense = await import("./household-expense-router.js");
+        await expense.handleHouseholdExpenseState(phone, user, session.id, msg);
         break;
       }
       case ConversationState.CRYPTO_SELECT_NETWORK:
