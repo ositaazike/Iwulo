@@ -153,7 +153,18 @@ export async function deliverElectricity(
 
     });
 
-
+    try {
+      const { linkCompletedTxnToHouseholdLedger } = await import("./household-expense.js");
+      await linkCompletedTxnToHouseholdLedger({
+        userId,
+        transactionId: tx.id,
+        reference,
+        amountKobo: tx.amountKobo,
+        category: "electricity",
+      });
+    } catch (err) {
+      console.error("TXN_LINKED electricity ledger failed:", err);
+    }
 
     if (meta.meterType === "prepaid") {
 

@@ -18,12 +18,18 @@ export const INCOME_PRESET_LABELS = ["₦70,000", "₦150,000", "₦339,000", "�
 
 export const BUDGET_INCOME_PREFIX = "budget_income_";
 
+/** Coach goal kinds persisted on monthly budgets. */
+export type BudgetGoalType = "save" | "cut" | "emergency" | "track";
+
 export interface BudgetPlanMeta {
   tier: BudgetTier;
   monthlyIncomeKobo: number;
   needsKobo: number;
   wantsKobo: number;
   savingsKobo: number;
+  goalType?: BudgetGoalType | null;
+  goalLabel?: string | null;
+  goalTargetKobo?: number | null;
 }
 
 export function emptyBudgetPlanMeta(tier: BudgetTier = "CUSTOM"): BudgetPlanMeta {
@@ -33,7 +39,20 @@ export function emptyBudgetPlanMeta(tier: BudgetTier = "CUSTOM"): BudgetPlanMeta
     needsKobo: 0,
     wantsKobo: 0,
     savingsKobo: 0,
+    goalType: null,
+    goalLabel: null,
+    goalTargetKobo: null,
   };
+}
+
+export function goalTypeFromCoachLabel(goal: string | undefined): BudgetGoalType | null {
+  const g = (goal ?? "").toLowerCase();
+  if (!g) return null;
+  if (g.includes("emergency")) return "emergency";
+  if (g.includes("cut") || g.includes("overspend")) return "cut";
+  if (g.includes("track")) return "track";
+  if (g.includes("save")) return "save";
+  return "track";
 }
 
 export function emptyBudgetTargets(): BudgetTargets {
@@ -55,6 +74,42 @@ export function productTypeToBudgetCategory(productType?: string): BudgetCategor
     return productType;
   }
   return null;
+}
+
+/** iwulo bill products count toward the Needs envelope. */
+export function productTypeToEnvelope(productType?: string): BudgetEnvelope | null {
+  return productTypeToBudgetCategory(productType) ? "needs" : null;
+}
+
+const WANTS_CATEGORY_MARKERS = [
+  "food",
+  "dining",
+  "restaurant",
+  "shopping",
+  "clothes",
+  "entertainment",
+  "fun",
+  "leisure",
+];
+
+const SAVINGS_CATEGORY_MARKERS = ["savings", "saving", "investment", "invest", "emergency"];
+
+/**
+ * Map free-text / ledger categories onto life envelopes.
+ * Defaults to needs (rent, groceries, transport, utilities, health, education, …).
+ */
+export function categoryToEnvelope(category: string): BudgetEnvelope {
+  const c = category.trim().toLowerCase();
+  if (!c) return "needs";
+  if (SAVINGS_CATEGORY_MARKERS.some((m) => c.includes(m))) return "savings";
+  if (WANTS_CATEGORY_MARKERS.some((m) => c === m || c.includes(m))) return "wants";
+  return "needs";
+}
+
+export type EnvelopeSpend = Record<BudgetEnvelope, number>;
+
+export function emptyEnvelopeSpend(): EnvelopeSpend {
+  return { needs: 0, wants: 0, savings: 0 };
 }
 
 /** Easy tier: 50% needs, 30% wants, 20% savings (pay-yourself-first). */

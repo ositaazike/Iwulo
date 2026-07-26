@@ -19,6 +19,43 @@ export interface CreateExpenseDraftInput {
   sourceMsgId?: string | null;
 }
 
+export async function linkCompletedTxnToHouseholdLedger(params: {
+  userId: string;
+  transactionId: string;
+  reference: string;
+  amountKobo: number;
+  category: string;
+}): Promise<void> {
+  const membership = await prisma.householdMember.findUnique({
+    where: { userId: params.userId },
+    select: { householdId: true },
+  });
+  if (!membership) return;
+
+  const sourceMsgId = `txn:${params.transactionId}`;
+  const existing = await prisma.householdExpense.findFirst({
+    where: { sourceMsgId },
+    select: { id: true },
+  });
+  if (existing) return;
+
+  await prisma.householdExpense.create({
+    data: {
+      householdId: membership.householdId,
+      payerId: params.userId,
+      amountKobo: params.amountKobo,
+      category: params.category,
+      merchant: "iwulo",
+      note: params.reference,
+      source: HouseholdExpenseSource.TXN_LINKED,
+      status: HouseholdExpenseStatus.CONFIRMED,
+      visibility: HouseholdExpenseVisibility.SHARED,
+      sourceMsgId,
+      sourceText: `iwulo ${params.category} ${params.reference}`,
+    },
+  });
+}
+
 export async function createExpenseDraft(
   input: CreateExpenseDraftInput
 ): Promise<HouseholdExpense> {

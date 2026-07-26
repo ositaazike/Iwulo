@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "ConversationState" ADD VALUE IF NOT EXISTS 'BUDGET_COACH';

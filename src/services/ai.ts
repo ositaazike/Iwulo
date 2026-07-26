@@ -13,6 +13,11 @@ export const AI_INTENTS = [
   "help",
   "cancel",
   "confirm",
+  "view_budget",
+  "start_budget_coach",
+  "view_spending",
+  "log_expense",
+  "view_ledger",
   "unknown",
 ] as const;
 
@@ -106,11 +111,11 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}
 
-Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, unknown.
+Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, view_budget, start_budget_coach, view_spending, log_expense, view_ledger, unknown.
 
 DISCO ids (use exactly these): ${discoList}
 
-Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto.
+Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto. "budget", "how am I doing", "my plan" = view_budget. "set budget", "budget coach", "help me budget" = start_budget_coach. "spending", "where did my money go", "money picture" = view_spending. "log expense", "I spent", "paid for" = log_expense. "ledger", "family expenses", "household spend" = view_ledger.
 
 Rules:
 - Never invent meter numbers. Only extract numbers explicitly in the message.
@@ -191,6 +196,31 @@ export function ruleBasedInterpret(
   }
   if (/^(help|\?|how does this work|how to buy)$/i.test(lower)) {
     return { intent: "help", confidence: 0.9 };
+  }
+  if (
+    /\b(budget coach|set (a )?budget|help me budget|make (a )?budget|plan my money)\b/i.test(
+      lower
+    )
+  ) {
+    return { intent: "start_budget_coach", confidence: 0.9 };
+  }
+  if (
+    /\b(view budget|my budget|how am i doing|budget status|show (my )?budget)\b/i.test(lower)
+  ) {
+    return { intent: "view_budget", confidence: 0.88 };
+  }
+  if (
+    /\b(my spending|where did (my )?money go|money picture|spending (summary|report)|how much (have i|did i) spend)\b/i.test(
+      lower
+    )
+  ) {
+    return { intent: "view_spending", confidence: 0.88 };
+  }
+  if (/\b(view ledger|family (ledger|expenses)|household (ledger|spend|expenses))\b/i.test(lower)) {
+    return { intent: "view_ledger", confidence: 0.88 };
+  }
+  if (/^\s*log\b/i.test(lower) || /\b(log expense|log spending)\b/i.test(lower)) {
+    return { intent: "log_expense", confidence: 0.85 };
   }
 
   const meterMatch = text.match(/\b(\d{10,15})\b/);

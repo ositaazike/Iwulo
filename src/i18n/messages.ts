@@ -314,6 +314,39 @@ export type MessageKey =
   | "budgetExpenseLogged"
   | "budgetExpenseOver"
   | "budgetSalarySavingsNotice"
+  | "menuDescBudgetCoach"
+  | "budgetPlannerPrompt"
+  | "budgetCoachScopePersonal"
+  | "budgetCoachScopeHousehold"
+  | "budgetCoachIntro"
+  | "budgetCoachGoalPrompt"
+  | "budgetCoachGoalSection"
+  | "budgetCoachGoalSave"
+  | "budgetCoachGoalSaveDesc"
+  | "budgetCoachGoalCut"
+  | "budgetCoachGoalCutDesc"
+  | "budgetCoachGoalEmergency"
+  | "budgetCoachGoalEmergencyDesc"
+  | "budgetCoachGoalTrack"
+  | "budgetCoachGoalTrackDesc"
+  | "budgetCoachFixedPrompt"
+  | "budgetCoachNotesPrompt"
+  | "budgetCoachSkipNotes"
+  | "budgetCoachThinking"
+  | "budgetCoachProposal"
+  | "budgetCoachLooksGood"
+  | "budgetCoachAdjustNeeds"
+  | "budgetCoachAdjustWants"
+  | "budgetCoachAdjustSavings"
+  | "budgetCoachTweakFooter"
+  | "budgetCoachTweakPrompt"
+  | "budgetEnvelopeNeedsShort"
+  | "budgetEnvelopeWantsShort"
+  | "budgetEnvelopeSavingsShort"
+  | "budgetEnvelopeProgressLine"
+  | "budgetEnvelopeSummaryHeader"
+  | "householdBudgetSummaryV2"
+  | "householdMemberSpendHeader"
   | "householdSection"
   | "householdMenuDesc"
   | "householdIntro"
@@ -354,6 +387,17 @@ export type MessageKey =
   | "nudgeAirtimeDue"
   | "nudgeWalletLow"
   | "nudgeSpendTipUp"
+  | "nudgeEnvelopeOverspend"
+  | "nudgeGoalCheckin"
+  | "nudgeLedgerQuiet"
+  | "budgetGoalProgress"
+  | "moneyPictureHeader"
+  | "moneyPictureBills"
+  | "moneyPictureLedger"
+  | "moneyPictureLedgerHint"
+  | "moneyPictureCombined"
+  | "moneyPictureNoBudget"
+  | "aiLogExpenseHint"
   | "marketingOptOutConfirm"
   | "verifyAccount"
   | "kycFlowTitle"
@@ -771,20 +815,20 @@ const en: Catalog = {
   minimumAmount: "Minimum amount is ₦100. Please enter a valid amount.",
   orderSummary: "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
   payFromWallet: "Pay from Wallet",
-  payWithLink: "Scan & pay",
-  payNow: "Scan & pay",
+  payWithLink: "Pay with card",
+  payNow: "Pay with card",
   payLinkTitle: "*Pay {amount}*",
   payLinkBody:
-    "Tap the link below to pay contactlessly — card, USSD, or bank on your phone:\n\n{url}\n\nYour order delivers automatically once payment confirms.",
+    "Tap the link below to pay with card, USSD, or bank on your phone:\n\n{url}\n\nYour order delivers automatically once payment confirms.",
   payLinkQrCaption:
     "Scan this QR with your camera or bank app — pay contactlessly with card, USSD, or bank. No ATM needed.",
   payTransfer: "Bank Transfer",
   payViaTransfer: "Pay via Transfer",
   fundWalletFirst: "Fund wallet",
-  canPayFromWallet: "\n\nPay instantly from wallet, or *scan & pay* contactlessly.",
+  canPayFromWallet: "\n\nPay instantly from wallet, or transfer the exact amount from your bank app.",
   insufficientWallet:
-    "\n\n*Scan & pay* contactlessly with card, USSD, or bank — no ATM needed. Or fund your wallet for one-tap checkout.",
-  walletFirstHint: "Fund your wallet for one-tap checkout after the first contactless pay.",
+    "\n\nWallet balance is short. *Pay via Transfer* (exact amount) or tap *Pay with card* for card/USSD.",
+  walletFirstHint: "Fund your wallet for one-tap checkout next time.",
   choosePayment: "Please choose a payment method.",
   processing: "Processing your electricity purchase...",
   waitingTransfer:
@@ -897,9 +941,47 @@ const en: Catalog = {
   spendingRecommendationAirtime:
     "💡 You buy electricity often but haven't tried airtime here — top up without leaving WhatsApp.",
   budgetPlanner: "Budget Planner",
-  menuDescBudget: "Set income, needs, wants & savings",
+  menuDescBudget: "AI coach — a plan built for you",
+  menuDescBudgetCoach: "Answer a few questions — get a personal plan",
+  budgetPlannerPrompt:
+    "*Budget tools*\n\nView your plan, set a new one with the AI coach, or manage reminders.",
   budgetMenuPrompt:
     "*Family money*\n\nSet a life budget (needs · wants · savings). Log any expense. Pay bills on iwulo when it helps.",
+  budgetCoachScopePersonal: "Setting your *personal* budget for *{month}*.",
+  budgetCoachScopeHousehold: "Setting the *{name}* household budget for *{month}*.",
+  budgetCoachIntro:
+    "I'll ask a few quick questions, then build a budget that fits your life — not just iwulo bills.",
+  budgetCoachGoalPrompt: "What's your main money goal this month?",
+  budgetCoachGoalSection: "Pick one or type your own",
+  budgetCoachGoalSave: "Save more",
+  budgetCoachGoalSaveDesc: "Pay yourself first",
+  budgetCoachGoalCut: "Cut overspending",
+  budgetCoachGoalCutDesc: "Tighten wants & stay on track",
+  budgetCoachGoalEmergency: "Emergency fund",
+  budgetCoachGoalEmergencyDesc: "Build a safety buffer",
+  budgetCoachGoalTrack: "Track together",
+  budgetCoachGoalTrackDesc: "See where money goes",
+  budgetCoachFixedPrompt:
+    "What are your biggest *fixed costs* this month?\n\n(e.g. rent ₦450k, school fees, transport — one message is fine)",
+  budgetCoachNotesPrompt:
+    "Anything else I should know? (dependents, debt, irregular income)\n\nOr tap *Skip*.",
+  budgetCoachSkipNotes: "Skip",
+  budgetCoachThinking: "Building your plan…",
+  budgetCoachProposal:
+    "*Your budget*\n\nIncome *{income}*\n\n🟢 Needs *{needs}*\n🟡 Wants *{wants}*\n💰 Savings *{savings}*\n\n_{rationale}_",
+  budgetCoachLooksGood: "Looks good",
+  budgetCoachAdjustNeeds: "Adjust needs",
+  budgetCoachAdjustWants: "Adjust wants",
+  budgetCoachAdjustSavings: "Adjust savings",
+  budgetCoachTweakFooter: "Want to change an envelope?",
+  budgetCoachTweakPrompt: "Send the new amount for *{envelope}* (e.g. 120000).",
+  budgetEnvelopeNeedsShort: "Needs",
+  budgetEnvelopeWantsShort: "Wants",
+  budgetEnvelopeSavingsShort: "Savings",
+  budgetEnvelopeProgressLine: "• {label}: {spent} / {target} ({pct}%) · {remaining} left",
+  budgetEnvelopeSummaryHeader: "*Budget — {month}*\nIncome *{income}*\n\n{lines}",
+  householdBudgetSummaryV2: "*{name}* · {month}\n\n{body}",
+  householdMemberSpendHeader: "*Paid via iwulo by member*",
   budgetViewAction: "View budget",
   budgetSetAction: "Set budget",
   budgetUpdateAction: "Update budget",
@@ -911,7 +993,7 @@ const en: Catalog = {
   budgetCustomHint: "Type an amount in naira (e.g. 15000 or ₦15,000).",
   budgetInvalidAmount: "That amount isn't valid. Pick from the list or type a naira amount.",
   budgetNotSet:
-    "No budget for *{month}* yet.\n\nSet income → needs → wants → savings. Forward expenses or type `log ₦X` anytime.",
+    "No budget for *{month}* yet.\n\nTap *Set budget* — I'll ask a few questions and build a plan for you.",
   budgetSummary:
     "*Budget — {month}*\n\n{lines}\n\n──────────\n*Spent* · {totalSpent}\n*Planned* · {totalTarget}\n*Left* · {remaining}",
   budgetCategoryLine: "{emoji} {category}: {spent} / {target} ({pct}%)",
@@ -1035,6 +1117,22 @@ const en: Catalog = {
     "Your wallet is running low. Fund once for instant one-tap checkout on light, airtime, and data.",
   nudgeSpendTipUp:
     "Your iwulo spending is up {pct}% this month vs last. Tap *My Spending* for a full breakdown.",
+  nudgeEnvelopeOverspend:
+    "Heads-up: your *{envelope}* envelope is at *{pct}%* ({spent} of {target}). Slow down or tweak the plan.",
+  nudgeGoalCheckin:
+    "Mid-month check-in on *{goal}*: you're at {progress} toward {target}. Still time to catch up — or adjust the plan.",
+  nudgeLedgerQuiet:
+    "Your budget is set, but the family ledger is quiet. Forward debit alerts here or type `log ₦X for food` so Autopilot can see real spend.",
+  budgetGoalProgress: "🎯 Goal: *{goal}* — {progress} / {target} ({pct}%)",
+  moneyPictureHeader: "*Money picture — {month}*",
+  moneyPictureBills: "⚡ Paid on iwulo: *{total}* ({count} bills) — tracked automatically",
+  moneyPictureLedger: "📒 {name} ledger: *{total}* ({count} entries)",
+  moneyPictureLedgerHint:
+    "📒 Life spend: join a household and forward debit alerts (or `log ₦X`) — other apps aren't auto-seen.",
+  moneyPictureCombined: "📊 Combined view: *{total}*",
+  moneyPictureNoBudget: "No budget yet — tap *Set budget* and I'll build a plan with you.",
+  aiLogExpenseHint:
+    "To log spending, type `log ₦2000 for food` or forward a bank debit alert. Join a household first if you haven't.",
   marketingOptOutConfirm:
     "Got it — we won't send promotional reminders anymore. You'll still get order updates and receipts.",
   verifyAccount: "Verify Account",
@@ -1073,7 +1171,7 @@ const en: Catalog = {
     "You're already verified ✅\n\nName: {name}\nBank: {bank}\nWallet limit: *{limit}*",
   kycCancelled: "Verification cancelled.",
   kycRequiredForWallet:
-    "Verify your account before funding your wallet. You can still *scan & pay* contactlessly at checkout — no verification needed.\n\nTap *Verify Account* to start — takes about 2 minutes.",
+    "Verify your account before funding your wallet. You can still *Pay via Transfer* or *Pay with card* at checkout — no verification needed.\n\nTap *Verify Account* to start — takes about 2 minutes.",
   kycWalletLimitReached:
     "This deposit would exceed your wallet limit of *{limit}*. Complete bank verification for a higher limit, or spend from your current balance first.",
   kycStatusNone:

@@ -7,6 +7,7 @@ import {
   INCOME_PRESET_LABELS,
   INCOME_PRESETS_KOBO,
   emptyBudgetTargets,
+  goalTypeFromCoachLabel,
   splitIncome502020,
   type BudgetEnvelope,
   type BudgetPlanMeta,
@@ -23,6 +24,7 @@ import {
 import { sendBudgetSummaryToUser } from "../services/budget-display.js";
 import { sendButtons, sendList, sendText, type InboundMessage } from "../services/whatsapp.js";
 import { prisma } from "../db/client.js";
+import { getUserHouseholdMembership } from "../services/household.js";
 import { formatNaira, parseAmountToKobo } from "../utils/helpers.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
 import {
@@ -59,7 +61,7 @@ async function sendBudgetMenu(phone: string, user: User) {
     ? MENU_ACTIONS.BUDGET_REMINDERS_OFF
     : MENU_ACTIONS.BUDGET_REMINDERS_ON;
 
-  await sendList(phone, t(lang, "budgetMenuPrompt"), t(lang, "getStarted"), [
+  await sendList(phone, t(lang, "budgetPlannerPrompt"), t(lang, "getStarted"), [
     {
       title: t(lang, "budgetSectionPersonal"),
       rows: [
@@ -71,7 +73,7 @@ async function sendBudgetMenu(phone: string, user: User) {
         {
           id: MENU_ACTIONS.BUDGET_SET,
           title: t(lang, "budgetSetAction"),
-          description: t(lang, "menuDescBudget"),
+          description: t(lang, "menuDescBudgetCoach"),
         },
         {
           id: remindersId,
@@ -111,20 +113,30 @@ export async function beginHouseholdBudgetSetup(
   sessionId: string,
   householdId: string
 ) {
-  await promptMonthlyIncome(phone, user, sessionId, {
-    budgetTier: "FLEX_502020",
-    budgetScope: "household",
-    budgetHouseholdId: householdId,
+  const membership = await getUserHouseholdMembership(user.id);
+  const name = membership?.household.name;
+  const { beginBudgetCoach } = await import("./budget-coach-router.js");
+  await beginBudgetCoach(phone, user, sessionId, {
+    scope: "household",
+    householdId,
+    householdName: name,
   });
 }
 
 function planMetaFromContext(context: SessionContext): BudgetPlanMeta {
+  const goalLabel = context.budgetCoachGoal ?? null;
+  const goalType = goalTypeFromCoachLabel(goalLabel ?? undefined);
+  const savingsKobo = context.budgetSavingsKobo ?? 0;
   return {
     tier: (context.budgetTier ?? "CUSTOM") as BudgetTier,
     monthlyIncomeKobo: context.budgetIncomeKobo ?? 0,
     needsKobo: context.budgetNeedsKobo ?? 0,
     wantsKobo: context.budgetWantsKobo ?? 0,
-    savingsKobo: context.budgetSavingsKobo ?? 0,
+    savingsKobo,
+    goalType,
+    goalLabel,
+    goalTargetKobo:
+      goalType === "save" || goalType === "emergency" ? savingsKobo : null,
   };
 }
 
@@ -566,7 +578,8 @@ export async function handleBudgetMenu(
   }
 
   if (input === MENU_ACTIONS.BUDGET_SET) {
-    await sendTierMenu(phone, user, sessionId);
+    const { beginBudgetCoach } = await import("./budget-coach-router.js");
+    await beginBudgetCoach(phone, user, sessionId);
     return;
   }
 
@@ -713,30 +726,25 @@ export async function handleBudgetConfirm(
     return;
   }
 
-  if (input === MENU_ACTIONS.BUDGET_SET || input === MENU_ACTIONS.BUDGET_TIER_CUSTOM) {
-    if (context.budgetScope === "household" && context.budgetHouseholdId) {
-      if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM && context.budgetIncomeKobo) {
-        await promptEnvelope(phone, user, sessionId, 0, "household", context.budgetHouseholdId, {
-          ...context,
-          budgetTier: "CUSTOM",
-          budgetNeedsKobo: 0,
-          budgetWantsKobo: 0,
-          budgetSavingsKobo: 0,
-        });
-        return;
-      }
-      await sendTierMenu(phone, user, sessionId, "household", context.budgetHouseholdId);
-    } else if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM && context.budgetIncomeKobo) {
-      await promptEnvelope(phone, user, sessionId, 0, "personal", undefined, {
-        ...context,
-        budgetTier: "CUSTOM",
-        budgetNeedsKobo: 0,
-        budgetWantsKobo: 0,
-        budgetSavingsKobo: 0,
-      });
-    } else {
-      await sendTierMenu(phone, user, sessionId);
-    }
+  const { handleBudgetCoachAdjust } = await import("./budget-coach-router.js");
+  if (await handleBudgetCoachAdjust(phone, user, sessionId, input, context)) {
+    return;
+  }
+
+  if (input === MENU_ACTIONS.BUDGET_SET) {
+    const { beginBudgetCoach } = await import("./budget-coach-router.js");
+    await beginBudgetCoach(phone, user, sessionId);
+    return;
+  }
+
+  if (input === MENU_ACTIONS.BUDGET_TIER_CUSTOM && context.budgetIncomeKobo) {
+    await promptEnvelope(phone, user, sessionId, 0, context.budgetScope ?? "personal", context.budgetHouseholdId, {
+      ...context,
+      budgetTier: "CUSTOM",
+      budgetNeedsKobo: 0,
+      budgetWantsKobo: 0,
+      budgetSavingsKobo: 0,
+    });
     return;
   }
 
@@ -748,7 +756,7 @@ export async function handleBudgetConfirm(
       await upsertHouseholdMonthlyBudget(context.budgetHouseholdId, draft, new Date(), meta);
       await resetSession(sessionId);
       await sendText(phone, t(lang, "householdBudgetSaved", { total: formatNaira(total) }));
-      if (meta.tier === "FLEX_502020" && meta.savingsKobo > 0) {
+      if (meta.savingsKobo > 0) {
         await sendText(phone, t(lang, "budgetSavingsGoalSet", { savings: formatNaira(meta.savingsKobo) }));
       }
       const household = await import("./household-budget-router.js");
@@ -763,7 +771,7 @@ export async function handleBudgetConfirm(
     await upsertMonthlyBudget(user.id, draft, new Date(), meta);
     await resetSession(sessionId);
     await sendText(phone, t(lang, "budgetSaved", { total: formatNaira(total) }));
-    if (meta.tier === "FLEX_502020" && meta.savingsKobo > 0) {
+    if (meta.savingsKobo > 0) {
       await sendText(phone, t(lang, "budgetSavingsGoalSet", { savings: formatNaira(meta.savingsKobo) }));
     }
     await sendBudgetSummaryToUser(phone, user);

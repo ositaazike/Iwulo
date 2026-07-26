@@ -82,6 +82,19 @@ export async function deliverTelecom(
       data: { status: TransactionStatus.COMPLETED },
     });
 
+    try {
+      const { linkCompletedTxnToHouseholdLedger } = await import("./household-expense.js");
+      await linkCompletedTxnToHouseholdLedger({
+        userId,
+        transactionId: tx.id,
+        reference,
+        amountKobo: tx.amountKobo,
+        category: meta.productType === "data" ? "data" : "airtime",
+      });
+    } catch (err) {
+      console.error("TXN_LINKED telecom ledger failed:", err);
+    }
+
     if (meta.productType === "airtime") {
       await sendText(
         phone,

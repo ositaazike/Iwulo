@@ -64,6 +64,7 @@ enum ConversationState {
   BUDGET_ENTER_INCOME
   BUDGET_ENTER_AMOUNT
   BUDGET_CONFIRM
+  BUDGET_COACH
   BUDGET_HOUSEHOLD_NAME
   BUDGET_HOUSEHOLD_JOIN
   HOUSEHOLD_EXPENSE_REVIEW
@@ -203,6 +204,10 @@ model MonthlyBudget {
   airtimeKobo       Int        @default(0)
   dataKobo          Int        @default(0)
   educationKobo     Int        @default(0)
+  /** Coach goal: save | cut | emergency | track */
+  goalType          String?
+  goalLabel         String?
+  goalTargetKobo    Int?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
@@ -252,6 +257,10 @@ model HouseholdMonthlyBudget {
   airtimeKobo       Int        @default(0)
   dataKobo          Int        @default(0)
   educationKobo     Int        @default(0)
+  /** Coach goal: save | cut | emergency | track */
+  goalType          String?
+  goalLabel         String?
+  goalTargetKobo    Int?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 

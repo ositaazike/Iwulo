@@ -44,3 +44,18 @@ export async function deliverContactlessCheckout(
 
   await sendText(phone, t(lang, "payLinkBody", { url: checkoutUrl }));
 }
+
+/** Consumer checkout: payment link only — no merchant-style QR. */
+export async function deliverPaymentLink(
+  phone: string,
+  lang: Language,
+  amountKobo: number,
+  reference: string,
+  checkoutUrl: string
+): Promise<void> {
+  await persistCheckoutUrl(reference, checkoutUrl);
+  await sendText(
+    phone,
+    `${t(lang, "payLinkTitle", { amount: formatNaira(amountKobo) })}\n\n${t(lang, "payLinkBody", { url: checkoutUrl })}`
+  );
+}

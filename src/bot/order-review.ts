@@ -66,6 +66,11 @@ function buildReviewText(lang: Language, context: SessionContext, balance: numbe
   });
 }
 
+/** Supermarket / specialty flows keep link checkout; bills use wallet + transfer. */
+function isLinkFirstCheckout(context: SessionContext): boolean {
+  return context.productType === "supermarket";
+}
+
 export async function showReviewOrder(
   phone: string,
   user: User,
@@ -91,18 +96,37 @@ export async function showReviewOrder(
     reviewText += `\n\n${budgetHint}`;
   }
 
+  if (isLinkFirstCheckout(context)) {
+    if (canPayFromWallet) {
+      reviewText += t(lang, "canPayFromWallet");
+      await sendButtons(phone, reviewText, [
+        { id: MENU_ACTIONS.PAY_WALLET, title: t(lang, "payFromWallet") },
+        { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
+        { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+      ]);
+    } else {
+      reviewText += t(lang, "insufficientWallet");
+      await sendButtons(phone, reviewText, [
+        { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
+        { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
+        { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+      ]);
+    }
+    return;
+  }
+
   if (canPayFromWallet) {
     reviewText += t(lang, "canPayFromWallet");
     await sendButtons(phone, reviewText, [
       { id: MENU_ACTIONS.PAY_WALLET, title: t(lang, "payFromWallet") },
-      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payNow") },
+      { id: MENU_ACTIONS.PAY_TRANSFER, title: t(lang, "payViaTransfer") },
       { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
     ]);
   } else {
     reviewText += t(lang, "insufficientWallet");
     await sendButtons(phone, reviewText, [
-      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payNow") },
-      { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
+      { id: MENU_ACTIONS.PAY_TRANSFER, title: t(lang, "payViaTransfer") },
+      { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
       { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
     ]);
   }

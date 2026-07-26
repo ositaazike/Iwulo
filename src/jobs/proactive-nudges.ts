@@ -18,11 +18,21 @@ export async function runProactiveNudgeCheck(): Promise<void> {
       const message = t(lang, nudge.messageKey, nudge.params);
 
       await sendText(user.phone, message);
-      await sendButtons(user.phone, t(lang, "navigationPrompt"), [
-        { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
-        { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
-        { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-      ]);
+      const buttons =
+        nudge.type === "envelope_overspend" ||
+        nudge.type === "goal_checkin" ||
+        nudge.type === "ledger_quiet"
+          ? [
+              { id: MENU_ACTIONS.BUDGET_VIEW, title: t(lang, "budgetViewAction") },
+              { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
+              { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+            ]
+          : [
+              { id: MENU_ACTIONS.SERVICES, title: t(lang, "servicesOptions") },
+              { id: MENU_ACTIONS.MY_SPENDING, title: t(lang, "mySpending") },
+              { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+            ];
+      await sendButtons(user.phone, t(lang, "navigationPrompt"), buttons);
 
       await prisma.user.update({
         where: { id: user.id },

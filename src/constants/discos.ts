@@ -136,6 +136,14 @@ export interface SessionContext {
   budgetWantsKobo?: number;
   budgetSavingsKobo?: number;
   budgetAssignWants?: boolean;
+  /** AI coach intake: income | goal | fixed | notes | tweak */
+  budgetCoachStep?: "income" | "goal" | "fixed" | "notes" | "tweak";
+  budgetCoachGoal?: string;
+  budgetCoachFixedCosts?: string;
+  budgetCoachNotes?: string;
+  budgetCoachRationale?: string;
+  budgetCoachHouseholdName?: string;
+  budgetCoachTweakEnvelope?: "needs" | "wants" | "savings";
   /** ID of the HouseholdExpense draft currently being reviewed/edited. */
   householdExpenseId?: string;
   /** True when the review card is expecting an amount entry from the user. */

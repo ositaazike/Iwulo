@@ -206,7 +206,7 @@ export async function sendMainMenuToUser(phone: string, user: User) {
         {
           id: MENU_ACTIONS.BUDGET_SET,
           title: t(lang, "budgetSetAction"),
-          description: t(lang, "menuDescBudget"),
+          description: t(lang, "menuDescBudgetCoach"),
         },
         {
           id: MENU_ACTIONS.BUDGET_PLANNER,
@@ -271,7 +271,7 @@ export async function sendMoneyHubMenu(phone: string, user: User) {
         {
           id: MENU_ACTIONS.BUDGET_SET,
           title: t(lang, "budgetSetAction"),
-          description: t(lang, "menuDescBudget"),
+          description: t(lang, "menuDescBudgetCoach"),
         },
         {
           id: MENU_ACTIONS.BUDGET_PLANNER,
@@ -514,8 +514,8 @@ export async function routeMenuAction(
   }
   if (input === MENU_ACTIONS.MY_SPENDING || freeTextIntent(input, "spending")) {
     await ackMenuChoice(phone, lang, input);
-    const { sendBudgetSummaryToUser } = await import("../services/budget-display.js");
-    await sendBudgetSummaryToUser(phone, user);
+    const { sendMoneyPictureToUser } = await import("../services/money-picture.js");
+    await sendMoneyPictureToUser(phone, user);
     return true;
   }
   if (/^join\s+[a-z0-9]{4,10}$/i.test(input)) {

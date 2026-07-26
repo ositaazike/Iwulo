@@ -352,7 +352,7 @@ async function showFlightQuote(
         { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
       ]
     : [
-        { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payNow") },
+        { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
         { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
         { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
       ];

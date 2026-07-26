@@ -2,12 +2,18 @@ import { prisma } from "../db/client.js";
 import type { BudgetTier } from "@prisma/client";
 import {
   BUDGET_CATEGORIES,
+  BUDGET_ENVELOPES,
+  categoryToEnvelope,
   emptyBudgetTargets,
   emptyBudgetPlanMeta,
+  emptyEnvelopeSpend,
+  productTypeToEnvelope,
   tierLabelKey,
   type BudgetCategory,
+  type BudgetEnvelope,
   type BudgetPlanMeta,
   type BudgetTargets,
+  type EnvelopeSpend,
   productTypeToBudgetCategory,
 } from "../constants/budget.js";
 import { getMonthlySpending } from "./spending.js";
@@ -39,6 +45,72 @@ function formatBudgetCategoryLine(lang: Language, category: BudgetCategory, row:
   );
   const alert = statusEmoji(row.pctUsed, true);
   return alert === "✅" ? line : `${line} ${alert}`;
+}
+
+function lagosMonthBounds(reference = new Date()): { year: number; month: number; start: Date; end: Date } {
+  const { year, month } = lagosMonthParts(reference);
+  const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0));
+  const end = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+  return { year, month, start, end };
+}
+
+function envelopeSpentFromProductSpend(spent: BudgetTargets): EnvelopeSpend {
+  const env = emptyEnvelopeSpend();
+  for (const category of BUDGET_CATEGORIES) {
+    const e = productTypeToEnvelope(category);
+    if (e) env[e] += spent[category];
+  }
+  return env;
+}
+
+export async function getPersonalEnvelopeSpend(userId: string, reference = new Date()): Promise<EnvelopeSpend> {
+  const spending = await getMonthlySpending(userId, reference);
+  const spent: BudgetTargets = {
+    electricity: spending.electricity.totalKobo,
+    airtime: spending.airtime.totalKobo,
+    data: spending.data.totalKobo,
+    education: spending.education.totalKobo,
+  };
+  return envelopeSpentFromProductSpend(spent);
+}
+
+export async function getHouseholdEnvelopeSpend(
+  householdId: string,
+  reference = new Date()
+): Promise<EnvelopeSpend> {
+  const { start, end } = lagosMonthBounds(reference);
+  const expenses = await prisma.householdExpense.findMany({
+    where: {
+      householdId,
+      status: "CONFIRMED",
+      createdAt: { gte: start, lt: end },
+    },
+    select: { amountKobo: true, category: true },
+  });
+
+  const env = emptyEnvelopeSpend();
+  for (const row of expenses) {
+    const envelope = categoryToEnvelope(row.category);
+    env[envelope] += row.amountKobo;
+  }
+  return env;
+}
+
+/** Short summary of recent confirmed household expenses for the budget coach. */
+export async function summarizeRecentHouseholdExpenses(
+  householdId: string,
+  limit = 8
+): Promise<string | undefined> {
+  const expenses = await prisma.householdExpense.findMany({
+    where: { householdId, status: "CONFIRMED" },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: { category: true, amountKobo: true },
+  });
+  if (expenses.length === 0) return undefined;
+  return expenses
+    .map((e) => `${e.category}: ${formatNaira(e.amountKobo)}`)
+    .join("; ");
 }
 
 function lagosMonthParts(reference = new Date()): { year: number; month: number; label: string } {
@@ -85,8 +157,12 @@ export interface BudgetStatus {
   needsKobo: number;
   wantsKobo: number;
   savingsKobo: number;
+  goalType: string | null;
+  goalLabel: string | null;
+  goalTargetKobo: number | null;
   targets: BudgetTargets;
   spent: BudgetTargets;
+  envelopeSpent: EnvelopeSpend;
   totalTargetKobo: number;
   totalSpentKobo: number;
   categories: Record<BudgetCategory, BudgetCategoryStatus>;
@@ -131,6 +207,9 @@ function rowToMeta(row: {
   needsKobo: number;
   wantsKobo: number;
   savingsKobo: number;
+  goalType?: string | null;
+  goalLabel?: string | null;
+  goalTargetKobo?: number | null;
 }): BudgetPlanMeta {
   return {
     tier: row.tier,
@@ -138,6 +217,9 @@ function rowToMeta(row: {
     needsKobo: row.needsKobo,
     wantsKobo: row.wantsKobo,
     savingsKobo: row.savingsKobo,
+    goalType: (row.goalType as BudgetPlanMeta["goalType"]) ?? null,
+    goalLabel: row.goalLabel ?? null,
+    goalTargetKobo: row.goalTargetKobo ?? null,
   };
 }
 
@@ -152,6 +234,9 @@ function budgetDataFields(meta: BudgetPlanMeta, targets: BudgetTargets) {
     airtimeKobo: targets.airtime,
     dataKobo: targets.data,
     educationKobo: targets.education,
+    goalType: meta.goalType ?? null,
+    goalLabel: meta.goalLabel ?? null,
+    goalTargetKobo: meta.goalTargetKobo ?? null,
   };
 }
 
@@ -207,9 +292,10 @@ export async function buildBudgetTargetsFromLastMonth(userId: string): Promise<B
 
 export async function getBudgetStatus(userId: string, reference = new Date()): Promise<BudgetStatus> {
   const { label } = lagosMonthParts(reference);
-  const [plan, spending] = await Promise.all([
+  const [plan, spending, envelopeSpent] = await Promise.all([
     getMonthlyBudgetPlan(userId, reference),
     getMonthlySpending(userId, reference),
+    getPersonalEnvelopeSpend(userId, reference),
   ]);
 
   const meta = plan?.meta ?? {
@@ -218,6 +304,9 @@ export async function getBudgetStatus(userId: string, reference = new Date()): P
     needsKobo: 0,
     wantsKobo: 0,
     savingsKobo: 0,
+    goalType: null,
+    goalLabel: null,
+    goalTargetKobo: null,
   };
   const targets = plan?.targets ?? emptyBudgetTargets();
   const spent: BudgetTargets = {
@@ -253,8 +342,12 @@ export async function getBudgetStatus(userId: string, reference = new Date()): P
     needsKobo: meta.needsKobo,
     wantsKobo: meta.wantsKobo,
     savingsKobo: meta.savingsKobo,
+    goalType: meta.goalType ?? null,
+    goalLabel: meta.goalLabel ?? null,
+    goalTargetKobo: meta.goalTargetKobo ?? null,
     targets,
     spent,
+    envelopeSpent,
     totalTargetKobo,
     totalSpentKobo,
     categories,
@@ -266,7 +359,8 @@ function buildBudgetStatusFromParts(
   targets: BudgetTargets,
   spent: BudgetTargets,
   hasBudgetRow: boolean,
-  meta: BudgetPlanMeta = emptyBudgetPlanMeta()
+  meta: BudgetPlanMeta = emptyBudgetPlanMeta(),
+  envelopeSpent: EnvelopeSpend = envelopeSpentFromProductSpend(spent)
 ): BudgetStatus {
   const categories = {} as Record<BudgetCategory, BudgetCategoryStatus>;
   let totalTargetKobo = 0;
@@ -292,8 +386,12 @@ function buildBudgetStatusFromParts(
     needsKobo: meta.needsKobo,
     wantsKobo: meta.wantsKobo,
     savingsKobo: meta.savingsKobo,
+    goalType: meta.goalType ?? null,
+    goalLabel: meta.goalLabel ?? null,
+    goalTargetKobo: meta.goalTargetKobo ?? null,
     targets,
     spent,
+    envelopeSpent,
     totalTargetKobo,
     totalSpentKobo,
     categories,
@@ -369,7 +467,8 @@ export async function getHouseholdBudgetStatus(
 
   const targets = row ? rowToTargets(row) : emptyBudgetTargets();
   const meta = row ? rowToMeta(row) : emptyBudgetPlanMeta();
-  const base = buildBudgetStatusFromParts(label, targets, spent, row !== null, meta);
+  const envelopeSpent = await getHouseholdEnvelopeSpend(householdId, reference);
+  const base = buildBudgetStatusFromParts(label, targets, spent, row !== null, meta, envelopeSpent);
 
   return {
     ...base,
@@ -446,14 +545,72 @@ export function formatBudgetSummaryText(lang: Language, status: BudgetStatus): s
 }
 
 export function formatBudgetTierBlock(lang: Language, status: BudgetStatus): string {
-  return t(lang, "budgetTierSummary", {
-    tier: t(lang, tierLabelKey(status.tier)),
-    income: formatNaira(status.monthlyIncomeKobo),
-    needs: formatNaira(status.needsKobo),
-    wants: formatNaira(status.wantsKobo),
-    savings: formatNaira(status.savingsKobo),
-    billSpent: formatNaira(status.totalSpentKobo),
-  });
+  const lines: string[] = [];
+  for (const envelope of BUDGET_ENVELOPES) {
+    const target =
+      envelope === "needs"
+        ? status.needsKobo
+        : envelope === "wants"
+          ? status.wantsKobo
+          : status.savingsKobo;
+    if (target <= 0) continue;
+    const spent = status.envelopeSpent[envelope];
+    const remaining = Math.max(0, target - spent);
+    const pct = target > 0 ? Math.round((spent / target) * 100) : 0;
+    const label =
+      envelope === "needs"
+        ? t(lang, "budgetEnvelopeNeedsShort")
+        : envelope === "wants"
+          ? t(lang, "budgetEnvelopeWantsShort")
+          : t(lang, "budgetEnvelopeSavingsShort");
+    lines.push(
+      t(lang, "budgetEnvelopeProgressLine", {
+        label,
+        spent: formatNaira(spent),
+        target: formatNaira(target),
+        remaining: formatNaira(remaining),
+        pct: String(pct),
+      })
+    );
+  }
+
+  let header: string;
+  if (lines.length === 0) {
+    header = t(lang, "budgetTierSummary", {
+      tier: t(lang, tierLabelKey(status.tier)),
+      income: formatNaira(status.monthlyIncomeKobo),
+      needs: formatNaira(status.needsKobo),
+      wants: formatNaira(status.wantsKobo),
+      savings: formatNaira(status.savingsKobo),
+      billSpent: formatNaira(status.totalSpentKobo),
+    });
+  } else {
+    header = t(lang, "budgetEnvelopeSummaryHeader", {
+      month: status.monthLabel,
+      income: formatNaira(status.monthlyIncomeKobo),
+      lines: lines.join("\n"),
+    });
+  }
+
+  if (status.goalLabel) {
+    const target =
+      status.goalTargetKobo && status.goalTargetKobo > 0
+        ? status.goalTargetKobo
+        : status.savingsKobo;
+    const savedTowardGoal = Math.min(status.envelopeSpent.savings, target || status.envelopeSpent.savings);
+    const goalPct =
+      target > 0 ? Math.min(100, Math.round((savedTowardGoal / target) * 100)) : 0;
+    header +=
+      "\n\n" +
+      t(lang, "budgetGoalProgress", {
+        goal: status.goalLabel,
+        progress: formatNaira(savedTowardGoal),
+        target: formatNaira(target),
+        pct: String(goalPct),
+      });
+  }
+
+  return header;
 }
 
 export async function formatBudgetExpenseLogged(
@@ -599,13 +756,20 @@ export function formatHouseholdBudgetSummaryText(
     });
   }
 
-  const categoryLines = BUDGET_CATEGORIES.map((category) => {
+  const envelopeBlock = formatBudgetTierBlock(lang, status);
+
+  const billLines = BUDGET_CATEGORIES.map((category) => {
     const row = status.categories[category];
-    if (row.targetKobo <= 0) return null;
+    if (row.spentKobo <= 0) return null;
     return t(lang, "budgetCategoryLineV2", {
       row: formatBudgetCategoryLine(lang, category, row),
     });
   }).filter(Boolean);
+
+  const iwuloNote =
+    billLines.length > 0
+      ? `\n\n${t(lang, "budgetIwuloServicesHeader")}\n${billLines.join("\n")}`
+      : "";
 
   const memberLines = status.members
     .filter((m) => m.totalKobo > 0)
@@ -617,15 +781,14 @@ export function formatHouseholdBudgetSummaryText(
     )
     .join("\n");
 
-  return t(lang, "householdBudgetSummary", {
+  const memberBlock = memberLines
+    ? `\n\n${t(lang, "householdMemberSpendHeader")}\n${memberLines}`
+    : "";
+
+  return t(lang, "householdBudgetSummaryV2", {
     name: status.householdName,
     month: status.monthLabel,
-    members: String(status.memberCount),
-    lines: categoryLines.join("\n"),
-    memberLines: memberLines || t(lang, "householdNoMemberSpend"),
-    totalSpent: formatNaira(status.totalSpentKobo),
-    totalTarget: formatNaira(status.totalTargetKobo),
-    remaining: formatNaira(Math.max(0, status.totalTargetKobo - status.totalSpentKobo)),
+    body: envelopeBlock + iwuloNote + memberBlock,
   });
 }
 

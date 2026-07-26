@@ -1,19 +1,25 @@
 import { TransactionStatus, TransactionType, type User } from "@prisma/client";
 import { prisma } from "../db/client.js";
 import { getMonthlySpending, getLastMonthSpending } from "./spending.js";
+import { getBudgetStatus, getHouseholdBudgetStatus } from "./budget.js";
+import { getUserHouseholdMembership } from "./household.js";
+import { formatNaira } from "../utils/helpers.js";
+import type { MessageKey } from "../i18n/index.js";
 
 const MIN_PURCHASES_FOR_CADENCE = 2;
 const CADENCE_BUFFER_DAYS = 2;
 const NUDGE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 const SESSION_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-import type { MessageKey } from "../i18n/index.js";
+const ENVELOPE_WARN_PCT = 90;
 
 export type NudgeType =
   | "electricity_due"
   | "airtime_due"
   | "wallet_low"
-  | "spend_tip";
+  | "spend_tip"
+  | "envelope_overspend"
+  | "goal_checkin"
+  | "ledger_quiet";
 
 export interface UserNudge {
   type: NudgeType;
@@ -57,6 +63,15 @@ function computeCadence(transactions: { createdAt: Date; amountKobo: number }[])
   };
 }
 
+function lagosDayOfMonth(reference = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Lagos",
+      day: "numeric",
+    }).format(reference)
+  );
+}
+
 export async function getSpendingRecommendation(userId: string): Promise<string | null> {
   const current = await getMonthlySpending(userId);
   if (current.totalCount === 0) return null;
@@ -72,6 +87,88 @@ export async function getSpendingRecommendation(userId: string): Promise<string 
 
   if (current.electricity.count >= 3 && current.airtime.count === 0) {
     return "spendTipTryAirtime";
+  }
+
+  return null;
+}
+
+async function buildBudgetAutopilotNudge(user: User): Promise<UserNudge | null> {
+  const membership = await getUserHouseholdMembership(user.id);
+  const status = membership
+    ? await getHouseholdBudgetStatus(membership.householdId)
+    : await getBudgetStatus(user.id);
+
+  if (!status.hasBudget) return null;
+
+  const day = lagosDayOfMonth();
+
+  for (const [envelope, target, spent] of [
+    ["needs", status.needsKobo, status.envelopeSpent.needs],
+    ["wants", status.wantsKobo, status.envelopeSpent.wants],
+  ] as const) {
+    if (target <= 0) continue;
+    const pct = Math.round((spent / target) * 100);
+    if (pct >= ENVELOPE_WARN_PCT) {
+      return {
+        type: "envelope_overspend",
+        messageKey: "nudgeEnvelopeOverspend",
+        params: {
+          envelope,
+          pct: String(pct),
+          spent: formatNaira(spent),
+          target: formatNaira(target),
+        },
+      };
+    }
+  }
+
+  if (day >= 14 && day <= 18 && status.goalLabel) {
+    const target =
+      status.goalTargetKobo && status.goalTargetKobo > 0
+        ? status.goalTargetKobo
+        : status.savingsKobo;
+    if (target > 0) {
+      const expectedByMid = Math.round(target * (day / 30));
+      const progress = status.envelopeSpent.savings;
+      if (progress < expectedByMid * 0.7) {
+        return {
+          type: "goal_checkin",
+          messageKey: "nudgeGoalCheckin",
+          params: {
+            goal: status.goalLabel,
+            progress: formatNaira(progress),
+            target: formatNaira(target),
+          },
+        };
+      }
+    }
+  }
+
+  if (membership && day >= 10 && day <= 20) {
+    const { start } = (() => {
+      const ymd = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Lagos",
+        year: "numeric",
+        month: "2-digit",
+      }).format(new Date());
+      const [y, m] = ymd.split("-");
+      return { start: new Date(Date.UTC(Number(y), Number(m) - 1, 1)) };
+    })();
+    const ledgerCount = await prisma.householdExpense.count({
+      where: {
+        householdId: membership.householdId,
+        status: "CONFIRMED",
+        source: { not: "TXN_LINKED" },
+        occurredAt: { gte: start },
+      },
+    });
+    if (ledgerCount < 2) {
+      return {
+        type: "ledger_quiet",
+        messageKey: "nudgeLedgerQuiet",
+        params: {},
+      };
+    }
   }
 
   return null;
@@ -93,6 +190,9 @@ export async function buildProactiveNudge(user: User): Promise<UserNudge | null>
   ) {
     return null;
   }
+
+  const autopilot = await buildBudgetAutopilotNudge(user);
+  if (autopilot) return autopilot;
 
   const electricityTx = await getCompletedByType(user.id, TransactionType.ELECTRICITY);
   const elecCadence = computeCadence(electricityTx);

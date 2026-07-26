@@ -70,6 +70,19 @@ export async function deliverEducation(
       },
     });
 
+    try {
+      const { linkCompletedTxnToHouseholdLedger } = await import("./household-expense.js");
+      await linkCompletedTxnToHouseholdLedger({
+        userId,
+        transactionId: tx.id,
+        reference,
+        amountKobo: tx.amountKobo,
+        category: "education",
+      });
+    } catch (err) {
+      console.error("TXN_LINKED education ledger failed:", err);
+    }
+
     await sendText(
       phone,
       t(lang, "educationDelivered", {

@@ -29,7 +29,7 @@ import {
   sendText,
   type InboundMessage,
 } from "../services/whatsapp.js";
-import { deliverContactlessCheckout } from "../services/contactless-pay.js";
+import { deliverContactlessCheckout, deliverPaymentLink } from "../services/contactless-pay.js";
 import {
   formatNaira,
   generateReference,
@@ -118,6 +118,7 @@ import { needsOnboarding, handleOnboarding, startOnboarding, tryHandleBusinessAc
 import { applyAccountTypeFromMessage, ensurePersonalAccount, isBusinessAccount } from "../services/account-type.js";
 import { touchSessionActivity } from "./navigation-idle.js";
 import { sendSpendingSummaryToUser } from "../services/spending-display.js";
+import { handleBudgetCoach } from "./budget-coach-router.js";
 import {
   handleBudgetConfirm,
   handleBudgetEnterAmount,
@@ -787,7 +788,7 @@ async function initiatePaymentLink(
       },
     });
 
-    await deliverContactlessCheckout(
+    await deliverPaymentLink(
       phone,
       lang,
       context.amountKobo!,
@@ -1116,6 +1117,9 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.BUDGET_CONFIRM:
         await handleBudgetConfirm(phone, user, session.id, msg, context);
+        break;
+      case ConversationState.BUDGET_COACH:
+        await handleBudgetCoach(phone, user, session.id, msg, context);
         break;
       case ConversationState.BUDGET_HOUSEHOLD_NAME: {
         const household = await import("./household-budget-router.js");

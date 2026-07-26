@@ -203,7 +203,34 @@ export async function tryAiNavigation(
 
       return true;
 
+    case "view_budget": {
+      const { sendBudgetSummaryToUser } = await import("../services/budget-display.js");
+      await sendBudgetSummaryToUser(phone, user);
+      return true;
+    }
 
+    case "start_budget_coach": {
+      const { beginBudgetCoach } = await import("./budget-coach-router.js");
+      await beginBudgetCoach(phone, user, session.id);
+      return true;
+    }
+
+    case "view_spending": {
+      const { sendMoneyPictureToUser } = await import("../services/money-picture.js");
+      await sendMoneyPictureToUser(phone, user);
+      return true;
+    }
+
+    case "view_ledger": {
+      const { sendHouseholdLedger } = await import("./household-expense-router.js");
+      await sendHouseholdLedger(phone, user);
+      return true;
+    }
+
+    case "log_expense": {
+      await sendText(phone, t(lang, "aiLogExpenseHint"));
+      return true;
+    }
 
     case "confirm":
 
