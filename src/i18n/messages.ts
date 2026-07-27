@@ -375,6 +375,7 @@ export type MessageKey =
   | "householdJoined"
   | "householdInviteMessage"
   | "householdInviteShareHint"
+  | "householdInviteShareCta"
   | "householdAdminOnly"
   | "householdLeft"
   | "householdAdminLeaveBlocked"
@@ -1102,8 +1103,10 @@ const en: Catalog = {
   householdRenameNeedAdmin: "Only the family admin can rename the household.",
   householdJoined: "You joined *{name}* ✅\n\nYour spending now counts toward the family budget.",
   householdInviteMessage:
-    "*Invite to {name}*\n\nCode: *{code}*\n\nIn WhatsApp, open iwulo → *Budget planner* → *Family budget* → *Join family* → enter the code.",
-  householdInviteShareHint: "Forward this code to family on WhatsApp.",
+    "*Invite to {name}*\n\nCode: *{code}*\n\nTap *Share on WhatsApp* → pick a family contact. They get a join link tied to their WhatsApp number.",
+  householdInviteShareHint:
+    "Pick the person from your WhatsApp contacts so their number is linked to this family.",
+  householdInviteShareCta: "Share on WhatsApp",
   householdAdminOnly: "Only the family admin can set the shared budget.",
   householdLeft: "You left the family budget group.",
   householdAdminLeaveBlocked:

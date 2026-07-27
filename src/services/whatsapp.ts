@@ -136,6 +136,37 @@ export async function sendButtons(
   });
 }
 
+/**
+ * Interactive CTA URL button (opens link in WhatsApp).
+ * Use with https://wa.me/?text=... so the user picks a contact to share to.
+ */
+export async function sendCtaUrl(
+  to: string,
+  bodyText: string,
+  displayText: string,
+  url: string
+): Promise<void> {
+  await sendPayload(to, {
+    type: "interactive",
+    interactive: {
+      type: "cta_url",
+      body: { text: bodyText.slice(0, 1024) },
+      action: {
+        name: "cta_url",
+        parameters: {
+          display_text: displayText.slice(0, 20),
+          url,
+        },
+      },
+    },
+  });
+}
+
+/** Opens WhatsApp contact picker with a pre-filled message (no fixed recipient). */
+export function buildWhatsAppContactShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 export async function sendList(
   to: string,
   bodyText: string,

@@ -251,18 +251,11 @@ export async function handleHouseholdBudgetAction(
       await sendHouseholdBudgetMenu(phone, user);
       return;
     }
-    await sendText(
-      phone,
-      t(lang, "householdInviteMessage", {
-        name: membership.household.name,
-        code: membership.household.inviteCode,
-      })
-    );
-    await sendButtons(phone, t(lang, "householdInviteShareHint"), [
-      { id: MENU_ACTIONS.BUDGET_FAMILY_VIEW, title: t(lang, "householdViewAction") },
-      { id: MENU_ACTIONS.BUDGET_FAMILY_MENU, title: t(lang, "householdBackAction") },
-      { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
-    ]);
+    const { sendHouseholdInviteShare } = await import("../services/household-invite.js");
+    await sendHouseholdInviteShare(phone, lang, {
+      familyName: membership.household.name,
+      inviteCode: membership.household.inviteCode,
+    });
     return;
   }
 
@@ -339,7 +332,11 @@ export async function handleHouseholdName(
         code: household.inviteCode,
       })
     );
-    await sendHouseholdBudgetMenu(phone, user);
+    const { sendHouseholdInviteShare } = await import("../services/household-invite.js");
+    await sendHouseholdInviteShare(phone, lang, {
+      familyName: household.name,
+      inviteCode: household.inviteCode,
+    });
   } catch (err) {
     if (err instanceof HouseholdError) {
       if (err.code === "ALREADY_IN_HOUSEHOLD") {
