@@ -655,13 +655,19 @@ export async function notifySalarySavingsOnDeposit(
   const sweepKobo = Math.min(status.savingsKobo, Math.round(amountKobo * 0.2));
   if (sweepKobo <= 0) return;
 
-  const { sendText } = await import("./whatsapp.js");
-  await sendText(
+  const { sendButtons } = await import("./whatsapp.js");
+  const { MENU_ACTIONS } = await import("../bot/states.js");
+  await sendButtons(
     phone,
     t(lang, "budgetSalarySavingsNotice", {
       amount: formatNaira(amountKobo),
       savings: formatNaira(sweepKobo),
-    })
+    }),
+    [
+      { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWallet") },
+      { id: MENU_ACTIONS.BUDGET_VIEW, title: t(lang, "budgetViewAction") },
+      { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+    ]
   );
 }
 

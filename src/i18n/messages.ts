@@ -1059,12 +1059,12 @@ const en: Catalog = {
   budgetZeroUnbalanced:
     "Zero-based budgets must balance.\n\nIncome: *{income}*\nAssigned: *{assigned}*\nDifference: *{diff}* — adjust your amounts.",
   budgetSavingsGoalSet:
-    "💰 Pay-yourself-first: aim to lock *{savings}* in savings this month. Auto-sweep via PiggyVest/Cowrywise is coming soon.",
+    "💰 Pay-yourself-first: keep *{savings}* ready in your *iwulo wallet* this month so bills are one-tap when you need them.",
   budgetExpenseLogged:
     "📝 Logged *{amount}* under *{category}*. Remaining in category: *{remaining}*",
   budgetExpenseOver: "over by *{over}*",
   budgetSalarySavingsNotice:
-    "💰 Salary received (*{amount}*). Set aside *{savings}* (20%) for savings this month — auto-sweep via savings partners coming soon.",
+    "💰 Big credit received (*{amount}*). Keep *{savings}* in your *iwulo wallet* for this month's bills — fund once, pay anytime.",
   householdSection: "Household",
   householdMenuDesc: "Create or join your family group",
   householdIntro:
