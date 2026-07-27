@@ -30,6 +30,67 @@ export class HouseholdError extends Error {
   }
 }
 
+/** Pull a household name out of chatty text like "rename it to Azike Family". */
+export function extractHouseholdNameFromUtterance(raw: string): string | null {
+  const text = raw.trim().replace(/^["']|["']$/g, "");
+  if (!text) return null;
+
+  const patterns = [
+    /(?:rename|change|update|set)\s+(?:(?:my|the|our|it|this|that)\s+)?(?:(?:household|family|group|home)\s+)?(?:name\s+)?(?:to|as)\s+["']?(.+?)["']?\s*$/i,
+    /(?:call|name)\s+(?:it|us|this|the\s+(?:household|family|group))\s+["']?(.+?)["']?\s*$/i,
+    /(?:new\s+name|name\s+it|make\s+it)\s+(?:is\s+|to\s+)?["']?(.+?)["']?\s*$/i,
+    /^to\s+["']?(.+?)["']?\s*$/i,
+  ];
+
+  for (const pattern of patterns) {
+    const m = text.match(pattern);
+    if (m?.[1]) {
+      const name = m[1].trim().replace(/[.!?]+$/, "");
+      if (name.length >= 2) return name.slice(0, 48);
+    }
+  }
+
+  // Plain name (no command verbs) — used when already in name-entry state
+  if (
+    !/\b(rename|change|update|create|join|leave|budget|please|help)\b/i.test(text) &&
+    text.length >= 2 &&
+    text.length <= 48
+  ) {
+    return text;
+  }
+
+  return null;
+}
+
+/** Friendly name suggestions from the user's profile. */
+export function suggestHouseholdNames(user: {
+  displayName?: string | null;
+  kycFirstName?: string | null;
+  kycLastName?: string | null;
+}): string[] {
+  const suggestions: string[] = [];
+  const last = user.kycLastName?.trim();
+  const first =
+    firstNameFromProfile(user.displayName) ?? user.kycFirstName?.trim() ?? null;
+
+  if (last && last.length >= 2) {
+    suggestions.push(`${last} Family`);
+  }
+  if (first && first.length >= 2) {
+    suggestions.push(`${first}'s Home`);
+    if (!last) suggestions.push(`${first} Family`);
+  }
+  suggestions.push("Our Home");
+
+  const seen = new Set<string>();
+  return suggestions.filter((s) => {
+    const key = s.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 3);
+}
+
 export async function getUserHouseholdMembership(userId: string) {
   return prisma.householdMember.findUnique({
     where: { userId },
@@ -43,6 +104,29 @@ export async function getUserHouseholdMembership(userId: string) {
         },
       },
     },
+  });
+}
+
+export async function renameHousehold(userId: string, name: string) {
+  const trimmed = name.trim().slice(0, 48);
+  if (!trimmed || trimmed.length < 2) {
+    throw new HouseholdError("Household name is required", "NAME_REQUIRED");
+  }
+
+  const membership = await prisma.householdMember.findUnique({
+    where: { userId },
+    include: { household: true },
+  });
+  if (!membership) {
+    throw new HouseholdError("Not in a household", "NOT_IN_HOUSEHOLD");
+  }
+  if (membership.role !== HouseholdRole.ADMIN) {
+    throw new HouseholdError("Only the admin can rename the household", "NOT_ADMIN");
+  }
+
+  return prisma.household.update({
+    where: { id: membership.householdId },
+    data: { name: trimmed },
   });
 }
 

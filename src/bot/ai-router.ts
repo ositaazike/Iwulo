@@ -232,6 +232,61 @@ export async function tryAiNavigation(
       return true;
     }
 
+    case "rename_household": {
+      const { applyHouseholdRename, beginHouseholdRename } = await import(
+        "./household-budget-router.js"
+      );
+      if (ai.householdName) {
+        await applyHouseholdRename(phone, user, session.id, ai.householdName);
+      } else {
+        await beginHouseholdRename(phone, user, session.id);
+      }
+      return true;
+    }
+
+    case "create_household": {
+      const household = await import("./household-budget-router.js");
+      if (ai.householdName) {
+        const { createHousehold, HouseholdError } = await import("../services/household.js");
+        try {
+          const created = await createHousehold(user.id, ai.householdName);
+          await resetSession(session.id);
+          await sendText(
+            phone,
+            t(lang, "householdCreated", {
+              name: created.name,
+              code: created.inviteCode,
+            })
+          );
+          await household.sendHouseholdBudgetMenu(phone, user);
+        } catch (err) {
+          if (err instanceof HouseholdError && err.code === "ALREADY_IN_HOUSEHOLD") {
+            await household.applyHouseholdRename(
+              phone,
+              user,
+              session.id,
+              ai.householdName
+            );
+          } else {
+            await household.handleHouseholdBudgetAction(
+              phone,
+              user,
+              session.id,
+              MENU_ACTIONS.BUDGET_FAMILY_CREATE
+            );
+          }
+        }
+      } else {
+        await household.handleHouseholdBudgetAction(
+          phone,
+          user,
+          session.id,
+          MENU_ACTIONS.BUDGET_FAMILY_CREATE
+        );
+      }
+      return true;
+    }
+
     case "confirm":
 
       if (session.state === ConversationState.CONFIRM_METER) {

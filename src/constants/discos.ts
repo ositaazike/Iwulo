@@ -144,6 +144,8 @@ export interface SessionContext {
   budgetCoachRationale?: string;
   budgetCoachHouseholdName?: string;
   budgetCoachTweakEnvelope?: "needs" | "wants" | "savings";
+  /** True when BUDGET_HOUSEHOLD_NAME is a rename, not create */
+  householdRename?: boolean;
   /** ID of the HouseholdExpense draft currently being reviewed/edited. */
   householdExpenseId?: string;
   /** True when the review card is expecting an amount entry from the user. */

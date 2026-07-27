@@ -362,10 +362,16 @@ export type MessageKey =
   | "householdSetBudgetDesc"
   | "householdLeaveAction"
   | "householdLeaveDesc"
+  | "householdRenameAction"
+  | "householdRenameDesc"
   | "householdBackAction"
   | "householdEnterName"
+  | "householdNameSuggestions"
   | "householdEnterCode"
   | "householdCreated"
+  | "householdRenamed"
+  | "householdRenamePrompt"
+  | "householdRenameNeedAdmin"
   | "householdJoined"
   | "householdInviteMessage"
   | "householdInviteShareHint"
@@ -1081,11 +1087,19 @@ const en: Catalog = {
   householdSetBudgetDesc: "Admin only — monthly targets",
   householdLeaveAction: "Leave family",
   householdLeaveDesc: "Remove yourself",
+  householdRenameAction: "Rename family",
+  householdRenameDesc: "Change the household name",
   householdBackAction: "Family menu",
-  householdEnterName: "What should we call your family? (e.g. *Azike Family*)",
+  householdEnterName:
+    "What should we call your family?\n\nJust type it in chat — e.g. *rename it to Azike Family* or *Azike Family*.",
+  householdNameSuggestions: "Or tap a suggestion:",
   householdEnterCode: "Enter your *6-character invite code* (or type *join CODE*).",
   householdCreated:
     "*Family created* ✅\n\nName: *{name}*\nInvite code: *{code}*\n\nShare the code so others can join from *Budget planner → Family budget*.",
+  householdRenamed: "Done — your family is now *{name}* ✅",
+  householdRenamePrompt:
+    "What should we rename *{name}* to?\n\nType freely — e.g. *Azike Family* or *call it Azike Family*.",
+  householdRenameNeedAdmin: "Only the family admin can rename the household.",
   householdJoined: "You joined *{name}* ✅\n\nYour spending now counts toward the family budget.",
   householdInviteMessage:
     "*Invite to {name}*\n\nCode: *{code}*\n\nIn WhatsApp, open iwulo → *Budget planner* → *Family budget* → *Join family* → enter the code.",

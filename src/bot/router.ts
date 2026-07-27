@@ -1123,7 +1123,7 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         break;
       case ConversationState.BUDGET_HOUSEHOLD_NAME: {
         const household = await import("./household-budget-router.js");
-        await household.handleHouseholdName(phone, user, session.id, msg);
+        await household.handleHouseholdName(phone, user, session.id, msg, getContext(session));
         break;
       }
       case ConversationState.BUDGET_HOUSEHOLD_JOIN: {

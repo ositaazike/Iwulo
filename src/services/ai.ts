@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ConversationState } from "@prisma/client";
 import { env } from "../config/env.js";
 import { DISCOS, getDiscoById, type SessionContext } from "../constants/discos.js";
+import { extractHouseholdNameFromUtterance } from "./household.js";
 
 export const AI_INTENTS = [
   "buy_electricity",
@@ -18,6 +19,8 @@ export const AI_INTENTS = [
   "view_spending",
   "log_expense",
   "view_ledger",
+  "rename_household",
+  "create_household",
   "unknown",
 ] as const;
 
@@ -29,6 +32,7 @@ export interface AiInterpretation {
   meterType?: "prepaid" | "postpaid";
   meterNumber?: string;
   amountNaira?: number;
+  householdName?: string;
   confidence: number;
   reply?: string;
 }
@@ -39,6 +43,7 @@ const aiResponseSchema = z.object({
   meterType: z.enum(["prepaid", "postpaid"]).nullable().optional(),
   meterNumber: z.string().nullable().optional(),
   amountNaira: z.number().nullable().optional(),
+  householdName: z.string().nullable().optional(),
   confidence: z.number().min(0).max(1),
   reply: z.string().nullable().optional(),
 });
@@ -90,6 +95,7 @@ function normalizeInterpretation(raw: z.infer<typeof aiResponseSchema>): AiInter
     meterType: raw.meterType ?? undefined,
     meterNumber: raw.meterNumber?.replace(/\s/g, "") || undefined,
     amountNaira: raw.amountNaira ?? undefined,
+    householdName: raw.householdName?.trim() || undefined,
     confidence: raw.confidence,
     reply: raw.reply ?? undefined,
   };
@@ -111,11 +117,13 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}
 
-Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, view_budget, start_budget_coach, view_spending, log_expense, view_ledger, unknown.
+Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, view_budget, start_budget_coach, view_spending, log_expense, view_ledger, rename_household, create_household, unknown.
 
 DISCO ids (use exactly these): ${discoList}
 
-Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto. "budget", "how am I doing", "my plan" = view_budget. "set budget", "budget coach", "help me budget" = start_budget_coach. "spending", "where did my money go", "money picture" = view_spending. "log expense", "I spent", "paid for" = log_expense. "ledger", "family expenses", "household spend" = view_ledger.
+Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto. "budget", "how am I doing", "my plan" = view_budget. "set budget", "budget coach", "help me budget" = start_budget_coach. "spending", "where did my money go", "money picture" = view_spending. "log expense", "I spent", "paid for" = log_expense. "ledger", "family expenses", "household spend" = view_ledger. "rename family", "call it Azike Family", "change household name to X" = rename_household (put X in householdName). "create a family", "start a household" = create_household.
+
+When intent is rename_household or create_household, always fill householdName if the user gave one.
 
 Rules:
 - Never invent meter numbers. Only extract numbers explicitly in the message.
@@ -125,7 +133,7 @@ Rules:
 - Do not mention payments or processing — only extract data.
 
 Respond with JSON only:
-{"intent":"...","discoId":null,"meterType":null,"meterNumber":null,"amountNaira":null,"confidence":0.9,"reply":null}`;
+{"intent":"...","discoId":null,"meterType":null,"meterNumber":null,"amountNaira":null,"householdName":null,"confidence":0.9,"reply":null}`;
 }
 
 export function ruleBasedInterpret(
@@ -221,6 +229,21 @@ export function ruleBasedInterpret(
   }
   if (/^\s*log\b/i.test(lower) || /\b(log expense|log spending)\b/i.test(lower)) {
     return { intent: "log_expense", confidence: 0.85 };
+  }
+  if (
+    /\b(rename|change|update)\b.*\b(family|household|group|home)\b/i.test(lower) ||
+    /\b(call|name)\s+(it|us|this|the\s+family)\b/i.test(lower) ||
+    /\brename\s+it\s+to\b/i.test(lower)
+  ) {
+    const householdName = extractHouseholdNameFromUtterance(text) ?? undefined;
+    return { intent: "rename_household", householdName, confidence: householdName ? 0.92 : 0.8 };
+  }
+  if (
+    /\b(create|start|make)\b.*\b(family|household|group)\b/i.test(lower) ||
+    /\bnew\s+family\b/i.test(lower)
+  ) {
+    const householdName = extractHouseholdNameFromUtterance(text) ?? undefined;
+    return { intent: "create_household", householdName, confidence: 0.85 };
   }
 
   const meterMatch = text.match(/\b(\d{10,15})\b/);
@@ -448,6 +471,7 @@ export async function interpretMessage(
     meterType: llmResult.meterType ?? ruleResult.meterType,
     meterNumber: llmResult.meterNumber ?? ruleResult.meterNumber,
     amountNaira: llmResult.amountNaira ?? ruleResult.amountNaira,
+    householdName: llmResult.householdName ?? ruleResult.householdName,
     confidence: Math.max(llmResult.confidence, ruleResult.confidence),
   };
 }

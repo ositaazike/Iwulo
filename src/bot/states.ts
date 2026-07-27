@@ -60,6 +60,7 @@ export const MENU_ACTIONS = {
   BUDGET_FAMILY_INVITE: "budget_family_invite",
   BUDGET_FAMILY_SET: "budget_family_set",
   BUDGET_FAMILY_LEAVE: "budget_family_leave",
+  BUDGET_FAMILY_RENAME: "budget_family_rename",
   BUDGET_REMINDERS_ON: "budget_reminders_on",
   BUDGET_REMINDERS_OFF: "budget_reminders_off",
   SELL_AIRTIME: "sell_airtime",
