@@ -200,8 +200,22 @@ export type Env = z.infer<typeof envSchema>;
 
 export type FlightProviderSetting = Env["FLIGHT_PROVIDER"];
 
+/** Accept legacy Railway typo `QUIDAX_RAMP_PRIVATE-KEY` (hyphen). */
+function normalizeEnvInput(input: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const normalized = { ...input };
+  if (!normalized.QUIDAX_RAMP_PRIVATE_KEY?.trim()) {
+    const legacy = normalized["QUIDAX_RAMP_PRIVATE-KEY"]?.trim();
+    if (legacy) normalized.QUIDAX_RAMP_PRIVATE_KEY = legacy;
+  }
+  return normalized;
+}
+
+export function getQuidaxRampPrivateKey(): string | undefined {
+  return env.QUIDAX_RAMP_PRIVATE_KEY?.trim();
+}
+
 function loadEnv(): Env {
-  const result = envSchema.safeParse(process.env);
+  const result = envSchema.safeParse(normalizeEnvInput(process.env));
   if (!result.success) {
     const missing = result.error.issues.map((i) => i.path.join(".")).join(", ");
     throw new Error(`Missing or invalid environment variables: ${missing}`);
@@ -257,7 +271,7 @@ export function getStaffPickupPin(): string {
 }
 
 export function isCryptoOfframpEnabled(): boolean {
-  return env.CRYPTO_OFFRAMP_ENABLED === true && !!env.QUIDAX_RAMP_PRIVATE_KEY;
+  return env.CRYPTO_OFFRAMP_ENABLED === true && !!getQuidaxRampPrivateKey();
 }
 
 /** Crypto → iwulo spend balance uses merchant settlement bank on Quidax. */

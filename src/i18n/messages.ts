@@ -379,6 +379,41 @@ export type MessageKey =
   | "householdAdminOnly"
   | "householdLeft"
   | "householdAdminLeaveBlocked"
+  | "householdTransferAction"
+  | "householdTransferDesc"
+  | "householdTransferPrompt"
+  | "householdTransferMakeAdmin"
+  | "householdTransferNoMembers"
+  | "householdTransferred"
+  | "householdTransferReceived"
+  | "householdTransferFailed"
+  | "householdContributeAction"
+  | "householdContributeDesc"
+  | "householdContributePrompt"
+  | "householdContributeNoneYet"
+  | "householdContributeLine"
+  | "householdContributeInvalid"
+  | "householdContributeSaved"
+  | "householdContributePartner"
+  | "householdBillsAction"
+  | "householdBillsDesc"
+  | "householdBillsHeader"
+  | "householdBillsNone"
+  | "householdBillsLine"
+  | "householdBillsPrompt"
+  | "householdBillAddAction"
+  | "householdBillEnterLabel"
+  | "householdBillEnterDueDay"
+  | "householdBillInvalidDueDay"
+  | "householdBillAssignPrompt"
+  | "householdBillAssignMe"
+  | "householdBillAssignMeDesc"
+  | "householdBillAssignThem"
+  | "householdBillCreated"
+  | "householdBillCreateFailed"
+  | "householdBillAssignedToYou"
+  | "householdBillDueReminder"
+  | "householdBillDuePrompt"
   | "householdNotMember"
   | "householdAlreadyMember"
   | "householdInvalidCode"
@@ -665,6 +700,7 @@ export type MessageKey =
   | "householdLedgerEmpty"
   | "householdLedgerFooter"
   | "householdPartnerNotified"
+  | "householdPartnerPaid"
   | "householdLedgerAction"
   | "householdLedgerActionDesc";
 
@@ -691,18 +727,18 @@ const en: Catalog = {
   menuSectionMoney: "Family money",
   menuSectionAccount: "Account",
   menuSectionBudget: "Budget",
-  menuSectionFamily: "Household",
+  menuSectionFamily: "Family",
   menuSectionMore: "More",
-  menuHubPay: "Pay & services",
+  menuHubPay: "More bills",
   menuHubPlan: "Family money",
   menuHubTrack: "Family money",
   menuHubMoney: "Family money",
   menuHubAccount: "Account",
-  menuDescHubPay: "Bills, airtime, data & extras — powered by iwulo",
+  menuDescHubPay: "Data, education & more services",
   menuDescHubPlan: "Budget, household & shared ledger",
   menuDescHubTrack: "Budget, household & shared ledger",
   menuDescHubMoney: "Budget, household & shared ledger",
-  menuDescHubAccount: "Wallet, verify, history & help",
+  menuDescHubAccount: "Verify, help & language",
   menuDescBudgetView: "Income · needs · wants · savings",
   menuDescBudgetMenu: "Reminders & household tools",
   menuHubPayTitle: "*Pay & services*\n\nUse iwulo to pay bills and move money:",
@@ -1072,8 +1108,8 @@ const en: Catalog = {
   budgetExpenseOver: "over by *{over}*",
   budgetSalarySavingsNotice:
     "💰 Big credit received (*{amount}*). Keep *{savings}* in your *iwulo wallet* for this month's bills — fund once, pay anytime.",
-  householdSection: "Household",
-  householdMenuDesc: "Create or join your family group",
+  householdSection: "Family group",
+  householdMenuDesc: "Shared income, invites & bill reminders",
   householdIntro:
     "*Household*\n\nCreate a household and invite family. Share a budget and expense ledger — any category, not just iwulo bills.",
   householdMenuPrompt: "*{name}* household",
@@ -1110,7 +1146,48 @@ const en: Catalog = {
   householdAdminOnly: "Only the family admin can set the shared budget.",
   householdLeft: "You left the family budget group.",
   householdAdminLeaveBlocked:
-    "You're the admin with other members still in the group. Ask someone else to create a new family first, or remove members before leaving.",
+    "You're the admin with other members still in the group. Transfer admin to someone else first — pick a member below.",
+  householdTransferAction: "Transfer admin",
+  householdTransferDesc: "Make another member the admin",
+  householdTransferPrompt: "Who should become the new family admin?",
+  householdTransferMakeAdmin: "Make admin",
+  householdTransferNoMembers: "Add another member before transferring admin.",
+  householdTransferred: "Done — *{name}* is now the family admin ✅",
+  householdTransferReceived: "You're now the admin of *{name}* on iwulo.",
+  householdTransferFailed: "Couldn't transfer admin. Try again from the family menu.",
+  householdContributeAction: "Log contribution",
+  householdContributeDesc: "Add your income share this month",
+  householdContributePrompt:
+    "*{name}* income — {month}\n\nLogged so far: *{total}*\n{lines}\n\nHow much are *you* contributing this month? (e.g. *50000* or *₦50k*)",
+  householdContributeNoneYet: "_No contributions logged yet._",
+  householdContributeLine: "• {name}: {amount}",
+  householdContributeInvalid: "Enter an amount of at least ₦100 (e.g. *50000* or *₦50k*).",
+  householdContributeSaved:
+    "Logged *{amount}* toward *{name}* ✅\n\nFamily income this month: *{total}*",
+  householdContributePartner:
+    "🏠 *{payer}* contributed *{amount}* to *{name}* this month.",
+  householdBillsAction: "Bill reminders",
+  householdBillsDesc: "Remind the right person before due day",
+  householdBillsHeader: "*{name}* — bill reminders\n\n{lines}",
+  householdBillsNone: "_No bill reminders yet._",
+  householdBillsLine: "• {label} — day {day} · {assignee}",
+  householdBillsPrompt: "Add a reminder or go back:",
+  householdBillAddAction: "Add bill",
+  householdBillEnterLabel: "What bill should we remind about?\n\nE.g. *Light*, *DSTV*, *Data*.",
+  householdBillEnterDueDay: "Which day of the month should we remind? (1–28)",
+  householdBillInvalidDueDay: "Enter a day from *1* to *28*.",
+  householdBillAssignPrompt: "Who should get the reminder?",
+  householdBillAssignMe: "Remind me",
+  householdBillAssignMeDesc: "I'll get the nudge",
+  householdBillAssignThem: "Remind this person",
+  householdBillCreated:
+    "Reminder set ✅\n\n*{label}* — day {day}\nResponsible: *{assignee}*",
+  householdBillCreateFailed: "Couldn't save that bill reminder. Try again.",
+  householdBillAssignedToYou:
+    "🏠 You're responsible for *{label}* in *{family}* — we'll remind you around day {day}.",
+  householdBillDueReminder:
+    "⏰ *{label}* is due for *{family}*.\n\nYou're the one assigned — fund it before it becomes a fight.",
+  householdBillDuePrompt: "Pay now or open the family menu:",
   householdNotMember: "You're not in a family budget group.",
   householdAlreadyMember: "You're already in a family budget group.",
   householdInvalidCode: "That invite code isn't valid. Check and try again.",
@@ -1463,6 +1540,8 @@ const en: Catalog = {
   householdLedgerFooter: "Tip: forward any WhatsApp message with an amount to log it.",
   householdPartnerNotified:
     "🏠 *{payer}* logged *{amount}* for *{category}* on your household ledger.",
+  householdPartnerPaid:
+    "🏠 *{payer}* paid *{amount}* for *{category}* — logged on your household ledger.",
   householdLedgerAction: "View shared ledger",
   householdLedgerActionDesc: "See recent household expenses",
 };
@@ -1885,6 +1964,8 @@ const pcm: Catalog = {
     "You never join family group. Go *Plan* menu create or join one first.",
   householdPartnerNotified:
     "🏠 *{payer}* just log *{amount}* for *{category}* for una ledger.",
+  householdPartnerPaid:
+    "🏠 *{payer}* just pay *{amount}* for *{category}* — e dey for una ledger.",
   householdLedgerEmpty:
     "No expense dey yet. Forward any WhatsApp message with amount here, or type `log ₦X for Y`.",
 };

@@ -1131,6 +1131,34 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
         await household.handleHouseholdJoin(phone, user, session.id, msg);
         break;
       }
+      case ConversationState.HOUSEHOLD_CONTRIBUTE_AMOUNT: {
+        const household = await import("./household-budget-router.js");
+        await household.handleContributeAmount(phone, user, session.id, msg);
+        break;
+      }
+      case ConversationState.HOUSEHOLD_BILL_LABEL: {
+        const bills = await import("./household-bills-router.js");
+        await bills.handleBillLabel(phone, user, session.id, msg, context);
+        break;
+      }
+      case ConversationState.HOUSEHOLD_BILL_DUE_DAY: {
+        const bills = await import("./household-bills-router.js");
+        await bills.handleBillDueDay(phone, user, session.id, msg, context);
+        break;
+      }
+      case ConversationState.HOUSEHOLD_BILL_ASSIGN: {
+        const bills = await import("./household-bills-router.js");
+        const pick = getInput(msg);
+        if (pick.startsWith(MENU_ACTIONS.HOUSEHOLD_BILL_ASSIGN_PREFIX)) {
+          await bills.handleBillAssignPick(phone, user, session.id, pick);
+        } else if (pick === MENU_ACTIONS.CANCEL || pick === MENU_ACTIONS.BACK_TO_MENU) {
+          await resetSession(session.id);
+          await sendMainMenu(phone, user);
+        } else {
+          await bills.handleBillDueDay(phone, user, session.id, msg, context);
+        }
+        break;
+      }
       case ConversationState.HOUSEHOLD_EXPENSE_REVIEW:
       case ConversationState.HOUSEHOLD_EXPENSE_EDIT_AMOUNT:
       case ConversationState.HOUSEHOLD_EXPENSE_EDIT_CATEGORY: {

@@ -25,21 +25,21 @@ export async function linkCompletedTxnToHouseholdLedger(params: {
   reference: string;
   amountKobo: number;
   category: string;
-}): Promise<void> {
+}): Promise<string | null> {
   const membership = await prisma.householdMember.findUnique({
     where: { userId: params.userId },
     select: { householdId: true },
   });
-  if (!membership) return;
+  if (!membership) return null;
 
   const sourceMsgId = `txn:${params.transactionId}`;
   const existing = await prisma.householdExpense.findFirst({
     where: { sourceMsgId },
     select: { id: true },
   });
-  if (existing) return;
+  if (existing) return existing.id;
 
-  await prisma.householdExpense.create({
+  const expense = await prisma.householdExpense.create({
     data: {
       householdId: membership.householdId,
       payerId: params.userId,
@@ -54,6 +54,18 @@ export async function linkCompletedTxnToHouseholdLedger(params: {
       sourceText: `iwulo ${params.category} ${params.reference}`,
     },
   });
+
+  try {
+    const payer = await prisma.user.findUnique({ where: { id: params.userId } });
+    if (payer) {
+      const { notifyHouseholdPartners } = await import("../bot/household-expense-router.js");
+      await notifyHouseholdPartners(payer, expense.id, { verb: "paid" });
+    }
+  } catch (err) {
+    console.warn("TXN_LINKED partner notify failed:", err);
+  }
+
+  return expense.id;
 }
 
 export async function createExpenseDraft(

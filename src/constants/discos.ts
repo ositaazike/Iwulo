@@ -146,6 +146,10 @@ export interface SessionContext {
   budgetCoachTweakEnvelope?: "needs" | "wants" | "savings";
   /** True when BUDGET_HOUSEHOLD_NAME is a rename, not create */
   householdRename?: boolean;
+  /** Pending household bill draft fields while setting reminders. */
+  householdBillLabel?: string;
+  householdBillDueDay?: number;
+  householdBillId?: string;
   /** ID of the HouseholdExpense draft currently being reviewed/edited. */
   householdExpenseId?: string;
   /** True when the review card is expecting an amount entry from the user. */

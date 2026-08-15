@@ -12,9 +12,10 @@ export interface MerchantPosProfile {
   user: User;
   payUrl: string;
   cardUrl: string;
-  bankName: string;
-  accountNumber: string;
+  bankName?: string;
+  accountNumber?: string;
   accountName: string;
+  contactlessOnly: boolean;
 }
 
 function merchantDisplayName(user: User): string {
@@ -34,7 +35,7 @@ function generatePosCode(): string {
   return code;
 }
 
-async function ensureMerchantPosCode(user: User): Promise<User> {
+export async function ensureMerchantPosCode(user: User): Promise<User> {
   if (user.merchantPosCode) return user;
 
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -60,24 +61,35 @@ export async function ensureMerchantPos(
     throw new Error("KYC_REQUIRED");
   }
 
-  let current = user;
-  if (!current.dvaAccountNumber) {
-    current = await assignWalletFundingAccount(phone, current, bvn);
-  }
-  current = await ensureMerchantPosCode(current);
+  let current = await ensureMerchantPosCode(user);
 
-  if (!current.merchantPosCode || !current.dvaAccountNumber || !current.dvaBankName) {
+  if (!current.dvaAccountNumber) {
+    try {
+      current = await assignWalletFundingAccount(phone, current, bvn);
+    } catch (err) {
+      console.warn(
+        "DVA optional for POS — contactless QR still works:",
+        err instanceof Error ? err.message : err
+      );
+      current = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    }
+  }
+
+  if (!current.merchantPosCode) {
     throw new Error("POS_SETUP_INCOMPLETE");
   }
 
+  const hasBank = Boolean(current.dvaAccountNumber && current.dvaBankName);
   const code = current.merchantPosCode;
+
   return {
     user: current,
     payUrl: merchantPosPayUrl(code),
     cardUrl: merchantPosCardUrl(code),
-    bankName: current.dvaBankName,
-    accountNumber: current.dvaAccountNumber,
+    bankName: current.dvaBankName ?? undefined,
+    accountNumber: current.dvaAccountNumber ?? undefined,
     accountName: merchantDisplayName(current),
+    contactlessOnly: !hasBank,
   };
 }
 
@@ -109,16 +121,22 @@ export async function generatePosCardPng(profile: MerchantPosProfile): Promise<B
   const textHeight = 200;
   const cardHeight = qrSize + textHeight + 48;
 
+  const bankBlock = profile.contactlessOnly
+    ? `<text x="50%" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#64748b">Contactless payments only</text>
+  <text x="50%" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">${escapeSvg(profile.accountName)}</text>
+  <text x="50%" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#03c678">Customers scan · pay with card/USSD</text>`
+    : `<text x="50%" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#0d1117">${escapeSvg(profile.bankName!)}</text>
+  <text x="50%" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#041528">${escapeSvg(profile.accountNumber!)}</text>
+  <text x="50%" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">${escapeSvg(profile.accountName)}</text>
+  <text x="50%" y="198" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Or transfer to account above</text>`;
+
   const svg = `
 <svg width="${cardWidth}" height="${textHeight}" xmlns="http://www.w3.org/2000/svg">
   <rect width="100%" height="100%" fill="#ffffff"/>
   <text x="50%" y="36" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#096cf2">iwulo POS</text>
   <text x="50%" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#64748b">Scan to pay contactlessly</text>
   <text x="50%" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#03c678">Card · USSD · bank — no ATM</text>
-  <text x="50%" y="124" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#0d1117">${escapeSvg(profile.bankName)}</text>
-  <text x="50%" y="152" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#041528">${escapeSvg(profile.accountNumber)}</text>
-  <text x="50%" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#334155">${escapeSvg(profile.accountName)}</text>
-  <text x="50%" y="198" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">Or transfer to account above</text>
+  ${bankBlock}
 </svg>`;
 
   const textBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
@@ -140,16 +158,18 @@ export async function generatePosCardPng(profile: MerchantPosProfile): Promise<B
 }
 
 export async function getPosCardPngForUser(user: User): Promise<Buffer> {
-  if (!user.merchantPosCode || !user.dvaAccountNumber || !user.dvaBankName) {
+  if (!user.merchantPosCode) {
     throw new Error("POS_NOT_READY");
   }
+  const hasBank = Boolean(user.dvaAccountNumber && user.dvaBankName);
   const profile: MerchantPosProfile = {
     user,
     payUrl: merchantPosPayUrl(user.merchantPosCode),
     cardUrl: merchantPosCardUrl(user.merchantPosCode),
-    bankName: user.dvaBankName,
-    accountNumber: user.dvaAccountNumber,
+    bankName: user.dvaBankName ?? undefined,
+    accountNumber: user.dvaAccountNumber ?? undefined,
     accountName: merchantDisplayName(user),
+    contactlessOnly: !hasBank,
   };
   return generatePosCardPng(profile);
 }

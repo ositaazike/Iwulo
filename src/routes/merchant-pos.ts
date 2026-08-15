@@ -22,13 +22,15 @@ function merchantDisplayName(user: User): string {
 
 function profileFromUser(user: User): MerchantPosProfile {
   const code = user.merchantPosCode!;
+  const hasBank = Boolean(user.dvaAccountNumber && user.dvaBankName);
   return {
     user,
     payUrl: merchantPosPayUrl(code),
     cardUrl: merchantPosCardUrl(code),
-    bankName: user.dvaBankName!,
-    accountNumber: user.dvaAccountNumber!,
+    bankName: user.dvaBankName ?? undefined,
+    accountNumber: user.dvaAccountNumber ?? undefined,
     accountName: merchantDisplayName(user),
+    contactlessOnly: !hasBank,
   };
 }
 
@@ -42,13 +44,21 @@ function escapeHtml(text: string): string {
 
 function payerPageHtml(profile: MerchantPosProfile, error?: string): string {
   const name = escapeHtml(profile.accountName);
-  const bank = escapeHtml(profile.bankName);
-  const account = escapeHtml(profile.accountNumber);
   const action = escapeHtml(profile.payUrl);
   const minNaira = formatNaira(COLLECTION_MIN_KOBO);
   const errorBlock = error
     ? `<p class="error">${escapeHtml(error)}</p>`
     : "";
+
+  const fallbackBlock = profile.contactlessOnly
+    ? `<p class="hint">Minimum contactless payment: ${minNaira}</p>`
+    : `<div class="fallback">
+      <h2>Or transfer manually</h2>
+      <div class="bank">${escapeHtml(profile.bankName!)}</div>
+      <div class="account">${escapeHtml(profile.accountNumber!)}</div>
+      <div class="name">${name}</div>
+      <p class="hint">Minimum contactless payment: ${minNaira}</p>
+    </div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -83,13 +93,7 @@ function payerPageHtml(profile: MerchantPosProfile, error?: string): string {
       <input id="amount" name="amount" type="number" min="100" step="1" placeholder="e.g. 5000" required autofocus />
       <button type="submit">Scan &amp; pay contactlessly</button>
     </form>
-    <div class="fallback">
-      <h2>Or transfer manually</h2>
-      <div class="bank">${bank}</div>
-      <div class="account">${account}</div>
-      <div class="name">${name}</div>
-      <p class="hint">Minimum contactless payment: ${minNaira}</p>
-    </div>
+    ${fallbackBlock}
   </div>
 </body>
 </html>`;
@@ -99,7 +103,7 @@ function payerPageHtml(profile: MerchantPosProfile, error?: string): string {
 export async function registerMerchantPosRoutes(app: FastifyInstance): Promise<void> {
   app.get<{ Params: { code: string } }>("/pay/pos/:code", async (request, reply) => {
     const user = await findMerchantByPosCode(request.params.code);
-    if (!user?.dvaAccountNumber || !user.dvaBankName || !user.merchantPosCode) {
+    if (!user?.merchantPosCode) {
       return reply.status(404).send("Not found");
     }
     return reply.type("text/html; charset=utf-8").send(payerPageHtml(profileFromUser(user)));
@@ -109,7 +113,7 @@ export async function registerMerchantPosRoutes(app: FastifyInstance): Promise<v
     "/pay/pos/:code/pay",
     async (request, reply) => {
       const user = await findMerchantByPosCode(request.params.code);
-      if (!user?.dvaAccountNumber || !user.dvaBankName || !user.merchantPosCode) {
+      if (!user?.merchantPosCode) {
         return reply.status(404).send("Not found");
       }
 
@@ -144,7 +148,9 @@ export async function registerMerchantPosRoutes(app: FastifyInstance): Promise<v
           .send(
             payerPageHtml(
               profile,
-              "Could not start contactless payment. Try again or use bank transfer below."
+              profile.contactlessOnly
+                ? "Could not start contactless payment. Try again in a moment."
+                : "Could not start contactless payment. Try again or use bank transfer below."
             )
           );
       }
@@ -155,7 +161,7 @@ export async function registerMerchantPosRoutes(app: FastifyInstance): Promise<v
     "/pay/pos/:code/card.png",
     async (request, reply) => {
       const user = await findMerchantByPosCode(request.params.code);
-      if (!user?.dvaAccountNumber || !user.dvaBankName || !user.merchantPosCode) {
+      if (!user?.merchantPosCode) {
         return reply.status(404).send("Not found");
       }
       const png = await generatePosCardPng(profileFromUser(user));

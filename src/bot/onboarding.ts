@@ -8,15 +8,79 @@ import { sendButtons, sendList, sendText } from "../services/whatsapp.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
 import { stepHeader, withTrustFooter } from "./progress-ui.js";
 import { MENU_ACTIONS } from "./states.js";
-import { isBusinessAccount, setUserAccountType } from "../services/account-type.js";
+import { isBusinessAccount } from "../services/account-type.js";
+import {
+  provisionBusinessAccount,
+  provisionBusinessAccountIfNeeded,
+  type BusinessProvisionResult,
+} from "../services/business-provisioning.js";
+import { isValidBvn } from "../services/kyc.js";
 
 export { needsOnboarding, completeOnboarding } from "./onboarding-store.js";
 
 const ONBOARDING_STEPS = 2;
 
+function merchantDisplayName(user: User): string {
+  const parts = [user.kycFirstName, user.kycLastName].filter(Boolean);
+  if (parts.length) return parts.join(" ");
+  if (user.displayName?.trim()) return user.displayName.trim();
+  if (user.kycMaskedName?.trim()) return user.kycMaskedName.trim();
+  return "iwulo Merchant";
+}
+
+export async function notifyBusinessProvisionResult(
+  phone: string,
+  user: User,
+  result: BusinessProvisionResult
+): Promise<User> {
+  const lang = getUserLanguage(user);
+
+  if (result.status === "ready") {
+    await sendText(
+      phone,
+      t(lang, "businessAccountReadyWithBank", {
+        bank: result.bankName,
+        account: result.accountNumber,
+        name: merchantDisplayName(result.user),
+      })
+    );
+    return result.user;
+  }
+
+  if (result.status === "needs_kyc") {
+    await sendText(phone, t(lang, "businessAccountNeedsKyc"));
+    await sendButtons(phone, t(lang, "navigationPrompt"), [
+      { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
+      { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+    ]);
+    return result.user;
+  }
+
+  if (result.status === "needs_bvn") {
+    const session = await getSession(result.user.id);
+    await updateSession(session.id, {
+      state: ConversationState.IDLE,
+      context: { awaitingBusinessBvn: true },
+    });
+    await sendText(phone, t(lang, "kycEnterBvn"));
+    return result.user;
+  }
+
+  await sendText(phone, t(lang, "businessAccountContactlessOnly"));
+  return result.user;
+}
+
 async function finishOnboarding(phone: string, user: User, sessionId: string): Promise<User> {
-  const updated = await completeOnboarding(user.id);
+  let updated = await completeOnboarding(user.id);
   await resetSession(sessionId);
+
+  if (isBusinessAccount(updated)) {
+    const result = await provisionBusinessAccountIfNeeded(phone, updated);
+    if (result) {
+      updated = await notifyBusinessProvisionResult(phone, updated, result);
+    }
+  }
+
   const { sendMainMenuToUser } = await import("./menu.js");
   await sendMainMenuToUser(phone, updated);
   return updated;
@@ -143,19 +207,69 @@ export async function promptOpenBusinessAccount(phone: string, user: User): Prom
 export async function activateBusinessAccount(phone: string, user: User): Promise<User> {
   const lang = getUserLanguage(user);
 
-  if (isBusinessAccount(user)) {
+  if (isBusinessAccount(user) && user.dvaAccountNumber) {
     await sendText(phone, t(lang, "businessAccountAlreadyOpen"));
     return user;
   }
 
-  const updated = await setUserAccountType(user.id, AccountType.BUSINESS);
-  await sendText(phone, t(lang, "businessAccountOpened"));
-  const { sendMainMenuToUser } = await import("./menu.js");
-  await sendMainMenuToUser(phone, updated);
+  const result = await provisionBusinessAccount(phone, user);
+  const updated = await notifyBusinessProvisionResult(phone, user, result);
+
+  if (result.status === "ready" || result.status === "contactless_only") {
+    const { sendMainMenuToUser } = await import("./menu.js");
+    await sendMainMenuToUser(phone, updated);
+  }
+
   return updated;
 }
 
-export async function tryHandleBusinessAccountAction(phone: string, user: User, input: string): Promise<boolean> {
+async function tryHandleBusinessBvn(
+  phone: string,
+  user: User,
+  sessionId: string,
+  input: string
+): Promise<boolean> {
+  const session = await getSession(user.id);
+  const context = getContext(session);
+  if (!context.awaitingBusinessBvn) return false;
+
+  const lang = getUserLanguage(user);
+  const bvn = input.replace(/\D/g, "");
+
+  if (input === MENU_ACTIONS.CANCEL || input === MENU_ACTIONS.BACK_TO_MENU) {
+    await resetSession(sessionId);
+    const { sendMainMenuToUser } = await import("./menu.js");
+    await sendMainMenuToUser(phone, user);
+    return true;
+  }
+
+  if (!isValidBvn(bvn)) {
+    await sendText(phone, t(lang, "kycInvalidBvn"));
+    return true;
+  }
+
+  await updateSession(sessionId, {
+    state: ConversationState.IDLE,
+    context: { ...context, awaitingBusinessBvn: undefined },
+  });
+
+  const result = await provisionBusinessAccount(phone, user, bvn);
+  const updated = await notifyBusinessProvisionResult(phone, user, result);
+  const { sendMainMenuToUser } = await import("./menu.js");
+  await sendMainMenuToUser(phone, updated);
+  return true;
+}
+
+export async function tryHandleBusinessAccountAction(
+  phone: string,
+  user: User,
+  input: string,
+  sessionId?: string
+): Promise<boolean> {
+  if (sessionId && (await tryHandleBusinessBvn(phone, user, sessionId, input))) {
+    return true;
+  }
+
   if (input === MENU_ACTIONS.OPEN_BUSINESS_ACCOUNT) {
     await promptOpenBusinessAccount(phone, user);
     return true;
@@ -167,4 +281,14 @@ export async function tryHandleBusinessAccountAction(phone: string, user: User, 
   }
 
   return false;
+}
+
+/** After login-page signup message sets business type on an onboarded user. */
+export async function provisionBusinessAfterSignup(
+  phone: string,
+  user: User
+): Promise<User> {
+  const result = await provisionBusinessAccountIfNeeded(phone, user);
+  if (!result) return user;
+  return notifyBusinessProvisionResult(phone, user, result);
 }

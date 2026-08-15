@@ -24,6 +24,8 @@ export class HouseholdError extends Error {
       | "NOT_ADMIN"
       | "ADMIN_CANNOT_LEAVE"
       | "NAME_REQUIRED"
+      | "NO_TRANSFER_TARGET"
+      | "AMOUNT_INVALID"
   ) {
     super(message);
     this.name = "HouseholdError";
@@ -219,8 +221,53 @@ export async function leaveHousehold(userId: string) {
     });
     if (remaining === 0) {
       await tx.householdMonthlyBudget.deleteMany({ where: { householdId: membership.householdId } });
+      await tx.householdContribution.deleteMany({ where: { householdId: membership.householdId } });
+      await tx.householdBill.deleteMany({ where: { householdId: membership.householdId } });
+      await tx.householdExpense.deleteMany({ where: { householdId: membership.householdId } });
       await tx.household.delete({ where: { id: membership.householdId } });
     }
+  });
+}
+
+/**
+ * Promote another member to ADMIN and demote the current admin.
+ * Caller must be the current ADMIN.
+ */
+export async function transferHouseholdAdmin(adminUserId: string, toUserId: string) {
+  if (adminUserId === toUserId) {
+    throw new HouseholdError("Pick another member", "NO_TRANSFER_TARGET");
+  }
+
+  const membership = await prisma.householdMember.findUnique({
+    where: { userId: adminUserId },
+    include: { household: { include: { members: true } } },
+  });
+  if (!membership) {
+    throw new HouseholdError("Not in a household", "NOT_IN_HOUSEHOLD");
+  }
+  if (membership.role !== HouseholdRole.ADMIN) {
+    throw new HouseholdError("Only the admin can transfer ownership", "NOT_ADMIN");
+  }
+
+  const target = membership.household.members.find((m) => m.userId === toUserId);
+  if (!target) {
+    throw new HouseholdError("That person is not in this household", "NO_TRANSFER_TARGET");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.householdMember.update({
+      where: { userId: toUserId },
+      data: { role: HouseholdRole.ADMIN },
+    });
+    await tx.householdMember.update({
+      where: { userId: adminUserId },
+      data: { role: HouseholdRole.MEMBER },
+    });
+  });
+
+  return prisma.householdMember.findUnique({
+    where: { userId: toUserId },
+    include: { user: true, household: true },
   });
 }
 
@@ -231,4 +278,18 @@ export function memberDisplayName(displayName?: string | null, phone?: string): 
 export async function isHouseholdAdmin(userId: string): Promise<boolean> {
   const membership = await prisma.householdMember.findUnique({ where: { userId } });
   return membership?.role === HouseholdRole.ADMIN;
+}
+
+/** True if text looks like an iwulo household invite code. */
+export function looksLikeInviteCode(raw: string): boolean {
+  const code = raw.trim().toUpperCase().replace(/\s+/g, "");
+  return /^[A-HJ-NP-Z2-9]{6}$/.test(code);
+}
+
+export function extractInviteCode(raw: string): string | null {
+  const trimmed = raw.trim();
+  const joinMatch = trimmed.match(/^join\s+([A-HJ-NP-Z2-9]{4,10})$/i);
+  if (joinMatch?.[1]) return joinMatch[1].toUpperCase();
+  if (looksLikeInviteCode(trimmed)) return trimmed.toUpperCase();
+  return null;
 }

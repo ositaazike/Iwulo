@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ConversationState } from "@prisma/client";
 import { env } from "../config/env.js";
 import { DISCOS, getDiscoById, type SessionContext } from "../constants/discos.js";
-import { extractHouseholdNameFromUtterance } from "./household.js";
+import { extractHouseholdNameFromUtterance, extractInviteCode } from "./household.js";
 
 export const AI_INTENTS = [
   "buy_electricity",
@@ -21,6 +21,7 @@ export const AI_INTENTS = [
   "view_ledger",
   "rename_household",
   "create_household",
+  "join_household",
   "unknown",
 ] as const;
 
@@ -117,13 +118,14 @@ function buildSystemPrompt(state: ConversationState, context: SessionContext): s
 Current conversation state: ${state}
 ${contextSummary ? `Known context: ${contextSummary}` : "No prior context."}
 
-Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, view_budget, start_budget_coach, view_spending, log_expense, view_ledger, rename_household, create_household, unknown.
+Supported intents: buy_electricity, fund_wallet, collect_payment, sell_crypto, check_balance, history, help, cancel, confirm, view_budget, start_budget_coach, view_spending, log_expense, view_ledger, rename_household, create_household, join_household, unknown.
 
 DISCO ids (use exactly these): ${discoList}
 
-Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto. "budget", "how am I doing", "my plan" = view_budget. "set budget", "budget coach", "help me budget" = start_budget_coach. "spending", "where did my money go", "money picture" = view_spending. "log expense", "I spent", "paid for" = log_expense. "ledger", "family expenses", "household spend" = view_ledger. "rename family", "call it Azike Family", "change household name to X" = rename_household (put X in householdName). "create a family", "start a household" = create_household.
+Nigerian slang: "light", "NEPA", "token", "recharge" = buy_electricity. "Prepaid" = token meter. "Postpaid" = bill meter. "invoice", "collect", "receive payment", "QR" = collect_payment. "sell usdt", "sell crypto", "crypto to naira" = sell_crypto. "budget", "how am I doing", "my plan" = view_budget. "set budget", "budget coach", "help me budget" = start_budget_coach. "spending", "where did my money go", "money picture" = view_spending. "log expense", "I spent", "paid for" = log_expense. "ledger", "family expenses", "household spend" = view_ledger. "rename family", "call it Azike Family", "change household name to X" = rename_household (put X in householdName). "create a family", "start a household" = create_household. "join family", "join CODE", bare 6-char invite code = join_household.
 
 When intent is rename_household or create_household, always fill householdName if the user gave one.
+When intent is join_household, put the invite code in householdName.
 
 Rules:
 - Never invent meter numbers. Only extract numbers explicitly in the message.
@@ -244,6 +246,16 @@ export function ruleBasedInterpret(
   ) {
     const householdName = extractHouseholdNameFromUtterance(text) ?? undefined;
     return { intent: "create_household", householdName, confidence: 0.85 };
+  }
+  {
+    const code = extractInviteCode(text);
+    if (code || /\bjoin\b.*\b(family|household|group)\b/i.test(lower)) {
+      return {
+        intent: "join_household",
+        householdName: code ?? undefined,
+        confidence: code ? 0.95 : 0.8,
+      };
+    }
   }
 
   const meterMatch = text.match(/\b(\d{10,15})\b/);

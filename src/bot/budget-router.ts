@@ -618,13 +618,37 @@ export async function handleBudgetMenu(
   }
 
   if (
+    input === MENU_ACTIONS.HOUSEHOLD_BILL_ADD ||
+    input === MENU_ACTIONS.HOUSEHOLD_BILL_LIST
+  ) {
+    const bills = await import("./household-bills-router.js");
+    if (await bills.tryHandleBillMenuAction(phone, user, sessionId, input)) return;
+  }
+
+  if (input.startsWith(MENU_ACTIONS.HOUSEHOLD_TRANSFER_PREFIX)) {
+    const household = await import("./household-budget-router.js");
+    await household.handleAdminTransferPick(phone, user, sessionId, input);
+    return;
+  }
+
+  if (input.startsWith(MENU_ACTIONS.HOUSEHOLD_BILL_ASSIGN_PREFIX)) {
+    const bills = await import("./household-bills-router.js");
+    await bills.handleBillAssignPick(phone, user, sessionId, input);
+    return;
+  }
+
+  if (
     input === MENU_ACTIONS.BUDGET_FAMILY_MENU ||
     input === MENU_ACTIONS.BUDGET_FAMILY_CREATE ||
     input === MENU_ACTIONS.BUDGET_FAMILY_JOIN ||
     input === MENU_ACTIONS.BUDGET_FAMILY_VIEW ||
     input === MENU_ACTIONS.BUDGET_FAMILY_INVITE ||
     input === MENU_ACTIONS.BUDGET_FAMILY_SET ||
-    input === MENU_ACTIONS.BUDGET_FAMILY_LEAVE
+    input === MENU_ACTIONS.BUDGET_FAMILY_LEAVE ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_RENAME ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_BILLS ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_TRANSFER
   ) {
     const household = await import("./household-budget-router.js");
     await household.handleHouseholdBudgetAction(phone, user, sessionId, input);

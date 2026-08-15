@@ -16,6 +16,7 @@ import { registerSupermarketPickupRoutes } from "./routes/supermarket-pickup.js"
 import { startNavigationIdleChecker } from "./bot/navigation-idle.js";
 import { startProactiveNudgeChecker } from "./jobs/proactive-nudges.js";
 import { startBudgetReminderChecker } from "./jobs/budget-reminders.js";
+import { startHouseholdBillReminderChecker } from "./jobs/household-bill-reminders.js";
 
 async function seedSupermarketCatalogIfNeeded() {
   if (!isSupermarketEnabled()) return;
@@ -63,11 +64,13 @@ async function start() {
   const stopNavigationChecker = startNavigationIdleChecker();
   const stopProactiveNudgeChecker = startProactiveNudgeChecker();
   const stopBudgetReminderChecker = startBudgetReminderChecker();
+  const stopHouseholdBillReminderChecker = startHouseholdBillReminderChecker();
 
   const shutdown = async () => {
     clearInterval(stopNavigationChecker);
     clearInterval(stopProactiveNudgeChecker);
     clearInterval(stopBudgetReminderChecker);
+    clearInterval(stopHouseholdBillReminderChecker);
     await app.close();
     await disconnectDb();
     process.exit(0);

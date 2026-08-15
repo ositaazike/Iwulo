@@ -258,7 +258,11 @@ export async function tryAiNavigation(
               code: created.inviteCode,
             })
           );
-          await household.sendHouseholdBudgetMenu(phone, user);
+          const { sendHouseholdInviteShare } = await import("../services/household-invite.js");
+          await sendHouseholdInviteShare(phone, lang, {
+            familyName: created.name,
+            inviteCode: created.inviteCode,
+          });
         } catch (err) {
           if (err instanceof HouseholdError && err.code === "ALREADY_IN_HOUSEHOLD") {
             await household.applyHouseholdRename(
@@ -282,6 +286,26 @@ export async function tryAiNavigation(
           user,
           session.id,
           MENU_ACTIONS.BUDGET_FAMILY_CREATE
+        );
+      }
+      return true;
+    }
+
+    case "join_household": {
+      const household = await import("./household-budget-router.js");
+      if (ai.householdName) {
+        await household.handleHouseholdJoin(phone, user, session.id, {
+          id: "ai-join",
+          from: phone,
+          type: "text",
+          text: `join ${ai.householdName}`,
+        });
+      } else {
+        await household.handleHouseholdBudgetAction(
+          phone,
+          user,
+          session.id,
+          MENU_ACTIONS.BUDGET_FAMILY_JOIN
         );
       }
       return true;

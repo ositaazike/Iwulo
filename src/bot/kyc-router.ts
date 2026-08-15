@@ -2,6 +2,8 @@ import { ConversationState, KycStatus, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
 import { getWalletLimitKobo, kycStatusLabel } from "../constants/kyc.js";
 import { resetSession, updateSession } from "../db/session.js";
+import { isBusinessAccount } from "../services/account-type.js";
+import { provisionBusinessAccount } from "../services/business-provisioning.js";
 import { listNigerianBanks } from "../services/paystack.js";
 import {
   dobMatches,
@@ -373,7 +375,7 @@ export async function handleKycEnterAccount(
       return;
     }
 
-    const updated = await markBankVerified(user.id, {
+    let updated = await markBankVerified(user.id, {
       bvn: context.kycBvn,
       firstName: context.kycFirstName,
       lastName: context.kycLastName,
@@ -392,6 +394,13 @@ export async function handleKycEnterAccount(
         status: kycStatusLabel(updated.kycStatus),
       })
     );
+
+    if (isBusinessAccount(updated) && !updated.dvaAccountNumber) {
+      const { notifyBusinessProvisionResult } = await import("./onboarding.js");
+      const result = await provisionBusinessAccount(phone, updated, context.kycBvn);
+      updated = await notifyBusinessProvisionResult(phone, updated, result);
+    }
+
     const router = await import("./router.js");
     await router.sendMainMenuToUser(phone, updated);
   } catch (err) {

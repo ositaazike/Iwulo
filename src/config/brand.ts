@@ -1,8 +1,21 @@
-/** Product display name (lowercase by brand guideline). */
-export const BRAND_NAME = "iwulo";
+/**
+ * Product naming + email helpers, plus visual brand tokens.
+ */
+export {
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  BRAND_DOMAIN,
+  BRAND_EMAIL_DOMAIN,
+  colors,
+  gradients,
+  typography,
+  logo,
+  naming,
+  voice,
+  photography,
+} from "./brand-tokens.js";
 
-/** Email domain for Paystack synthetic addresses and wallet identity. */
-export const BRAND_EMAIL_DOMAIN = "iwulo.app";
+import { BRAND_EMAIL_DOMAIN } from "./brand-tokens.js";
 
 export function brandEmail(localPart: string): string {
   return `${localPart}@${BRAND_EMAIL_DOMAIN}`;

@@ -70,6 +70,10 @@ enum ConversationState {
   HOUSEHOLD_EXPENSE_REVIEW
   HOUSEHOLD_EXPENSE_EDIT_AMOUNT
   HOUSEHOLD_EXPENSE_EDIT_CATEGORY
+  HOUSEHOLD_CONTRIBUTE_AMOUNT
+  HOUSEHOLD_BILL_LABEL
+  HOUSEHOLD_BILL_DUE_DAY
+  HOUSEHOLD_BILL_ASSIGN
 }
 
 enum BudgetTier {
@@ -187,6 +191,8 @@ model User {
   householdMember      HouseholdMember?
   createdHouseholds    Household[]           @relation("HouseholdCreator")
   householdExpenses    HouseholdExpense[]    @relation("HouseholdExpensePayer")
+  householdContributions HouseholdContribution[] @relation("HouseholdContributor")
+  assignedHouseholdBills HouseholdBill[]     @relation("HouseholdBillAssignee")
 }
 
 model MonthlyBudget {
@@ -224,6 +230,8 @@ model Household {
   members        HouseholdMember[]
   monthlyBudgets HouseholdMonthlyBudget[]
   expenses       HouseholdExpense[]
+  contributions  HouseholdContribution[]
+  bills          HouseholdBill[]
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
 
@@ -290,6 +298,46 @@ model HouseholdExpense {
   @@index([householdId, occurredAt])
   @@index([payerId])
   @@index([status])
+}
+
+/** Per-member income contribution toward the shared household plan. */
+model HouseholdContribution {
+  id            String     @id @default(cuid())
+  householdId   String
+  household     Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  contributorId String
+  contributor   User       @relation("HouseholdContributor", fields: [contributorId], references: [id], onDelete: Cascade)
+  amountKobo    Int
+  year          Int
+  month         Int
+  note          String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([householdId, year, month])
+  @@index([contributorId])
+}
+
+/** Recurring household bill with an optional responsible member + due day. */
+model HouseholdBill {
+  id             String    @id @default(cuid())
+  householdId    String
+  household      Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  label          String
+  category       String    @default("electricity")
+  assigneeId     String?
+  assignee       User?     @relation("HouseholdBillAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  /** Day of month 1–28 when reminder should fire. */
+  dueDay         Int
+  active         Boolean   @default(true)
+  lastRemindedAt DateTime?
+  createdById    String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([householdId, active])
+  @@index([assigneeId])
+  @@index([dueDay])
 }
 
 model ConversationSession {

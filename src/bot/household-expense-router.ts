@@ -314,7 +314,8 @@ export async function handleHouseholdExpenseState(
  */
 export async function notifyHouseholdPartners(
   payer: User,
-  expenseId: string
+  expenseId: string,
+  opts?: { verb?: "logged" | "paid" }
 ): Promise<void> {
   const expense = await getExpenseWithHousehold(expenseId);
   if (!expense) return;
@@ -322,6 +323,8 @@ export async function notifyHouseholdPartners(
   const payerName = payerLabel(payer);
   const payerNameForBody =
     payerName === "you" ? "Your partner" : payerName;
+  const key =
+    opts?.verb === "paid" ? "householdPartnerPaid" : "householdPartnerNotified";
 
   for (const member of expense.household.members) {
     if (member.userId === payer.id) continue;
@@ -329,7 +332,7 @@ export async function notifyHouseholdPartners(
     try {
       await sendText(
         member.user.phone,
-        t(memberLang, "householdPartnerNotified", {
+        t(memberLang, key, {
           payer: payerNameForBody,
           amount: formatNaira(expense.amountKobo),
           category: expense.category,

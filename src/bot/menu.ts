@@ -7,6 +7,7 @@ import { formatNaira } from "../utils/helpers.js";
 import { MENU_ACTIONS } from "./states.js";
 import { assistantHeader } from "./card-ui.js";
 import { isBusinessAccount } from "../services/account-type.js";
+import { isAirtimeBuyEnabled } from "../constants/airtime-buy.js";
 import {
   isCryptoOfframpEnabled,
   isFlightsEnabled,
@@ -56,6 +57,8 @@ const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
   [MENU_ACTIONS.VERIFY_ACCOUNT]: "verifyAccount",
   [MENU_ACTIONS.HELP]: "help",
   [MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER]: "householdLedgerAction",
+  [MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE]: "householdContributeAction",
+  [MENU_ACTIONS.BUDGET_FAMILY_MENU]: "householdSection",
 };
 
 async function ackMenuChoice(phone: string, lang: Language, input: string) {
@@ -95,13 +98,15 @@ function billPayRows(lang: Language): WhatsAppListRow[] {
 }
 
 function morePayRows(lang: Language, user: User): WhatsAppListRow[] {
-  const rows: WhatsAppListRow[] = [
-    {
+  const rows: WhatsAppListRow[] = [];
+
+  if (isAirtimeBuyEnabled()) {
+    rows.push({
       id: MENU_ACTIONS.SELL_AIRTIME,
       title: t(lang, "sellAirtime"),
       description: t(lang, "menuDescSell"),
-    },
-  ];
+    });
+  }
 
   // Collect stays for existing merchants only — no business-account upsell.
   if (isBusinessAccount(user)) {
@@ -148,13 +153,15 @@ function morePayRows(lang: Language, user: User): WhatsAppListRow[] {
     });
   }
 
-  rows.push({
+  return rows;
+}
+
+function backToMenuRow(lang: Language): WhatsAppListRow {
+  return {
     id: MENU_ACTIONS.BACK_TO_MENU,
     title: t(lang, "backToMenu"),
     description: t(lang, "menuDescMainMenu"),
-  });
-
-  return rows;
+  };
 }
 
 function accountMenuRows(lang: Language): WhatsAppListRow[] {
@@ -188,33 +195,13 @@ function accountMenuRows(lang: Language): WhatsAppListRow[] {
 }
 
 /**
- * Primary menu = Family Finance Assistant.
- * Budget + household sit on the main list; pay & account are secondary.
+ * Primary menu = household-first.
+ * Family → Pay habits → Plan → Account (max 10 WhatsApp list rows).
  */
 export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
 
   await sendList(phone, mainMenuHeader(lang, user), t(lang, "mainMenuPrompt"), [
-    {
-      title: t(lang, "menuSectionBudget"),
-      rows: [
-        {
-          id: MENU_ACTIONS.BUDGET_VIEW,
-          title: t(lang, "budgetViewAction"),
-          description: t(lang, "menuDescBudgetView"),
-        },
-        {
-          id: MENU_ACTIONS.BUDGET_SET,
-          title: t(lang, "budgetSetAction"),
-          description: t(lang, "menuDescBudgetCoach"),
-        },
-        {
-          id: MENU_ACTIONS.BUDGET_PLANNER,
-          title: t(lang, "budgetPlanner"),
-          description: t(lang, "menuDescBudgetMenu"),
-        },
-      ],
-    },
     {
       title: t(lang, "menuSectionFamily"),
       rows: [
@@ -228,20 +215,60 @@ export async function sendMainMenuToUser(phone: string, user: User) {
           title: t(lang, "householdLedgerAction"),
           description: t(lang, "householdLedgerActionDesc"),
         },
+        {
+          id: MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE,
+          title: t(lang, "householdContributeAction"),
+          description: t(lang, "householdContributeDesc"),
+        },
       ],
     },
     {
-      title: t(lang, "menuSectionMore"),
+      title: t(lang, "menuSectionPay"),
       rows: [
         {
-          id: MENU_ACTIONS.HUB_PAY,
-          title: t(lang, "menuHubPay"),
-          description: t(lang, "menuDescHubPay"),
+          id: MENU_ACTIONS.BUY_ELECTRICITY,
+          title: t(lang, "buyElectricityShort"),
+          description: t(lang, "menuDescElectricity"),
         },
         {
-          id: MENU_ACTIONS.HUB_ACCOUNT,
-          title: t(lang, "menuHubAccount"),
-          description: t(lang, "menuDescHubAccount"),
+          id: MENU_ACTIONS.BUY_AIRTIME,
+          title: t(lang, "buyAirtime"),
+          description: t(lang, "menuDescBuyAirtime"),
+        },
+        {
+          id: MENU_ACTIONS.BUY_DATA,
+          title: t(lang, "buyData"),
+          description: t(lang, "menuDescData"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionPlan"),
+      rows: [
+        {
+          id: MENU_ACTIONS.BUDGET_VIEW,
+          title: t(lang, "budgetViewAction"),
+          description: t(lang, "menuDescBudgetView"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_SET,
+          title: t(lang, "budgetSetAction"),
+          description: t(lang, "menuDescBudgetCoach"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionAccount"),
+      rows: [
+        {
+          id: MENU_ACTIONS.FUND_WALLET,
+          title: t(lang, "fundWallet"),
+          description: t(lang, "menuDescFund"),
+        },
+        {
+          id: MENU_ACTIONS.HISTORY,
+          title: t(lang, "history"),
+          description: t(lang, "menuDescHistory"),
         },
       ],
     },
@@ -250,36 +277,22 @@ export async function sendMainMenuToUser(phone: string, user: User) {
 
 export async function sendPayHubMenu(phone: string, user: User) {
   const lang = langOf(user);
-  await sendList(phone, t(lang, "menuHubPayTitle"), t(lang, "getStarted"), [
-    { title: t(lang, "menuSectionBills"), rows: billPayRows(lang) },
-    { title: t(lang, "menuSectionMorePay"), rows: morePayRows(lang, user) },
-  ]);
+  const more = morePayRows(lang, user);
+  const bills = billPayRows(lang);
+  const sections =
+    more.length > 0
+      ? [
+          { title: t(lang, "menuSectionBills"), rows: bills },
+          { title: t(lang, "menuSectionMorePay"), rows: [...more, backToMenuRow(lang)] },
+        ]
+      : [{ title: t(lang, "menuSectionBills"), rows: [...bills, backToMenuRow(lang)] }];
+  await sendList(phone, t(lang, "menuHubPayTitle"), t(lang, "getStarted"), sections);
 }
 
-/** Family money hub — budget + household + ledger (no duplicate “track” hub). */
+/** Family money hub — household first, then budget. */
 export async function sendMoneyHubMenu(phone: string, user: User) {
   const lang = langOf(user);
   await sendList(phone, t(lang, "menuHubMoneyTitle"), t(lang, "getStarted"), [
-    {
-      title: t(lang, "menuSectionBudget"),
-      rows: [
-        {
-          id: MENU_ACTIONS.BUDGET_VIEW,
-          title: t(lang, "budgetViewAction"),
-          description: t(lang, "menuDescBudgetView"),
-        },
-        {
-          id: MENU_ACTIONS.BUDGET_SET,
-          title: t(lang, "budgetSetAction"),
-          description: t(lang, "menuDescBudgetCoach"),
-        },
-        {
-          id: MENU_ACTIONS.BUDGET_PLANNER,
-          title: t(lang, "budgetPlanner"),
-          description: t(lang, "menuDescBudgetMenu"),
-        },
-      ],
-    },
     {
       title: t(lang, "menuSectionFamily"),
       rows: [
@@ -292,6 +305,26 @@ export async function sendMoneyHubMenu(phone: string, user: User) {
           id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
           title: t(lang, "householdLedgerAction"),
           description: t(lang, "householdLedgerActionDesc"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE,
+          title: t(lang, "householdContributeAction"),
+          description: t(lang, "householdContributeDesc"),
+        },
+      ],
+    },
+    {
+      title: t(lang, "menuSectionPlan"),
+      rows: [
+        {
+          id: MENU_ACTIONS.BUDGET_VIEW,
+          title: t(lang, "budgetViewAction"),
+          description: t(lang, "menuDescBudgetView"),
+        },
+        {
+          id: MENU_ACTIONS.BUDGET_SET,
+          title: t(lang, "budgetSetAction"),
+          description: t(lang, "menuDescBudgetCoach"),
         },
         {
           id: MENU_ACTIONS.BACK_TO_MENU,
@@ -398,11 +431,25 @@ export async function routeMenuAction(
     input === MENU_ACTIONS.BUDGET_FAMILY_INVITE ||
     input === MENU_ACTIONS.BUDGET_FAMILY_SET ||
     input === MENU_ACTIONS.BUDGET_FAMILY_LEAVE ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_RENAME ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_BILLS ||
+    input === MENU_ACTIONS.BUDGET_FAMILY_TRANSFER ||
     input === MENU_ACTIONS.BUDGET_REMINDERS_ON ||
     input === MENU_ACTIONS.BUDGET_REMINDERS_OFF
   ) {
     const budget = await import("./budget-router.js");
     await budget.handleBudgetActionFromIdle(phone, user, sessionId, input);
+    return true;
+  }
+  if (input.startsWith(MENU_ACTIONS.HOUSEHOLD_TRANSFER_PREFIX)) {
+    const household = await import("./household-budget-router.js");
+    await household.handleAdminTransferPick(phone, user, sessionId, input);
+    return true;
+  }
+  if (input.startsWith(MENU_ACTIONS.HOUSEHOLD_BILL_ASSIGN_PREFIX)) {
+    const household = await import("./household-bills-router.js");
+    await household.handleBillAssignPick(phone, user, sessionId, input);
     return true;
   }
 
@@ -518,7 +565,11 @@ export async function routeMenuAction(
     await sendMoneyPictureToUser(phone, user);
     return true;
   }
-  if (/^join\s+[a-z0-9]{4,10}$/i.test(input)) {
+  // Invite deep-link / chat: "join ABC12X" or bare 6-char invite code
+  if (
+    /^join\s+[a-hj-np-z2-9]{4,10}$/i.test(input) ||
+    /^[a-hj-np-z2-9]{6}$/i.test(input)
+  ) {
     const household = await import("./household-budget-router.js");
     await household.handleHouseholdJoin(phone, user, sessionId, {
       id: "join-text",

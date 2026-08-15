@@ -1,7 +1,8 @@
 import { ConversationState, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
 import { resetSession, updateSession } from "../db/session.js";
-import { ensureMerchantPos } from "../services/merchant-pos.js";
+import { ensureMerchantPos, type MerchantPosProfile } from "../services/merchant-pos.js";
+import { isBusinessAccount } from "../services/account-type.js";
 import { canFundWallet } from "../services/kyc.js";
 import { sendButtons, sendImage, sendText, type InboundMessage } from "../services/whatsapp.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
@@ -15,23 +16,40 @@ function getInput(msg: InboundMessage): string {
   return msg.text ?? msg.buttonId ?? msg.listId ?? "";
 }
 
-async function deliverPosCard(phone: string, user: User, sessionId: string) {
-  const lang = langOf(user);
+function buildPosCaption(lang: Language, profile: MerchantPosProfile): string {
+  let caption = `${t(lang, "collectPosTitle")}\n\n${t(lang, "collectPosCaption")}\n\n${t(lang, "collectPosPayLink", {
+    url: profile.payUrl,
+  })}`;
 
-  try {
-    const profile = await ensureMerchantPos(phone, user);
-
-    const caption = `${t(lang, "collectPosTitle")}\n\n${t(lang, "collectPosCaption")}\n\n${t(lang, "collectPosAccount", {
+  if (profile.contactlessOnly) {
+    caption += `\n\n${t(lang, "collectPosContactlessOnly")}`;
+  } else if (profile.bankName && profile.accountNumber) {
+    caption += `\n\n${t(lang, "collectPosAccount", {
       bank: profile.bankName,
       account: profile.accountNumber,
       name: profile.accountName,
     })}`;
+  }
+
+  return caption;
+}
+
+async function deliverPosCard(phone: string, user: User, sessionId: string, bvn?: string) {
+  const lang = langOf(user);
+
+  try {
+    const profile = await ensureMerchantPos(phone, user, bvn);
+    const caption = buildPosCaption(lang, profile);
+
+    if (profile.contactlessOnly) {
+      await sendText(phone, t(lang, "collectPosDvaUnavailable"));
+    }
 
     try {
       await sendImage(phone, profile.cardUrl, caption);
     } catch (imgErr) {
       console.error("POS card image send failed:", imgErr);
-      await sendText(phone, `${caption}\n\n${t(lang, "collectImageFallback")}\n${profile.payUrl}`);
+      await sendText(phone, `${caption}\n\n${t(lang, "collectImageFallback")}`);
     }
 
     await sendButtons(phone, t(lang, "collectPrintHint"), [
@@ -52,6 +70,14 @@ async function deliverPosCard(phone: string, user: User, sessionId: string) {
       await sendText(phone, t(lang, "kycEnterBvn"));
       return;
     }
+    if (err instanceof Error && err.message === "KYC_REQUIRED") {
+      await sendText(phone, t(lang, "collectKycRequired"));
+      await sendButtons(phone, t(lang, "navigationPrompt"), [
+        { id: MENU_ACTIONS.VERIFY_ACCOUNT, title: t(lang, "verifyAccount") },
+        { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+      ]);
+      return;
+    }
     console.error("POS card delivery failed:", err);
     await sendText(phone, t(lang, "errorGeneric"));
     await resetSession(sessionId);
@@ -62,6 +88,12 @@ async function deliverPosCard(phone: string, user: User, sessionId: string) {
 
 export async function startCollectFlow(phone: string, user: User, sessionId: string) {
   const lang = langOf(user);
+
+  if (!isBusinessAccount(user)) {
+    const { promptOpenBusinessAccount } = await import("./onboarding.js");
+    await promptOpenBusinessAccount(phone, user);
+    return;
+  }
 
   if (!canFundWallet(user)) {
     await sendText(phone, t(lang, "collectKycRequired"));
@@ -103,7 +135,7 @@ export async function handleCollectAmount(
       await sendText(phone, t(lang, "kycEnterBvn"));
       return;
     }
-    await deliverPosCard(phone, user, sessionId);
+    await deliverPosCard(phone, user, sessionId, bvn);
     return;
   }
 
@@ -118,4 +150,9 @@ export async function createCollectInvoiceFromAmount(
   _note?: string
 ) {
   await deliverPosCard(phone, user, sessionId);
+}
+
+/** Resend POS card from idle menu (Send again button). */
+export async function resendPosCard(phone: string, user: User, sessionId: string) {
+  await startCollectFlow(phone, user, sessionId);
 }
