@@ -155,7 +155,10 @@ export async function sendHouseholdBudgetMenu(phone: string, user: User) {
     description: t(lang, "householdLeaveDesc"),
   });
 
-  await sendList(phone, t(lang, "householdMenuPrompt", { name: membership.household.name }), t(lang, "getStarted"), [
+  await sendList(phone, t(lang, "householdMenuPrompt", {
+    name: membership.household.name,
+    wallet: formatNaira(membership.household.walletBalanceKobo),
+  }), t(lang, "getStarted"), [
     { title: t(lang, "householdSection"), rows },
   ]);
 }
@@ -445,6 +448,8 @@ export async function beginContribute(phone: string, user: User, sessionId: stri
       name: membership.household.name,
       month: `${year}-${String(month).padStart(2, "0")}`,
       total: formatNaira(total),
+      wallet: formatNaira(membership.household.walletBalanceKobo),
+      personal: formatNaira(user.walletBalanceKobo),
       lines,
     })
   );
@@ -463,6 +468,12 @@ export async function handleContributeAmount(
     await resetSession(sessionId);
     const router = await import("./router.js");
     await router.sendMainMenuToUser(phone, user);
+    return;
+  }
+
+  if (input === MENU_ACTIONS.FUND_WALLET) {
+    const router = await import("./router.js");
+    await router.handleFundWalletFlow(phone, user, sessionId);
     return;
   }
 
@@ -488,6 +499,7 @@ export async function handleContributeAmount(
       t(lang, "householdContributeSaved", {
         amount: formatNaira(amountKobo),
         total: formatNaira(result.incomeKobo),
+        wallet: formatNaira(result.walletBalanceKobo),
         name: result.householdName,
       })
     );
@@ -511,6 +523,20 @@ export async function handleContributeAmount(
     await sendHouseholdBudgetMenu(phone, user);
   } catch (err) {
     if (err instanceof HouseholdError) {
+      if (err.code === "INSUFFICIENT_WALLET") {
+        await sendButtons(
+          phone,
+          t(lang, "householdContributeNeedFunds", {
+            personal: formatNaira(user.walletBalanceKobo),
+            amount: formatNaira(amountKobo),
+          }),
+          [
+            { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
+            { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+          ]
+        );
+        return;
+      }
       await sendText(phone, t(lang, "householdContributeInvalid"));
       return;
     }

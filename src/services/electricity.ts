@@ -4,6 +4,7 @@ import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
 import { updateUserWallet } from "../db/session.js";
+import { refundPurchase } from "./household-wallet.js";
 import { getWalletLimitKobo } from "../constants/kyc.js";
 import { canFundWallet, wouldExceedWalletLimit } from "./kyc.js";
 
@@ -236,7 +237,7 @@ export async function deliverElectricity(
 
     if (paidViaWallet) {
 
-      await updateUserWallet(userId, tx.amountKobo);
+      await refundPurchase(userId, tx.amountKobo, tx.metadata);
 
       await sendText(
 

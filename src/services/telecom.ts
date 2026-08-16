@@ -1,6 +1,6 @@
 import { TransactionStatus, TransactionType } from "@prisma/client";
 import { prisma } from "../db/client.js";
-import { updateUserWallet } from "../db/session.js";
+import { refundPurchase } from "./household-wallet.js";
 import { billProvider } from "./vtpass.js";
 import { sendText, notifyAdmin } from "./whatsapp.js";
 import { formatNaira } from "../utils/helpers.js";
@@ -127,7 +127,7 @@ export async function deliverTelecom(
 
   const paidViaWallet = tx.status === TransactionStatus.PROCESSING;
   if (paidViaWallet && tx.type !== TransactionType.WALLET_FUNDING) {
-    await updateUserWallet(userId, tx.amountKobo);
+    await refundPurchase(userId, tx.amountKobo, tx.metadata);
     await sendText(
       phone,
       t(lang, "failedVendRefund", {

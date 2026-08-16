@@ -137,10 +137,12 @@ export type MessageKey =
   | "minimumAmount"
   | "orderSummary"
   | "payFromWallet"
+  | "payFromHouseWallet"
   | "payTransfer"
   | "payViaTransfer"
   | "fundWalletFirst"
   | "canPayFromWallet"
+  | "canPayFromHouseWallet"
   | "insufficientWallet"
   | "choosePayment"
   | "processing"
@@ -395,6 +397,9 @@ export type MessageKey =
   | "householdContributeInvalid"
   | "householdContributeSaved"
   | "householdContributePartner"
+  | "householdContributeNeedFunds"
+  | "householdWalletBalanceLine"
+  | "householdWalletPaidPartner"
   | "householdBillsAction"
   | "householdBillsDesc"
   | "householdBillsHeader"
@@ -858,6 +863,7 @@ const en: Catalog = {
   minimumAmount: "Minimum amount is ₦100. Please enter a valid amount.",
   orderSummary: "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
   payFromWallet: "Pay from Wallet",
+  payFromHouseWallet: "House wallet",
   payWithLink: "Pay with card",
   payNow: "Pay with card",
   payLinkTitle: "*Pay {amount}*",
@@ -869,6 +875,8 @@ const en: Catalog = {
   payViaTransfer: "Pay via Transfer",
   fundWalletFirst: "Fund wallet",
   canPayFromWallet: "\n\nPay instantly from wallet, or transfer the exact amount from your bank app.",
+  canPayFromHouseWallet:
+    "\n\nHouse wallet: *{house}*. Pay this month's bills from the family pot.",
   insufficientWallet:
     "\n\nWallet balance is short. *Pay via Transfer* (exact amount) or tap *Pay with card* for card/USSD.",
   walletFirstHint: "Fund your wallet for one-tap checkout next time.",
@@ -1109,10 +1117,10 @@ const en: Catalog = {
   budgetSalarySavingsNotice:
     "💰 Big credit received (*{amount}*). Keep *{savings}* in your *iwulo wallet* for this month's bills — fund once, pay anytime.",
   householdSection: "Family group",
-  householdMenuDesc: "Shared income, invites & bill reminders",
+  householdMenuDesc: "House wallet, invites & bill reminders",
   householdIntro:
     "*Household*\n\nCreate a household and invite family. Share a budget and expense ledger — any category, not just iwulo bills.",
-  householdMenuPrompt: "*{name}* household",
+  householdMenuPrompt: "*{name}*\nHouse wallet: *{wallet}*",
   householdCreateAction: "Create family",
   householdCreateDesc: "Start a new household",
   householdJoinAction: "Join family",
@@ -1155,17 +1163,22 @@ const en: Catalog = {
   householdTransferred: "Done — *{name}* is now the family admin ✅",
   householdTransferReceived: "You're now the admin of *{name}* on iwulo.",
   householdTransferFailed: "Couldn't transfer admin. Try again from the family menu.",
-  householdContributeAction: "Log contribution",
-  householdContributeDesc: "Add your income share this month",
+  householdContributeAction: "Add to house wallet",
+  householdContributeDesc: "Pool money for this month's bills",
   householdContributePrompt:
-    "*{name}* income — {month}\n\nLogged so far: *{total}*\n{lines}\n\nHow much are *you* contributing this month? (e.g. *50000* or *₦50k*)",
-  householdContributeNoneYet: "_No contributions logged yet._",
+    "*{name}* house wallet — {month}\n\nIn the pot: *{wallet}*\nThis month's contributions: *{total}*\n{lines}\n\nYour iwulo wallet: *{personal}*\n\nHow much are *you* contributing for this month's bills? (e.g. *5000*)\nThis moves money from your wallet into the family pot.",
+  householdContributeNoneYet: "_No contributions into the pot yet this month._",
   householdContributeLine: "• {name}: {amount}",
-  householdContributeInvalid: "Enter an amount of at least ₦100 (e.g. *50000* or *₦50k*).",
+  householdContributeInvalid: "Enter an amount of at least ₦100 (e.g. *5000* or *₦5k*).",
   householdContributeSaved:
-    "Logged *{amount}* toward *{name}* ✅\n\nFamily income this month: *{total}*",
+    "Added *{amount}* to *{name}* house wallet ✅\n\nPot now: *{wallet}*\nContributions this month: *{total}*",
   householdContributePartner:
-    "🏠 *{payer}* contributed *{amount}* to *{name}* this month.",
+    "🏠 *{payer}* put *{amount}* in the *{name}* house wallet for this month's bills.",
+  householdContributeNeedFunds:
+    "Your iwulo wallet has *{personal}*. You need *{amount}* to add to the house pot.\n\nFund your wallet first, then tap *Add to house wallet*.",
+  householdWalletBalanceLine: "🏠 House wallet: *{wallet}*",
+  householdWalletPaidPartner:
+    "🏠 *{payer}* paid *{amount}* for {category} from the *{name}* house wallet.",
   householdBillsAction: "Bill reminders",
   householdBillsDesc: "Remind the right person before due day",
   householdBillsHeader: "*{name}* — bill reminders\n\n{lines}",
@@ -1192,7 +1205,7 @@ const en: Catalog = {
   householdAlreadyMember: "You're already in a family budget group.",
   householdInvalidCode: "That invite code isn't valid. Check and try again.",
   householdBudgetNotSet:
-    "*{name}* — {month}\n\nNo family budget set yet ({members} members).\n\nAdmin can tap *Set family budget*.",
+    "*{name}* — {month}\n\n{walletLine}\n\nNo family budget set yet ({members} members).\n\nAdmin can tap *Set family budget*.",
   householdBudgetSummary:
     "*{name} — {month}* ({members} members)\n\n{lines}\n\n*By person*\n{memberLines}\n\n*Family spent:* {totalSpent}\n*Planned:* {totalTarget}\n*Remaining:* {remaining}",
   householdMemberSpendLine: "👤 {name}: {total}",

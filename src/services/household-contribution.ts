@@ -1,5 +1,7 @@
+import { TransactionStatus, TransactionType } from "@prisma/client";
 import { prisma } from "../db/client.js";
 import { firstNameFromProfile } from "../utils/greeting.js";
+import { generateReference } from "../utils/helpers.js";
 import { HouseholdError, getUserHouseholdMembership } from "./household.js";
 
 function lagosYearMonth(now = new Date()): { year: number; month: number } {
@@ -30,6 +32,19 @@ export async function addHouseholdContribution(params: {
   const { year, month } = lagosYearMonth();
 
   return prisma.$transaction(async (tx) => {
+    const deducted = await tx.user.updateMany({
+      where: { id: params.userId, walletBalanceKobo: { gte: params.amountKobo } },
+      data: { walletBalanceKobo: { decrement: params.amountKobo } },
+    });
+    if (deducted.count === 0) {
+      throw new HouseholdError("Insufficient personal wallet", "INSUFFICIENT_WALLET");
+    }
+
+    const household = await tx.household.update({
+      where: { id: membership.householdId },
+      data: { walletBalanceKobo: { increment: params.amountKobo } },
+    });
+
     const contribution = await tx.householdContribution.create({
       data: {
         householdId: membership.householdId,
@@ -71,7 +86,28 @@ export async function addHouseholdContribution(params: {
       },
     });
 
-    return { contribution, incomeKobo, year, month, householdName: membership.household.name };
+    await tx.transaction.create({
+      data: {
+        userId: params.userId,
+        reference: generateReference("HC"),
+        type: TransactionType.HOUSEHOLD_CONTRIBUTE,
+        status: TransactionStatus.COMPLETED,
+        amountKobo: params.amountKobo,
+        metadata: {
+          householdId: membership.householdId,
+          householdName: membership.household.name,
+        },
+      },
+    });
+
+    return {
+      contribution,
+      incomeKobo,
+      year,
+      month,
+      householdName: membership.household.name,
+      walletBalanceKobo: household.walletBalanceKobo,
+    };
   });
 }
 

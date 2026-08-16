@@ -116,6 +116,7 @@ enum TransactionType {
   AIRTIME
   DATA
   EDUCATION
+  HOUSEHOLD_CONTRIBUTE
   AIRTIME_SELL
   COLLECTION
   CRYPTO_OFFRAMP
@@ -225,6 +226,8 @@ model Household {
   id             String                   @id @default(cuid())
   name           String
   inviteCode     String                   @unique
+  /** Pooled kobo for shared monthly bills. Funded from members' personal wallets. */
+  walletBalanceKobo Int                   @default(0)
   createdById    String
   createdBy      User                     @relation("HouseholdCreator", fields: [createdById], references: [id], onDelete: Cascade)
   members        HouseholdMember[]

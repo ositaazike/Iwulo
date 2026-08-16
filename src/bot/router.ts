@@ -43,6 +43,12 @@ import {
   paystackMetadataType,
   transactionTypeFromContext,
 } from "../services/fulfillment.js";
+import { getUserHouseholdMembership } from "../services/household.js";
+import { contributorLabel } from "../services/household-contribution.js";
+import {
+  deductHouseholdWallet,
+  isHouseholdBillProduct,
+} from "../services/household-wallet.js";
 import { showReviewOrder } from "./order-review.js";
 import {
   startAirtimeFlow,
@@ -590,8 +596,26 @@ async function handleReviewOrder(
     return;
   }
 
-  if (input === MENU_ACTIONS.PAY_WALLET) {
-    if (user.walletBalanceKobo < (context.amountKobo ?? 0)) {
+  if (input === MENU_ACTIONS.PAY_WALLET || input === MENU_ACTIONS.PAY_HOUSEHOLD) {
+    const fromHouse = input === MENU_ACTIONS.PAY_HOUSEHOLD;
+    const amount = context.amountKobo ?? 0;
+
+    let householdId: string | undefined;
+    let householdName: string | undefined;
+    if (fromHouse) {
+      if (!isHouseholdBillProduct(context.productType)) {
+        await sendText(phone, t(lang, "choosePayment"));
+        return;
+      }
+      const membership = await getUserHouseholdMembership(user.id);
+      if (!membership || membership.household.walletBalanceKobo < amount) {
+        await sendText(phone, t(lang, "insufficientBalance"));
+        await showReviewOrder(phone, user, sessionId, context);
+        return;
+      }
+      householdId = membership.householdId;
+      householdName = membership.household.name;
+    } else if (user.walletBalanceKobo < amount) {
       await sendText(phone, t(lang, "insufficientBalance"));
       await showReviewOrder(phone, user, sessionId, context);
       return;
@@ -633,7 +657,13 @@ async function handleReviewOrder(
     }
 
     const txType = transactionTypeFromContext(context);
-    const metadata = buildOrderMetadata(context);
+    const metadata = {
+      ...buildOrderMetadata(context),
+      paidFrom: fromHouse ? "household" : "personal",
+      ...(fromHouse && householdId
+        ? { householdId, householdName: householdName ?? "" }
+        : {}),
+    };
 
     const tx = await prisma.transaction.create({
       data: {
@@ -647,7 +677,9 @@ async function handleReviewOrder(
       },
     });
 
-    const deducted = await deductWallet(user.id, context.amountKobo!);
+    const deducted = fromHouse && householdId
+      ? await deductHouseholdWallet(householdId, context.amountKobo!)
+      : await deductWallet(user.id, context.amountKobo!);
     if (!deducted) {
       await prisma.transaction.update({
         where: { id: tx.id },
@@ -674,6 +706,28 @@ async function handleReviewOrder(
     if (expenseNote) {
       await sendText(phone, expenseNote);
     }
+
+    if (fromHouse && householdId) {
+      const membership = await getUserHouseholdMembership(user.id);
+      const category = context.productType ?? "electricity";
+      for (const member of membership?.household.members ?? []) {
+        if (member.userId === user.id) continue;
+        try {
+          await sendText(
+            member.user.phone,
+            t(getUserLanguage(member.user), "householdWalletPaidPartner", {
+              payer: contributorLabel(user),
+              amount: formatNaira(context.amountKobo ?? 0),
+              category,
+              name: householdName ?? membership?.household.name ?? "family",
+            })
+          );
+        } catch {
+          /* best-effort */
+        }
+      }
+    }
+
     await resetSession(sessionId);
 
     const updatedUser = await getOrCreateUser(phone);
@@ -941,6 +995,7 @@ export async function sendHistoryToUser(phone: string, user: User) {
           TransactionType.DATA,
           TransactionType.EDUCATION,
           TransactionType.GIFT_CARD,
+          TransactionType.HOUSEHOLD_CONTRIBUTE,
           TransactionType.AIRTIME_SELL,
         ],
       },
@@ -964,7 +1019,10 @@ export async function sendHistoryToUser(phone: string, user: User) {
       meta.discoName ??
       meta.giftCardBrandName ??
       meta.educationExamName ??
-      (tx.type === TransactionType.AIRTIME_SELL
+      meta.householdName ??
+      (tx.type === TransactionType.HOUSEHOLD_CONTRIBUTE
+        ? "House wallet"
+        : tx.type === TransactionType.AIRTIME_SELL
         ? "Sell Airtime"
         : tx.type === TransactionType.GIFT_CARD
           ? "Gift Card"

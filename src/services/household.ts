@@ -26,6 +26,7 @@ export class HouseholdError extends Error {
       | "NAME_REQUIRED"
       | "NO_TRANSFER_TARGET"
       | "AMOUNT_INVALID"
+      | "INSUFFICIENT_WALLET"
   ) {
     super(message);
     this.name = "HouseholdError";

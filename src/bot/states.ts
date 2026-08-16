@@ -30,6 +30,7 @@ export const MENU_ACTIONS = {
   CONFIRM_METER: "confirm_meter",
   REENTER_METER: "reenter_meter",
   PAY_WALLET: "pay_wallet",
+  PAY_HOUSEHOLD: "pay_household",
   PAY_LINK: "pay_link",
   PAY_TRANSFER: "pay_transfer",
   MY_SPENDING: "my_spending",

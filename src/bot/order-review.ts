@@ -2,6 +2,8 @@ import { ConversationState, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
 import { updateSession } from "../db/session.js";
 import { formatBudgetOrderHint } from "../services/budget.js";
+import { getUserHouseholdMembership } from "../services/household.js";
+import { isHouseholdBillProduct } from "../services/household-wallet.js";
 import { sendButtons } from "../services/whatsapp.js";
 import { formatNaira } from "../utils/helpers.js";
 import { getUserLanguage, t, type Language } from "../i18n/index.js";
@@ -83,13 +85,14 @@ export async function showReviewOrder(
     context,
   });
 
-  const canPayFromWallet = user.walletBalanceKobo >= (context.amountKobo ?? 0);
+  const amount = context.amountKobo ?? 0;
+  const canPayFromWallet = user.walletBalanceKobo >= amount;
   let reviewText = buildReviewText(lang, context, user.walletBalanceKobo);
 
   const budgetHint = await formatBudgetOrderHint(
     user.id,
     context.productType,
-    context.amountKobo ?? 0,
+    amount,
     lang
   );
   if (budgetHint) {
@@ -109,6 +112,31 @@ export async function showReviewOrder(
       await sendButtons(phone, reviewText, [
         { id: MENU_ACTIONS.PAY_LINK, title: t(lang, "payWithLink") },
         { id: MENU_ACTIONS.FUND_WALLET, title: t(lang, "fundWalletFirst") },
+        { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
+      ]);
+    }
+    return;
+  }
+
+  let houseBalance = 0;
+  if (isHouseholdBillProduct(context.productType)) {
+    const membership = await getUserHouseholdMembership(user.id);
+    houseBalance = membership?.household.walletBalanceKobo ?? 0;
+  }
+  const canPayFromHouse = houseBalance >= amount && amount > 0;
+
+  if (canPayFromHouse) {
+    reviewText += t(lang, "canPayFromHouseWallet", { house: formatNaira(houseBalance) });
+    if (canPayFromWallet) {
+      await sendButtons(phone, reviewText, [
+        { id: MENU_ACTIONS.PAY_HOUSEHOLD, title: t(lang, "payFromHouseWallet") },
+        { id: MENU_ACTIONS.PAY_WALLET, title: t(lang, "payFromWallet") },
+        { id: MENU_ACTIONS.PAY_TRANSFER, title: t(lang, "payViaTransfer") },
+      ]);
+    } else {
+      await sendButtons(phone, reviewText, [
+        { id: MENU_ACTIONS.PAY_HOUSEHOLD, title: t(lang, "payFromHouseWallet") },
+        { id: MENU_ACTIONS.PAY_TRANSFER, title: t(lang, "payViaTransfer") },
         { id: MENU_ACTIONS.CANCEL, title: t(lang, "cancel") },
       ]);
     }

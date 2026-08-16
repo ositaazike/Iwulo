@@ -183,6 +183,7 @@ export interface HouseholdBudgetStatus extends BudgetStatus {
   householdName: string;
   memberCount: number;
   members: HouseholdMemberSpend[];
+  walletBalanceKobo: number;
 }
 
 function categorySpentFromMonthly(
@@ -476,6 +477,7 @@ export async function getHouseholdBudgetStatus(
     householdName: household.name,
     memberCount: household.members.length,
     members,
+    walletBalanceKobo: household.walletBalanceKobo,
   };
 }
 
@@ -754,11 +756,16 @@ export function formatHouseholdBudgetSummaryText(
   lang: Language,
   status: HouseholdBudgetStatus
 ): string {
+  const walletLine = t(lang, "householdWalletBalanceLine", {
+    wallet: formatNaira(status.walletBalanceKobo),
+  });
+
   if (!status.hasBudget) {
     return t(lang, "householdBudgetNotSet", {
       name: status.householdName,
       month: status.monthLabel,
       members: String(status.memberCount),
+      walletLine,
     });
   }
 
@@ -794,7 +801,7 @@ export function formatHouseholdBudgetSummaryText(
   return t(lang, "householdBudgetSummaryV2", {
     name: status.householdName,
     month: status.monthLabel,
-    body: envelopeBlock + iwuloNote + memberBlock,
+    body: `${walletLine}\n\n${envelopeBlock}${iwuloNote}${memberBlock}`,
   });
 }
 

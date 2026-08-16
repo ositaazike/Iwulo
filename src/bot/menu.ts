@@ -54,6 +54,7 @@ const MENU_CHOICE_LABEL: Partial<Record<string, MessageKey>> = {
   [MENU_ACTIONS.MY_SPENDING]: "mySpending",
   [MENU_ACTIONS.HISTORY]: "history",
   [MENU_ACTIONS.FUND_WALLET]: "fundWallet",
+  [MENU_ACTIONS.PAY_HOUSEHOLD]: "payFromHouseWallet",
   [MENU_ACTIONS.VERIFY_ACCOUNT]: "verifyAccount",
   [MENU_ACTIONS.HELP]: "help",
   [MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER]: "householdLedgerAction",
