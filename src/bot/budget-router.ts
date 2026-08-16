@@ -639,6 +639,8 @@ export async function handleBudgetMenu(
 
   if (
     input === MENU_ACTIONS.BUDGET_FAMILY_MENU ||
+    input === MENU_ACTIONS.HOUSEHOLD_MENU ||
+    input === MENU_ACTIONS.HOUSEHOLD_WALLET_MORE ||
     input === MENU_ACTIONS.BUDGET_FAMILY_CREATE ||
     input === MENU_ACTIONS.BUDGET_FAMILY_JOIN ||
     input === MENU_ACTIONS.BUDGET_FAMILY_VIEW ||

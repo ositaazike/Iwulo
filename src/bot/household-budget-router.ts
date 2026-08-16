@@ -1,6 +1,6 @@
 import { ConversationState, HouseholdRole, type User } from "@prisma/client";
 import type { SessionContext } from "../constants/discos.js";
-import { resetSession, updateSession } from "../db/session.js";
+import { getSession, resetSession, updateSession } from "../db/session.js";
 import {
   formatHouseholdBudgetSummaryText,
   getHouseholdBudgetStatus,
@@ -79,62 +79,60 @@ function resolveSuggestedName(user: User, input: string): string | null {
   return suggestions[idx] ?? null;
 }
 
+export async function sendHouseWalletHome(phone: string, user: User) {
+  const lang = langOf(user);
+  const session = await getSession(user.id);
+  await resetSession(session.id);
+  const membership = await getUserHouseholdMembership(user.id);
+
+  if (!membership) {
+    await sendButtons(phone, t(lang, "householdWalletStart"), [
+      { id: MENU_ACTIONS.BUDGET_FAMILY_CREATE, title: t(lang, "householdCreateAction") },
+      { id: MENU_ACTIONS.BUDGET_FAMILY_JOIN, title: t(lang, "householdJoinAction") },
+      { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu") },
+    ]);
+    return;
+  }
+
+  await sendButtons(
+    phone,
+    t(lang, "householdWalletHome", {
+      name: membership.household.name,
+      wallet: formatNaira(membership.household.walletBalanceKobo),
+      personal: formatNaira(user.walletBalanceKobo),
+    }),
+    [
+      { id: MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE, title: t(lang, "householdWalletAddAction") },
+      { id: MENU_ACTIONS.BUY_ELECTRICITY, title: t(lang, "householdWalletPayAction") },
+      { id: MENU_ACTIONS.BUDGET_FAMILY_INVITE, title: t(lang, "householdInviteAction") },
+    ]
+  );
+}
+
 export async function sendHouseholdBudgetMenu(phone: string, user: User) {
   const lang = langOf(user);
   const membership = await getUserHouseholdMembership(user.id);
 
   if (!membership) {
-    await sendList(phone, t(lang, "householdIntro"), t(lang, "getStarted"), [
-      {
-        title: t(lang, "householdSection"),
-        rows: [
-          {
-            id: MENU_ACTIONS.BUDGET_FAMILY_CREATE,
-            title: t(lang, "householdCreateAction"),
-            description: t(lang, "householdCreateDesc"),
-          },
-          {
-            id: MENU_ACTIONS.BUDGET_FAMILY_JOIN,
-            title: t(lang, "householdJoinAction"),
-            description: t(lang, "householdJoinDesc"),
-          },
-          { id: MENU_ACTIONS.BACK_TO_MENU, title: t(lang, "backToMenu"), description: t(lang, "menuDescMainMenu") },
-        ],
-      },
-    ]);
+    await sendHouseWalletHome(phone, user);
     return;
   }
 
   const isAdmin = membership.role === HouseholdRole.ADMIN;
   const rows: Array<{ id: string; title: string; description: string }> = [
     {
-      id: MENU_ACTIONS.BUDGET_FAMILY_VIEW,
-      title: t(lang, "householdViewAction"),
-      description: membership.household.name.slice(0, 24),
+      id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+      title: t(lang, "householdLedgerAction"),
+      description: t(lang, "householdLedgerActionDesc"),
     },
     {
-      id: MENU_ACTIONS.BUDGET_FAMILY_INVITE,
-      title: t(lang, "householdInviteAction"),
-      description: t(lang, "householdInviteDesc"),
-    },
-    {
-      id: MENU_ACTIONS.BUDGET_FAMILY_CONTRIBUTE,
-      title: t(lang, "householdContributeAction"),
-      description: t(lang, "householdContributeDesc"),
+      id: MENU_ACTIONS.BUDGET_FAMILY_BILLS,
+      title: t(lang, "householdBillsAction"),
+      description: t(lang, "householdBillsDesc"),
     },
   ];
 
   if (isAdmin) {
-    rows.push({
-      id: MENU_ACTIONS.BUDGET_FAMILY_SET,
-      title: t(lang, "householdSetBudgetAction"),
-      description: t(lang, "householdSetBudgetDesc"),
-    });
-    rows.push({
-      id: MENU_ACTIONS.BUDGET_FAMILY_BILLS,
-      title: t(lang, "householdBillsAction"),
-      description: t(lang, "householdBillsDesc"),
-    });
     rows.push({
       id: MENU_ACTIONS.BUDGET_FAMILY_RENAME,
       title: t(lang, "householdRenameAction"),
@@ -154,13 +152,21 @@ export async function sendHouseholdBudgetMenu(phone: string, user: User) {
     title: t(lang, "householdLeaveAction"),
     description: t(lang, "householdLeaveDesc"),
   });
+  rows.push({
+    id: MENU_ACTIONS.BUDGET_FAMILY_MENU,
+    title: t(lang, "householdContributeAction"),
+    description: t(lang, "householdContributeDesc"),
+  });
 
-  await sendList(phone, t(lang, "householdMenuPrompt", {
-    name: membership.household.name,
-    wallet: formatNaira(membership.household.walletBalanceKobo),
-  }), t(lang, "getStarted"), [
-    { title: t(lang, "householdSection"), rows },
-  ]);
+  await sendList(
+    phone,
+    t(lang, "householdMenuPrompt", {
+      name: membership.household.name,
+      wallet: formatNaira(membership.household.walletBalanceKobo),
+    }),
+    t(lang, "getStarted"),
+    [{ title: t(lang, "householdSection"), rows }]
+  );
 }
 
 export async function beginHouseholdRename(phone: string, user: User, sessionId: string) {
@@ -235,6 +241,16 @@ export async function handleHouseholdBudgetAction(
   input: string
 ) {
   const lang = langOf(user);
+
+  if (input === MENU_ACTIONS.BUDGET_FAMILY_MENU || input === MENU_ACTIONS.HOUSEHOLD_MENU) {
+    await sendHouseWalletHome(phone, user);
+    return;
+  }
+
+  if (input === MENU_ACTIONS.HOUSEHOLD_WALLET_MORE) {
+    await sendHouseholdBudgetMenu(phone, user);
+    return;
+  }
 
   if (input === MENU_ACTIONS.BUDGET_FAMILY_CREATE) {
     await updateSession(sessionId, {
@@ -334,11 +350,11 @@ export async function handleHouseholdBudgetAction(
   }
 
   if (input === MENU_ACTIONS.BUDGET_FAMILY_MENU) {
-    await sendHouseholdBudgetMenu(phone, user);
+    await sendHouseWalletHome(phone, user);
     return;
   }
 
-  await sendHouseholdBudgetMenu(phone, user);
+  await sendHouseWalletHome(phone, user);
 }
 
 export async function beginAdminTransfer(phone: string, user: User, sessionId: string) {
@@ -520,7 +536,7 @@ export async function handleContributeAmount(
       }
     }
 
-    await sendHouseholdBudgetMenu(phone, user);
+    await sendHouseWalletHome(phone, user);
   } catch (err) {
     if (err instanceof HouseholdError) {
       if (err.code === "INSUFFICIENT_WALLET") {
@@ -587,6 +603,7 @@ export async function handleHouseholdName(
       familyName: household.name,
       inviteCode: household.inviteCode,
     });
+    await sendHouseWalletHome(phone, user);
   } catch (err) {
     if (err instanceof HouseholdError) {
       if (err.code === "ALREADY_IN_HOUSEHOLD") {
@@ -627,13 +644,13 @@ export async function handleHouseholdJoin(
         name: membership.household.name,
       })
     );
-    await sendHouseholdBudgetMenu(phone, user);
+    await sendHouseWalletHome(phone, user);
   } catch (err) {
     if (err instanceof HouseholdError) {
       if (err.code === "ALREADY_IN_HOUSEHOLD") {
         await sendText(phone, t(lang, "householdAlreadyMember"));
         await resetSession(sessionId);
-        await sendHouseholdBudgetMenu(phone, user);
+        await sendHouseWalletHome(phone, user);
         return;
       }
       await sendText(phone, t(lang, "householdInvalidCode"));

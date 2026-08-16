@@ -98,6 +98,7 @@ export const MENU_ACTIONS = {
   BOOK_FLIGHT: "book_flight",
   BUY_SUPERMARKET: "buy_supermarket",
   HOUSEHOLD_MENU: "household_menu",
+  HOUSEHOLD_WALLET_MORE: "hh_wallet_more",
   HOUSEHOLD_VIEW_LEDGER: "household_view_ledger",
   HOUSEHOLD_EXPENSE_ADD: "household_expense_add",
   HOUSEHOLD_EXPENSE_EDIT: "household_expense_edit",

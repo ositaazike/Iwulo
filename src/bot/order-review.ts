@@ -118,12 +118,11 @@ export async function showReviewOrder(
     return;
   }
 
-  let houseBalance = 0;
-  if (isHouseholdBillProduct(context.productType)) {
-    const membership = await getUserHouseholdMembership(user.id);
-    houseBalance = membership?.household.walletBalanceKobo ?? 0;
-  }
-  const canPayFromHouse = houseBalance >= amount && amount > 0;
+  const membership = isHouseholdBillProduct(context.productType)
+    ? await getUserHouseholdMembership(user.id)
+    : null;
+  const houseBalance = membership?.household.walletBalanceKobo ?? 0;
+  const canPayFromHouse = Boolean(membership) && houseBalance >= amount && amount > 0;
 
   if (canPayFromHouse) {
     reviewText += t(lang, "canPayFromHouseWallet", { house: formatNaira(houseBalance) });
@@ -141,6 +140,10 @@ export async function showReviewOrder(
       ]);
     }
     return;
+  }
+
+  if (membership) {
+    reviewText += t(lang, "householdWalletShort", { house: formatNaira(houseBalance) });
   }
 
   if (canPayFromWallet) {

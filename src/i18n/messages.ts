@@ -143,6 +143,7 @@ export type MessageKey =
   | "fundWalletFirst"
   | "canPayFromWallet"
   | "canPayFromHouseWallet"
+  | "householdWalletShort"
   | "insufficientWallet"
   | "choosePayment"
   | "processing"
@@ -398,6 +399,11 @@ export type MessageKey =
   | "householdContributeSaved"
   | "householdContributePartner"
   | "householdContributeNeedFunds"
+  | "householdWalletHome"
+  | "householdWalletStart"
+  | "householdWalletAddAction"
+  | "householdWalletPayAction"
+  | "householdWalletMoreAction"
   | "householdWalletBalanceLine"
   | "householdWalletPaidPartner"
   | "householdBillsAction"
@@ -721,7 +727,7 @@ const en: Catalog = {
   whatWouldYouLike: "What would you like to do today? Pick an option below.",
   mainMenuHeaderPersonal: "Hello *{name}*",
   mainMenuHeaderGeneric: "Hello",
-  mainMenuTagline: "Your family finance assistant on WhatsApp",
+  mainMenuTagline: "House wallet for family bills",
   mainMenuTaglineBusiness: "Your family finance assistant on WhatsApp",
   mainMenuPrompt: "What would you like to do?",
   menuSectionPay: "Pay",
@@ -876,7 +882,9 @@ const en: Catalog = {
   fundWalletFirst: "Fund wallet",
   canPayFromWallet: "\n\nPay instantly from wallet, or transfer the exact amount from your bank app.",
   canPayFromHouseWallet:
-    "\n\nHouse wallet: *{house}*. Pay this month's bills from the family pot.",
+    "\n\nHouse wallet: *{house}*. Pay from the family pot.",
+  householdWalletShort:
+    "\n\nHouse wallet: *{house}* — not enough for this bill. Add money, or pay from your wallet.",
   insufficientWallet:
     "\n\nWallet balance is short. *Pay via Transfer* (exact amount) or tap *Pay with card* for card/USSD.",
   walletFirstHint: "Fund your wallet for one-tap checkout next time.",
@@ -1116,8 +1124,8 @@ const en: Catalog = {
   budgetExpenseOver: "over by *{over}*",
   budgetSalarySavingsNotice:
     "💰 Big credit received (*{amount}*). Keep *{savings}* in your *iwulo wallet* for this month's bills — fund once, pay anytime.",
-  householdSection: "Family group",
-  householdMenuDesc: "House wallet, invites & bill reminders",
+  householdSection: "House wallet",
+  householdMenuDesc: "Add money · pay bills together",
   householdIntro:
     "*Household*\n\nCreate a household and invite family. Share a budget and expense ledger — any category, not just iwulo bills.",
   householdMenuPrompt: "*{name}*\nHouse wallet: *{wallet}*",
@@ -1163,8 +1171,8 @@ const en: Catalog = {
   householdTransferred: "Done — *{name}* is now the family admin ✅",
   householdTransferReceived: "You're now the admin of *{name}* on iwulo.",
   householdTransferFailed: "Couldn't transfer admin. Try again from the family menu.",
-  householdContributeAction: "Add to house wallet",
-  householdContributeDesc: "Pool money for this month's bills",
+  householdContributeAction: "House wallet",
+  householdContributeDesc: "Add money for this month's bills",
   householdContributePrompt:
     "*{name}* house wallet — {month}\n\nIn the pot: *{wallet}*\nThis month's contributions: *{total}*\n{lines}\n\nYour iwulo wallet: *{personal}*\n\nHow much are *you* contributing for this month's bills? (e.g. *5000*)\nThis moves money from your wallet into the family pot.",
   householdContributeNoneYet: "_No contributions into the pot yet this month._",
@@ -1175,7 +1183,14 @@ const en: Catalog = {
   householdContributePartner:
     "🏠 *{payer}* put *{amount}* in the *{name}* house wallet for this month's bills.",
   householdContributeNeedFunds:
-    "Your iwulo wallet has *{personal}*. You need *{amount}* to add to the house pot.\n\nFund your wallet first, then tap *Add to house wallet*.",
+    "Your iwulo wallet has *{personal}*. You need *{amount}* to add to the house pot.\n\nFund your wallet first, then open *House wallet*.",
+  householdWalletHome:
+    "*{name}* house wallet\n\nIn the pot: *{wallet}*\nYour wallet: *{personal}*\n\nAdd money, then pay light from the pot.\n\n_Type *more* for ledger and reminders._",
+  householdWalletStart:
+    "*House wallet*\n\nOne pot for the family's bills.\n\nCreate a family or join with a 6-character code.",
+  householdWalletAddAction: "Add money",
+  householdWalletPayAction: "Pay light",
+  householdWalletMoreAction: "More",
   householdWalletBalanceLine: "🏠 House wallet: *{wallet}*",
   householdWalletPaidPartner:
     "🏠 *{payer}* paid *{amount}* for {category} from the *{name}* house wallet.",

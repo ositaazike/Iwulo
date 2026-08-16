@@ -85,7 +85,11 @@ check("contribute prompt", t("en", "householdContributePrompt", {
   personal: "₦2,000",
   lines: "_none_",
 }).includes("contributing"));
-check("house wallet copy", t("en", "payFromHouseWallet").toLowerCase().includes("house"));
+check("house wallet home", t("en", "householdWalletHome", {
+  name: "Home",
+  wallet: "₦0",
+  personal: "₦0",
+}).includes("pot"));
 check("bill due reminder", t("en", "householdBillDueReminder", {
   label: "Light",
   family: "Home",
