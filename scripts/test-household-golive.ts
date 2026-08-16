@@ -90,6 +90,7 @@ check("house wallet home", t("en", "householdWalletHome", {
   wallet: "₦0",
   personal: "₦0",
 }).includes("pot"));
+check("personal pay label", t("en", "payFromWallet") === "My wallet");
 check("bill due reminder", t("en", "householdBillDueReminder", {
   label: "Light",
   family: "Home",

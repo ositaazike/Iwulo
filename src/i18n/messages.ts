@@ -868,7 +868,7 @@ const en: Catalog = {
   customAmount: "Custom Amount",
   minimumAmount: "Minimum amount is ₦100. Please enter a valid amount.",
   orderSummary: "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
-  payFromWallet: "Pay from Wallet",
+  payFromWallet: "My wallet",
   payFromHouseWallet: "House wallet",
   payWithLink: "Pay with card",
   payNow: "Pay with card",
@@ -1921,7 +1921,7 @@ const pcm: Catalog = {
   minimumAmount: "Minimum na ₦100. Enter correct amount.",
   orderSummary:
     "*Order Summary*\n\nDISCO: {disco}\nMeter: {meter}\nCustomer: {customer}\nType: {type}\nAmount: *{amount}*\n\nWallet balance: {balance}",
-  payFromWallet: "Pay from Wallet",
+  payFromWallet: "My wallet",
   payTransfer: "Bank Transfer",
   payViaTransfer: "Pay by Transfer",
   fundWalletFirst: "Fund Wallet First",
