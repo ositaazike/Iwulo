@@ -186,6 +186,7 @@ model User {
   updatedAt            DateTime              @updatedAt
   sessions             ConversationSession[]
   transactions         Transaction[]
+  personalExpenses     PersonalExpense[]
   supermarketCartItems SupermarketCartItem[]
   riderProfile         RiderProfile?
   monthlyBudgets       MonthlyBudget[]
@@ -194,6 +195,26 @@ model User {
   householdExpenses    HouseholdExpense[]    @relation("HouseholdExpensePayer")
   householdContributions HouseholdContribution[] @relation("HouseholdContributor")
   assignedHouseholdBills HouseholdBill[]     @relation("HouseholdBillAssignee")
+}
+
+model PersonalExpense {
+  id          String                 @id @default(cuid())
+  userId      String
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountKobo  Int
+  category    String
+  merchant    String?
+  note        String?
+  sourceText  String?
+  sourceMsgId String?
+  status      HouseholdExpenseStatus @default(DRAFT)
+  occurredAt  DateTime               @default(now())
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@index([userId, occurredAt])
+  @@index([userId, status])
+  @@index([sourceMsgId])
 }
 
 model MonthlyBudget {
