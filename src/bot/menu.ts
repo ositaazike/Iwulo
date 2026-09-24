@@ -14,6 +14,7 @@ import {
   isGiftCardsEnabled,
   isLogisticsEnabled,
   isSupermarketEnabled,
+  isPaymentsMenuEnabled,
 } from "../config/env.js";
 
 const MENU_ACTION_IDS = new Set<string>(Object.values(MENU_ACTIONS));
@@ -198,23 +199,33 @@ export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
   const { getUserHouseholdMembership } = await import("../services/household.js");
   const membership = await getUserHouseholdMembership(user.id);
-  const house = membership
-    ? `\n🏠 House · *${formatNaira(membership.household.walletBalanceKobo)}*`
-    : "";
-  const header = `${mainMenuHeader(lang, user)}${house}`;
+  const header = mainMenuHeader(lang, user);
 
-  await sendList(phone, header, t(lang, "mainMenuPrompt"), [
+  const moneyRows: WhatsAppListRow[] = [
     {
-      title: t(lang, "menuSectionFamily"),
-      rows: [
-        {
-          id: MENU_ACTIONS.BUDGET_FAMILY_MENU,
-          title: t(lang, "householdContributeAction"),
-          description: t(lang, "householdContributeDesc"),
-        },
-      ],
+      id: MENU_ACTIONS.MY_BREAKDOWN,
+      title: "My breakdown",
+      description: "Weekly or monthly spending by category",
     },
+  ];
+
+  if (membership) {
+    moneyRows.push({
+      id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+      title: "Household ledger",
+      description: "Shared family expenses",
+    });
+  }
+
+  const sections: Array<{ title: string; rows: WhatsAppListRow[] }> = [
     {
+      title: "Track money",
+      rows: moneyRows,
+    },
+  ];
+
+  if (isPaymentsMenuEnabled()) {
+    sections.push({
       title: t(lang, "menuSectionPay"),
       rows: [
         {
@@ -238,8 +249,17 @@ export async function sendMainMenuToUser(phone: string, user: User) {
           description: t(lang, "menuDescFund"),
         },
       ],
-    },
-  ]);
+    });
+  }
+
+  await sendList(
+    phone,
+    header,
+    isPaymentsMenuEnabled()
+      ? "Log spending or pay a bill."
+      : "Log spending in chat, then check your breakdown.",
+    sections
+  );
 }
 
 export async function sendPayHubMenu(phone: string, user: User) {
