@@ -152,6 +152,8 @@ export interface SessionContext {
   householdBillId?: string;
   /** ID of the HouseholdExpense draft currently being reviewed/edited. */
   householdExpenseId?: string;
+  /** ID of the PersonalExpense draft currently being reviewed/edited. */
+  personalExpenseId?: string;
   /** True when the review card is expecting an amount entry from the user. */
   householdExpenseAwaitingAmount?: boolean;
   /** True when the review card is expecting a category entry from the user. */
