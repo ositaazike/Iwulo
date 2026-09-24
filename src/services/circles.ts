@@ -9,6 +9,8 @@ import {
 import { prisma } from "../db/client.js";
 import { isCirclePaymentsEnabled } from "../config/env.js";
 import { createCollectionInvoice, type CollectionInvoiceResult } from "./collection.js";
+import { sendText } from "./whatsapp.js";
+import { formatNaira } from "../utils/helpers.js";
 
 const INVITE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -247,14 +249,41 @@ export async function createCirclePaymentRequest(
 export async function completeCircleContributionFromCollection(reference: string) {
   const contribution = await prisma.circleContribution.findUnique({
     where: { paymentReference: reference },
+    include: {
+      member: { include: { user: true } },
+      circle: { include: { createdBy: true } },
+    },
   });
   if (!contribution || contribution.status === CircleContributionStatus.PAID) return contribution;
 
-  return prisma.circleContribution.update({
+  const updated = await prisma.circleContribution.update({
     where: { id: contribution.id },
     data: {
       status: CircleContributionStatus.PAID,
       paidAt: new Date(),
     },
   });
+
+  const payerName =
+    contribution.member.user.displayName ??
+    contribution.member.user.kycFirstName ??
+    "A member";
+  const message =
+    `Contribution received ✅\n\n` +
+    `${contribution.circle.name}\n` +
+    `Amount: ${formatNaira(contribution.amountKobo)}\n` +
+    `Member: ${payerName}\n` +
+    `Cycle: ${contribution.cycleKey}\n` +
+    `Ref: ${reference}`;
+
+  try {
+    await sendText(contribution.member.user.phone, message);
+    if (contribution.circle.createdBy.phone !== contribution.member.user.phone) {
+      await sendText(contribution.circle.createdBy.phone, message);
+    }
+  } catch (err) {
+    console.warn("Circle payment notification failed:", err);
+  }
+
+  return updated;
 }
