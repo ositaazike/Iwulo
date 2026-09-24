@@ -40,6 +40,11 @@ enum ConversationState {
   KYC_ENTER_ACCOUNT
   ONBOARDING
   COLLECT_ENTER_AMOUNT
+  CIRCLE_ENTER_NAME
+  CIRCLE_ENTER_AMOUNT
+  CIRCLE_ENTER_TARGET
+  CIRCLE_ENTER_FREQUENCY
+  CIRCLE_ENTER_INVITE
   CRYPTO_SELECT_NETWORK
   CRYPTO_ENTER_AMOUNT
   CRYPTO_CONFIRM
@@ -85,6 +90,29 @@ enum BudgetTier {
 enum HouseholdRole {
   ADMIN
   MEMBER
+}
+
+enum CircleType {
+  AJO
+  GOAL
+  CONTRIBUTION
+}
+
+enum CircleFrequency {
+  WEEKLY
+  MONTHLY
+  ONE_OFF
+}
+
+enum CircleRole {
+  ORGANIZER
+  MEMBER
+}
+
+enum CircleContributionStatus {
+  PENDING
+  PAID
+  CANCELLED
 }
 
 enum HouseholdExpenseVisibility {
@@ -195,6 +223,8 @@ model User {
   householdExpenses    HouseholdExpense[]    @relation("HouseholdExpensePayer")
   householdContributions HouseholdContribution[] @relation("HouseholdContributor")
   assignedHouseholdBills HouseholdBill[]     @relation("HouseholdBillAssignee")
+  createdCircles        Circle[]            @relation("CircleCreator")
+  circleMemberships     CircleMember[]
 }
 
 model PersonalExpense {
@@ -241,6 +271,62 @@ model MonthlyBudget {
 
   @@unique([userId, year, month])
   @@index([userId])
+}
+
+model Circle {
+  id                     String          @id @default(cuid())
+  name                   String
+  type                   CircleType
+  frequency              CircleFrequency
+  inviteCode             String          @unique
+  createdById            String
+  createdBy              User            @relation("CircleCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  contributionAmountKobo Int
+  targetAmountKobo       Int?
+  maxMembers             Int?
+  active                 Boolean         @default(true)
+  members                CircleMember[]
+  contributions          CircleContribution[]
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@index([createdById])
+  @@index([active])
+}
+
+model CircleMember {
+  id        String     @id @default(cuid())
+  circleId  String
+  circle    Circle     @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      CircleRole @default(MEMBER)
+  slot      Int?
+  joinedAt  DateTime   @default(now())
+  contributions CircleContribution[]
+
+  @@unique([circleId, userId])
+  @@index([userId])
+  @@index([circleId, role])
+}
+
+model CircleContribution {
+  id               String                   @id @default(cuid())
+  circleId         String
+  circle           Circle                   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  memberId         String
+  member           CircleMember             @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  cycleKey         String
+  amountKobo       Int
+  status           CircleContributionStatus @default(PENDING)
+  paymentReference String?                  @unique
+  paidAt           DateTime?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@unique([circleId, memberId, cycleKey])
+  @@index([circleId, cycleKey, status])
+  @@index([memberId, status])
 }
 
 model Household {
