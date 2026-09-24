@@ -22,6 +22,9 @@ export interface CollectionMetadata {
   checkoutUrl?: string;
   paymentChannel: "visa_qr" | "checkout_link";
   expiresAt: string;
+  source?: string;
+  circleId?: string;
+  circleMemberId?: string;
 }
 
 export interface CollectionInvoiceResult {
@@ -73,7 +76,8 @@ async function createCheckoutInvoice(
   amountKobo: number,
   note: string | undefined,
   expiresAt: Date,
-  metadata: Record<string, unknown>
+  metadata: Record<string, unknown>,
+  persistedMetadata?: Partial<CollectionMetadata>
 ): Promise<CollectionInvoiceResult> {
   const reference = generateReference("IW");
   const provider = getPaymentProvider();
@@ -91,6 +95,7 @@ async function createCheckoutInvoice(
     checkoutUrl,
     paymentChannel: "checkout_link",
     expiresAt: expiresAt.toISOString(),
+    ...persistedMetadata,
   };
   await persistCollectionTx(seller, reference, amountKobo, txMetadata);
 
@@ -107,7 +112,12 @@ async function createCheckoutInvoice(
 export async function createCollectionInvoice(
   seller: User,
   amountKobo: number,
-  note?: string
+  note?: string,
+  options?: {
+    source?: string;
+    extraMetadata?: Record<string, string>;
+    persistedMetadata?: Partial<CollectionMetadata>;
+  }
 ): Promise<CollectionInvoiceResult> {
   if (amountKobo < COLLECTION_MIN_KOBO) {
     throw new Error("COLLECTION_MIN_AMOUNT");
@@ -117,10 +127,15 @@ export async function createCollectionInvoice(
   }
 
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
-  const metadata = collectionMetadata(
-    seller,
-    note === "merchant_pos" ? "merchant_pos" : undefined
-  );
+  const source = options?.source ?? (note === "merchant_pos" ? "merchant_pos" : undefined);
+  const metadata = {
+    ...collectionMetadata(seller, source),
+    ...(options?.extraMetadata ?? {}),
+  };
+  const persistedMetadata: Partial<CollectionMetadata> = {
+    ...(source ? { source } : {}),
+    ...(options?.persistedMetadata ?? {}),
+  };
   const provider = getPaymentProvider();
 
   // Monnify: checkout-URL QR only. Paystack: native Visa QR when available.
@@ -139,6 +154,7 @@ export async function createCollectionInvoice(
           qrImageUrl: qr.url,
           paymentChannel: "visa_qr",
           expiresAt: expiresAt.toISOString(),
+          ...persistedMetadata,
         };
         await persistCollectionTx(seller, reference, amountKobo, txMetadata);
         return {
@@ -154,7 +170,14 @@ export async function createCollectionInvoice(
     }
   }
 
-  return createCheckoutInvoice(seller, amountKobo, note, expiresAt, metadata);
+  return createCheckoutInvoice(
+    seller,
+    amountKobo,
+    note,
+    expiresAt,
+    metadata,
+    persistedMetadata
+  );
 }
 
 export async function completeCollection(
@@ -204,6 +227,13 @@ export async function completeCollection(
   });
 
   const newBalance = await updateUserWallet(seller.id, amountKobo);
+
+  try {
+    const { completeCircleContributionFromCollection } = await import("./circles.js");
+    await completeCircleContributionFromCollection(reference);
+  } catch (err) {
+    console.error("Circle contribution reconciliation failed:", err);
+  }
 
   await sendText(
     seller.phone,
