@@ -124,15 +124,34 @@ export async function getPersonalExpenseBreakdown(
   now = new Date()
 ) {
   const bounds = personalExpensePeriod(period, now);
-  const rows = await prisma.personalExpense.findMany({
-    where: {
-      userId,
-      status: HouseholdExpenseStatus.CONFIRMED,
-      occurredAt: { gte: bounds.start, lt: bounds.end },
-    },
-    orderBy: { occurredAt: "desc" },
-  });
+  const [personalRows, membership] = await Promise.all([
+    prisma.personalExpense.findMany({
+      where: {
+        userId,
+        status: HouseholdExpenseStatus.CONFIRMED,
+        occurredAt: { gte: bounds.start, lt: bounds.end },
+      },
+      orderBy: { occurredAt: "desc" },
+    }),
+    prisma.householdMember.findUnique({
+      where: { userId },
+      select: { householdId: true },
+    }),
+  ]);
 
+  const householdRows = membership
+    ? await prisma.householdExpense.findMany({
+        where: {
+          householdId: membership.householdId,
+          payerId: userId,
+          status: HouseholdExpenseStatus.CONFIRMED,
+          occurredAt: { gte: bounds.start, lt: bounds.end },
+        },
+        orderBy: { occurredAt: "desc" },
+      })
+    : [];
+
+  const rows = [...personalRows, ...householdRows];
   const byCategory = new Map<string, number>();
   let totalKobo = 0;
   for (const row of rows) {
