@@ -1164,6 +1164,22 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.COLLECT_ENTER_AMOUNT:
         await handleCollectAmount(phone, user, session.id, msg, context);
         break;
+      case ConversationState.CIRCLE_ENTER_NAME:
+      case ConversationState.CIRCLE_ENTER_AMOUNT:
+      case ConversationState.CIRCLE_ENTER_TARGET:
+      case ConversationState.CIRCLE_ENTER_FREQUENCY:
+      case ConversationState.CIRCLE_ENTER_INVITE: {
+        const circles = await import("./circles-router.js");
+        await circles.handleCircleSetupState(
+          phone,
+          user,
+          session.id,
+          session.state,
+          msg,
+          context
+        );
+        break;
+      }
       case ConversationState.BUDGET_MENU:
         await handleBudgetMenu(phone, user, session.id, msg);
         break;

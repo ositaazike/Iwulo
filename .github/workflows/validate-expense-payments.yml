@@ -32,6 +32,7 @@ jobs:
       VTPASS_PUBLIC_KEY: sandbox-validation
       VTPASS_SANDBOX: "true"
       PAYMENTS_MENU_ENABLED: "true"
+      CIRCLE_PAYMENTS_ENABLED: "false"
       AI_ENABLED: "false"
       PORT: "3000"
     steps:
@@ -55,6 +56,37 @@ jobs:
           }
           if (!isPaymentsMenuEnabled()) throw new Error("payments flag should be enabled");
           console.log("expense/payment flag smoke passed", parsed);
+          NODE
+      - name: Circles / Ajo ledger smoke
+        run: |
+          node --input-type=module <<'NODE'
+          const { PrismaClient, CircleType, CircleFrequency } = await import("@prisma/client");
+          const { createCircle, joinCircle, getCircleSummary } = await import("./dist/services/circles.js");
+          const prisma = new PrismaClient();
+          try {
+            const owner = await prisma.user.create({ data: { phone: "2348000000001", displayName: "Owner" } });
+            const member = await prisma.user.create({ data: { phone: "2348000000002", displayName: "Member" } });
+            const circle = await createCircle({
+              creatorId: owner.id,
+              name: "Launch Ajo",
+              type: CircleType.AJO,
+              frequency: CircleFrequency.MONTHLY,
+              contributionAmountKobo: 2000000
+            });
+            if (!circle.inviteCode) throw new Error("circle invite code missing");
+            const joined = await joinCircle(member.id, circle.inviteCode);
+            if (joined.alreadyMember) throw new Error("new member incorrectly reported as existing");
+            const summary = await getCircleSummary(owner.id, circle.id);
+            if (summary.memberCount !== 2) throw new Error("expected 2 circle members");
+            if (summary.totalPaidKobo !== 0) throw new Error("fresh circle should have zero paid");
+            console.log("circles smoke passed", {
+              inviteCode: circle.inviteCode,
+              memberCount: summary.memberCount,
+              cycle: summary.cycleKey
+            });
+          } finally {
+            await prisma.$disconnect();
+          }
           NODE
       - name: Start API and check health
         run: |

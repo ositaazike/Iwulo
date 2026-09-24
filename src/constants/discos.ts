@@ -73,6 +73,11 @@ export interface SessionContext {
   kycTotalSteps?: number;
   collectionNote?: string;
   pendingCollectionRef?: string;
+  circleType?: "AJO" | "GOAL" | "CONTRIBUTION";
+  circleName?: string;
+  circleContributionAmountKobo?: number;
+  circleTargetAmountKobo?: number;
+  circleId?: string;
   cryptoNetwork?: "bep20" | "trc20";
   cryptoFromAmount?: string;
   cryptoExpectedNgn?: string;
