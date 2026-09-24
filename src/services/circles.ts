@@ -4,6 +4,7 @@ import {
   CircleFrequency,
   CircleRole,
   CircleType,
+  TransactionStatus,
   type User,
 } from "@prisma/client";
 import { prisma } from "../db/client.js";
@@ -197,6 +198,42 @@ export async function createCirclePaymentRequest(
   });
   if (existing?.status === CircleContributionStatus.PAID) {
     throw new Error("CIRCLE_ALREADY_PAID");
+  }
+
+  if (existing?.paymentReference) {
+    const tx = await prisma.transaction.findUnique({
+      where: { reference: existing.paymentReference },
+    });
+    const meta =
+      tx?.metadata && typeof tx.metadata === "object" && !Array.isArray(tx.metadata)
+        ? (tx.metadata as Record<string, unknown>)
+        : {};
+    const expiresAt =
+      typeof meta.expiresAt === "string" ? new Date(meta.expiresAt) : null;
+    const checkoutUrl =
+      typeof meta.checkoutUrl === "string" ? meta.checkoutUrl : undefined;
+    const qrImageUrl =
+      typeof meta.qrImageUrl === "string" ? meta.qrImageUrl : "";
+    const paymentChannel =
+      meta.paymentChannel === "visa_qr" ? "visa_qr" : "checkout_link";
+
+    if (
+      tx?.status === TransactionStatus.AWAITING_PAYMENT &&
+      expiresAt &&
+      expiresAt.getTime() > Date.now()
+    ) {
+      return {
+        contributionId: existing.id,
+        invoice: {
+          reference: existing.paymentReference,
+          amountKobo: existing.amountKobo,
+          qrImageUrl,
+          checkoutUrl,
+          paymentChannel,
+          expiresAt,
+        },
+      };
+    }
   }
 
   const organizer = circle.createdBy;
