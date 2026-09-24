@@ -207,6 +207,11 @@ export async function sendMainMenuToUser(phone: string, user: User) {
       title: "My breakdown",
       description: "Weekly or monthly spending by category",
     },
+    {
+      id: MENU_ACTIONS.CIRCLES_MENU,
+      title: "Circles & contributions",
+      description: "Ajo, savings goals and joint contributions",
+    },
   ];
 
   if (membership) {
@@ -351,6 +356,11 @@ export async function routeMenuAction(
 ): Promise<boolean> {
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
+
+  const circles = await import("./circles-router.js");
+  if (await circles.tryHandleCircleIdleAction(phone, user, sessionId, rawInput)) {
+    return true;
+  }
 
   if (input === MENU_ACTIONS.MY_BREAKDOWN) {
     const { sendBreakdownMenu } = await import("./personal-expense-router.js");
