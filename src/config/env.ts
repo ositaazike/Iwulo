@@ -13,6 +13,10 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  CIRCLE_PAYMENTS_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
   VTPASS_API_KEY: z.string().min(1),
   VTPASS_PUBLIC_KEY: z.string().min(1),
   VTPASS_SANDBOX: z
@@ -254,6 +258,10 @@ export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVe
 
 export function isPaymentsMenuEnabled(): boolean {
   return env.PAYMENTS_MENU_ENABLED === true;
+}
+
+export function isCirclePaymentsEnabled(): boolean {
+  return env.CIRCLE_PAYMENTS_ENABLED === true;
 }
 
 export function isSupermarketEnabled(): boolean {
