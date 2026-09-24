@@ -14,6 +14,7 @@ import {
   isGiftCardsEnabled,
   isLogisticsEnabled,
   isSupermarketEnabled,
+  isPaymentsMenuEnabled,
 } from "../config/env.js";
 
 const MENU_ACTION_IDS = new Set<string>(Object.values(MENU_ACTIONS));
@@ -198,23 +199,33 @@ export async function sendMainMenuToUser(phone: string, user: User) {
   const lang = langOf(user);
   const { getUserHouseholdMembership } = await import("../services/household.js");
   const membership = await getUserHouseholdMembership(user.id);
-  const house = membership
-    ? `\n🏠 House · *${formatNaira(membership.household.walletBalanceKobo)}*`
-    : "";
-  const header = `${mainMenuHeader(lang, user)}${house}`;
+  const header = mainMenuHeader(lang, user);
 
-  await sendList(phone, header, t(lang, "mainMenuPrompt"), [
+  const moneyRows: WhatsAppListRow[] = [
     {
-      title: t(lang, "menuSectionFamily"),
-      rows: [
-        {
-          id: MENU_ACTIONS.BUDGET_FAMILY_MENU,
-          title: t(lang, "householdContributeAction"),
-          description: t(lang, "householdContributeDesc"),
-        },
-      ],
+      id: MENU_ACTIONS.MY_BREAKDOWN,
+      title: "My breakdown",
+      description: "Weekly or monthly spending by category",
     },
+  ];
+
+  if (membership) {
+    moneyRows.push({
+      id: MENU_ACTIONS.HOUSEHOLD_VIEW_LEDGER,
+      title: "Household ledger",
+      description: "Shared family expenses",
+    });
+  }
+
+  const sections: Array<{ title: string; rows: WhatsAppListRow[] }> = [
     {
+      title: "Track money",
+      rows: moneyRows,
+    },
+  ];
+
+  if (isPaymentsMenuEnabled()) {
+    sections.push({
       title: t(lang, "menuSectionPay"),
       rows: [
         {
@@ -238,8 +249,17 @@ export async function sendMainMenuToUser(phone: string, user: User) {
           description: t(lang, "menuDescFund"),
         },
       ],
-    },
-  ]);
+    });
+  }
+
+  await sendList(
+    phone,
+    header,
+    isPaymentsMenuEnabled()
+      ? "Log spending or pay a bill."
+      : "Log spending in chat, then check your breakdown.",
+    sections
+  );
 }
 
 export async function sendPayHubMenu(phone: string, user: User) {
@@ -293,6 +313,11 @@ export async function sendSupportMenu(phone: string, user: User) {
   await sendAccountHubMenu(phone, user);
 }
 
+async function sendBreakdownMenuAfterResult(phone: string) {
+  const { sendBreakdownMenu } = await import("./personal-expense-router.js");
+  await sendBreakdownMenu(phone);
+}
+
 /** @returns true if the input was a menu action and was handled. */
 export async function routeMenuAction(
   phone: string,
@@ -326,6 +351,43 @@ export async function routeMenuAction(
 ): Promise<boolean> {
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
+
+  if (input === MENU_ACTIONS.MY_BREAKDOWN) {
+    const { sendBreakdownMenu } = await import("./personal-expense-router.js");
+    await sendBreakdownMenu(phone);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BREAKDOWN_WEEK || input === MENU_ACTIONS.BREAKDOWN_MONTH) {
+    const { sendPersonalBreakdown } = await import("./personal-expense-router.js");
+    await sendPersonalBreakdown(
+      phone,
+      user,
+      input === MENU_ACTIONS.BREAKDOWN_WEEK ? "week" : "month"
+    );
+    await sendBreakdownMenuAfterResult(phone);
+    return true;
+  }
+
+  const paymentIntent =
+    input === MENU_ACTIONS.HUB_PAY ||
+    input === MENU_ACTIONS.BUY_ELECTRICITY ||
+    input === MENU_ACTIONS.BUY_AIRTIME ||
+    input === MENU_ACTIONS.BUY_DATA ||
+    input === MENU_ACTIONS.FUND_WALLET ||
+    freeTextIntent(input, "pay") ||
+    freeTextIntent(input, "buy") ||
+    freeTextIntent(input, "airtime") ||
+    freeTextIntent(input, "data") ||
+    freeTextIntent(input, "fund");
+
+  if (!isPaymentsMenuEnabled() && paymentIntent) {
+    await handlers.sendText(
+      phone,
+      "Bills and wallet payments are not enabled on this environment yet. You can still log expenses and view My breakdown."
+    );
+    await handlers.sendMainMenu(phone, user);
+    return true;
+  }
 
   if (input === MENU_ACTIONS.BUDGET_PLANNER || freeTextIntent(input, "budget")) {
     await ackMenuChoice(phone, lang, input);

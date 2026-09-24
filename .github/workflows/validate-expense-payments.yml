@@ -1,0 +1,72 @@
+name: Validate expense-first payments
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: iwulo
+          POSTGRES_PASSWORD: iwulo
+          POSTGRES_DB: iwulo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U iwulo -d iwulo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://iwulo:iwulo@localhost:5432/iwulo
+      WHATSAPP_TOKEN: test-token
+      WHATSAPP_PHONE_NUMBER_ID: "123456789"
+      WHATSAPP_VERIFY_TOKEN: test-verify-token
+      PAYSTACK_SECRET_KEY: sk_test_validation_only
+      VTPASS_API_KEY: sandbox-validation
+      VTPASS_PUBLIC_KEY: sandbox-validation
+      VTPASS_SANDBOX: "true"
+      PAYMENTS_MENU_ENABLED: "true"
+      AI_ENABLED: "false"
+      PORT: "3000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma db push
+      - run: npm run build
+      - name: Expense parser + payments flag smoke
+        run: |
+          node --input-type=module <<'NODE'
+          const { ruleBasedParseExpense } = await import("./dist/services/expense-parser.js");
+          const { isPaymentsMenuEnabled } = await import("./dist/config/env.js");
+          const parsed = ruleBasedParseExpense("fuel 5000");
+          if (!parsed || parsed.amountKobo !== 500000 || parsed.category !== "Transport") {
+            throw new Error("fuel 5000 did not parse as expected: " + JSON.stringify(parsed));
+          }
+          if (!isPaymentsMenuEnabled()) throw new Error("payments flag should be enabled");
+          console.log("expense/payment flag smoke passed", parsed);
+          NODE
+      - name: Start API and check health
+        run: |
+          node dist/index.js > /tmp/iwulo.log 2>&1 &
+          PID=$!
+          trap 'kill $PID || true; cat /tmp/iwulo.log' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/health | grep -q '"status":"ok"'; then
+              echo "health smoke passed"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/iwulo.log
+          exit 1

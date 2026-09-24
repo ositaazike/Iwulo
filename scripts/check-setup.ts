@@ -130,6 +130,39 @@ async function checkWhatsApp(): Promise<void> {
   }
 }
 
+function checkPaymentsMode(): void {
+  const enabled = process.env.PAYMENTS_MENU_ENABLED === "true";
+  const vtpassSandbox = process.env.VTPASS_SANDBOX !== "false";
+  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  const paystackMode = paystackKey.startsWith("sk_live_")
+    ? "live"
+    : paystackKey.startsWith("sk_test_")
+      ? "test"
+      : "unknown";
+
+  if (!enabled) {
+    add("Bills / wallet menu", true, "Disabled — expense-first mode");
+    return;
+  }
+
+  add(
+    "Bills / wallet menu",
+    true,
+    `Enabled — VTpass ${vtpassSandbox ? "sandbox" : "LIVE"}, Paystack ${paystackMode}`
+  );
+
+  if (!vtpassSandbox || paystackMode === "live") {
+    add(
+      "Live-money safety",
+      false,
+      "Payments menu is enabled with at least one live payment rail",
+      "Use VTPASS_SANDBOX=true and a Paystack sk_test_ key until sandbox end-to-end tests pass"
+    );
+  } else {
+    add("Live-money safety", true, "Sandbox/test payment rails detected");
+  }
+}
+
 function checkAi(): void {
   const gemini = process.env.GEMINI_API_KEY?.trim();
   const openai = process.env.OPENAI_API_KEY?.trim();
@@ -259,6 +292,7 @@ async function main() {
   await checkDatabase();
   await checkWhatsApp();
   await checkVtpass();
+  checkPaymentsMode();
   await checkPaystack();
   await checkQuidax();
   await checkMonnify();

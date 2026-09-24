@@ -1085,6 +1085,9 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
 
   session = await getSession(user.id);
 
+  const { tryHandlePersonalExpense } = await import("./personal-expense-router.js");
+  if (await tryHandlePersonalExpense(msg, user)) return;
+
   const { tryHandleForwardedExpense } = await import("./household-expense-router.js");
   if (await tryHandleForwardedExpense(msg, user)) return;
 
@@ -1220,8 +1223,13 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.HOUSEHOLD_EXPENSE_REVIEW:
       case ConversationState.HOUSEHOLD_EXPENSE_EDIT_AMOUNT:
       case ConversationState.HOUSEHOLD_EXPENSE_EDIT_CATEGORY: {
-        const expense = await import("./household-expense-router.js");
-        await expense.handleHouseholdExpenseState(phone, user, session.id, msg);
+        if (context.personalExpenseId) {
+          const expense = await import("./personal-expense-router.js");
+          await expense.handlePersonalExpenseState(phone, user, session.id, msg);
+        } else {
+          const expense = await import("./household-expense-router.js");
+          await expense.handleHouseholdExpenseState(phone, user, session.id, msg);
+        }
         break;
       }
       case ConversationState.CRYPTO_SELECT_NETWORK:

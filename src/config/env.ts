@@ -9,6 +9,10 @@ const envSchema = z.object({
   WHATSAPP_APP_SECRET: z.string().optional(),
   PAYSTACK_SECRET_KEY: z.string().min(1),
   PAYSTACK_WEBHOOK_SECRET: z.string().optional(),
+  PAYMENTS_MENU_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
   VTPASS_API_KEY: z.string().min(1),
   VTPASS_PUBLIC_KEY: z.string().min(1),
   VTPASS_SANDBOX: z
@@ -247,6 +251,10 @@ export function isMonnifyConfigured(): boolean {
 
 export const whatsappGraphApiVersion = "v25.0";
 export const whatsappGraphUrl = `https://graph.facebook.com/${whatsappGraphApiVersion}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+
+export function isPaymentsMenuEnabled(): boolean {
+  return env.PAYMENTS_MENU_ENABLED === true;
+}
 
 export function isSupermarketEnabled(): boolean {
   return env.SUPERMARKET_ENABLED;

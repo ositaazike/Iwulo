@@ -32,8 +32,10 @@ const IDLE_STATES: ConversationState[] = [
 ];
 
 const LOG_KEYWORD = /^\s*log\b/i;
-const EXPENSE_SIGNAL = /(₦|ngn|naira|\bn\d)/i;
+const EXPENSE_SIGNAL = /(₦|ngn|naira|\bn\d|\d)/i;
 const EXPENSE_VERB = /\b(paid|spent|bought|cost|charged|debited|log|logged)\b/i;
+const EXPENSE_NOUN = /\b(fuel|petrol|diesel|food|lunch|dinner|breakfast|transport|uber|bolt|bus|fare|groceries?|market|rent|school|fees?|health|hospital|pharmacy|shopping|clothes|salon|barber|internet|wifi|dstv|gotv|water|gas)\b/i;
+const MONEY_MOVING = /\b(buy|purchase|vend|recharge|fund|transfer|sell|electricity|airtime|data|token|meter)\b/i;
 
 function langOf(user: User): Language {
   return getUserLanguage(user);
@@ -62,7 +64,8 @@ export function shouldConsider(msg: InboundMessage): boolean {
   if (!text) return false;
   if (msg.forwarded) return true;
   if (LOG_KEYWORD.test(text)) return true;
-  return EXPENSE_SIGNAL.test(text) && EXPENSE_VERB.test(text);
+  if (MONEY_MOVING.test(text) && !EXPENSE_VERB.test(text)) return false;
+  return EXPENSE_SIGNAL.test(text) && (EXPENSE_VERB.test(text) || EXPENSE_NOUN.test(text));
 }
 
 function stripLogPrefix(text: string): string {
