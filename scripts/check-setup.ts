@@ -163,6 +163,33 @@ function checkPaymentsMode(): void {
   }
 }
 
+function checkCirclePaymentsMode(): void {
+  const enabled = process.env.CIRCLE_PAYMENTS_ENABLED === "true";
+  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  const paystackMode = paystackKey.startsWith("sk_live_")
+    ? "live"
+    : paystackKey.startsWith("sk_test_")
+      ? "test"
+      : "unknown";
+
+  if (!enabled) {
+    add("Circle payments", true, "Disabled — Circles run as invitation + contribution ledger only");
+    return;
+  }
+
+  if (paystackMode === "live") {
+    add(
+      "Circle payments",
+      false,
+      "Enabled with live Paystack credentials",
+      "Keep CIRCLE_PAYMENTS_ENABLED=false until the settlement/custody model is approved; use test credentials for sandbox validation"
+    );
+    return;
+  }
+
+  add("Circle payments", true, `Enabled in ${paystackMode} mode`);
+}
+
 function checkAi(): void {
   const gemini = process.env.GEMINI_API_KEY?.trim();
   const openai = process.env.OPENAI_API_KEY?.trim();
@@ -293,6 +320,7 @@ async function main() {
   await checkWhatsApp();
   await checkVtpass();
   checkPaymentsMode();
+  checkCirclePaymentsMode();
   await checkPaystack();
   await checkQuidax();
   await checkMonnify();
