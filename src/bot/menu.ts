@@ -313,6 +313,11 @@ export async function sendSupportMenu(phone: string, user: User) {
   await sendAccountHubMenu(phone, user);
 }
 
+async function sendBreakdownMenuAfterResult(phone: string) {
+  const { sendBreakdownMenu } = await import("./personal-expense-router.js");
+  await sendBreakdownMenu(phone);
+}
+
 /** @returns true if the input was a menu action and was handled. */
 export async function routeMenuAction(
   phone: string,
@@ -346,6 +351,43 @@ export async function routeMenuAction(
 ): Promise<boolean> {
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
+
+  if (input === MENU_ACTIONS.MY_BREAKDOWN) {
+    const { sendBreakdownMenu } = await import("./personal-expense-router.js");
+    await sendBreakdownMenu(phone);
+    return true;
+  }
+  if (input === MENU_ACTIONS.BREAKDOWN_WEEK || input === MENU_ACTIONS.BREAKDOWN_MONTH) {
+    const { sendPersonalBreakdown } = await import("./personal-expense-router.js");
+    await sendPersonalBreakdown(
+      phone,
+      user,
+      input === MENU_ACTIONS.BREAKDOWN_WEEK ? "week" : "month"
+    );
+    await sendBreakdownMenuAfterResult(phone);
+    return true;
+  }
+
+  const paymentIntent =
+    input === MENU_ACTIONS.HUB_PAY ||
+    input === MENU_ACTIONS.BUY_ELECTRICITY ||
+    input === MENU_ACTIONS.BUY_AIRTIME ||
+    input === MENU_ACTIONS.BUY_DATA ||
+    input === MENU_ACTIONS.FUND_WALLET ||
+    freeTextIntent(input, "pay") ||
+    freeTextIntent(input, "buy") ||
+    freeTextIntent(input, "airtime") ||
+    freeTextIntent(input, "data") ||
+    freeTextIntent(input, "fund");
+
+  if (!isPaymentsMenuEnabled() && paymentIntent) {
+    await handlers.sendText(
+      phone,
+      "Bills and wallet payments are not enabled on this environment yet. You can still log expenses and view My breakdown."
+    );
+    await handlers.sendMainMenu(phone, user);
+    return true;
+  }
 
   if (input === MENU_ACTIONS.BUDGET_PLANNER || freeTextIntent(input, "budget")) {
     await ackMenuChoice(phone, lang, input);
