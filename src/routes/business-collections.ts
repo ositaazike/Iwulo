@@ -175,6 +175,8 @@ function friendlyPaymentError(error: unknown): string {
       return "Online payments are not enabled for this collection yet.";
     case "KYC_REQUIRED":
       return "This organiser is still completing payment verification.";
+    case "COLLECTION_WALLET_LIMIT":
+      return "This collection is temporarily unable to accept more payments. Please contact the organiser.";
     case "COLLECTION_MIN_AMOUNT":
       return "The minimum payment is ₦100.";
     case "PAYER_NAME_REQUIRED":
