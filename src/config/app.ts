@@ -32,3 +32,7 @@ export function merchantPosPayUrl(code: string): string {
 export function merchantPosCardUrl(code: string): string {
   return `${publicBaseUrl()}/pay/pos/${encodeURIComponent(code.toUpperCase())}/card.png`;
 }
+
+export function businessCollectionUrl(code: string): string {
+  return `${publicBaseUrl()}/collect/${encodeURIComponent(code.toUpperCase())}`;
+}

@@ -17,6 +17,24 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  COLLECT_CAMPAIGN_PAYMENTS_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
+  COLLECT_PLATFORM_FEE_BPS: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 0;
+      return Number.isFinite(n) && n >= 0 && n <= 2000 ? n : 0;
+    }),
+  COLLECT_PLATFORM_FEE_FLAT_KOBO: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 0;
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }),
   VTPASS_API_KEY: z.string().min(1),
   VTPASS_PUBLIC_KEY: z.string().min(1),
   VTPASS_SANDBOX: z
@@ -262,6 +280,17 @@ export function isPaymentsMenuEnabled(): boolean {
 
 export function isCirclePaymentsEnabled(): boolean {
   return env.CIRCLE_PAYMENTS_ENABLED === true;
+}
+
+export function isCollectCampaignPaymentsEnabled(): boolean {
+  return env.COLLECT_CAMPAIGN_PAYMENTS_ENABLED === true;
+}
+
+export function getCollectPlatformFeeConfig(): { bps: number; flatKobo: number } {
+  return {
+    bps: env.COLLECT_PLATFORM_FEE_BPS,
+    flatKobo: env.COLLECT_PLATFORM_FEE_FLAT_KOBO,
+  };
 }
 
 export function isSupermarketEnabled(): boolean {

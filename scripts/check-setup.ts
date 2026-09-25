@@ -190,6 +190,43 @@ function checkCirclePaymentsMode(): void {
   add("Circle payments", true, `Enabled in ${paystackMode} mode`);
 }
 
+function checkCollectCampaignMode(): void {
+  const enabled = process.env.COLLECT_CAMPAIGN_PAYMENTS_ENABLED === "true";
+  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  const paystackMode = paystackKey.startsWith("sk_live_")
+    ? "live"
+    : paystackKey.startsWith("sk_test_")
+      ? "test"
+      : "unknown";
+  const feeBps = Number(process.env.COLLECT_PLATFORM_FEE_BPS ?? 0);
+  const flatKobo = Number(process.env.COLLECT_PLATFORM_FEE_FLAT_KOBO ?? 0);
+
+  if (!enabled) {
+    add(
+      "Iwulo Collect campaigns",
+      true,
+      `Checkout disabled — campaign setup/links/ledger available. Configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`
+    );
+    return;
+  }
+
+  if (paystackMode === "live") {
+    add(
+      "Iwulo Collect campaigns",
+      false,
+      `LIVE checkout enabled; configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`,
+      "Validate campaign checkout + webhook reconciliation in test mode before enabling live collections"
+    );
+    return;
+  }
+
+  add(
+    "Iwulo Collect campaigns",
+    true,
+    `Enabled in ${paystackMode} mode; configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`
+  );
+}
+
 function checkAi(): void {
   const gemini = process.env.GEMINI_API_KEY?.trim();
   const openai = process.env.OPENAI_API_KEY?.trim();
@@ -321,6 +358,7 @@ async function main() {
   await checkVtpass();
   checkPaymentsMode();
   checkCirclePaymentsMode();
+  checkCollectCampaignMode();
   await checkPaystack();
   await checkQuidax();
   await checkMonnify();

@@ -25,6 +25,10 @@ export interface CollectionMetadata {
   source?: string;
   circleId?: string;
   circleMemberId?: string;
+  businessCollectionCampaignId?: string;
+  businessCollectionPaymentId?: string;
+  merchantCreditKobo?: number;
+  platformFeeKobo?: number;
 }
 
 export interface CollectionInvoiceResult {
@@ -126,6 +130,15 @@ export async function createCollectionInvoice(
     throw new Error("KYC_REQUIRED");
   }
 
+  const plannedMerchantCreditKobo =
+    typeof options?.persistedMetadata?.merchantCreditKobo === "number"
+      ? options.persistedMetadata.merchantCreditKobo
+      : amountKobo;
+
+  if (wouldExceedWalletLimit(seller, plannedMerchantCreditKobo)) {
+    throw new Error("COLLECTION_WALLET_LIMIT");
+  }
+
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
   const source = options?.source ?? (note === "merchant_pos" ? "merchant_pos" : undefined);
   const metadata = {
@@ -211,7 +224,12 @@ export async function completeCollection(
     return;
   }
 
-  if (wouldExceedWalletLimit(seller, amountKobo)) {
+  const merchantCreditKobo =
+    typeof meta.merchantCreditKobo === "number" && meta.merchantCreditKobo >= 0
+      ? meta.merchantCreditKobo
+      : amountKobo;
+
+  if (wouldExceedWalletLimit(seller, merchantCreditKobo)) {
     await sendText(
       seller.phone,
       t(lang, "kycWalletLimitReached", {
@@ -226,7 +244,7 @@ export async function completeCollection(
     data: { status: TransactionStatus.COMPLETED },
   });
 
-  const newBalance = await updateUserWallet(seller.id, amountKobo);
+  const newBalance = await updateUserWallet(seller.id, merchantCreditKobo);
 
   try {
     const { completeCircleContributionFromCollection } = await import("./circles.js");
@@ -235,14 +253,23 @@ export async function completeCollection(
     console.error("Circle contribution reconciliation failed:", err);
   }
 
-  await sendText(
-    seller.phone,
-    t(lang, "collectionPaid", {
-      amount: formatNaira(amountKobo),
-      balance: formatNaira(newBalance),
-      ref: reference,
-    })
-  );
+  try {
+    const { reconcileBusinessCollectionPayment } = await import("./business-collections.js");
+    await reconcileBusinessCollectionPayment(reference);
+  } catch (err) {
+    console.error("Business collection reconciliation failed:", err);
+  }
+
+  if (meta.source !== "business_collection") {
+    await sendText(
+      seller.phone,
+      t(lang, "collectionPaid", {
+        amount: formatNaira(merchantCreditKobo),
+        balance: formatNaira(newBalance),
+        ref: reference,
+      })
+    );
+  }
 }
 
 export async function cancelCollectionInvoice(

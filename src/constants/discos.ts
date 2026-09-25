@@ -78,6 +78,11 @@ export interface SessionContext {
   circleContributionAmountKobo?: number;
   circleTargetAmountKobo?: number;
   circleId?: string;
+  businessCollectionKind?: "ESTATE" | "CHURCH" | "SCHOOL" | "ASSOCIATION" | "BUSINESS" | "EVENT" | "OTHER";
+  businessCollectionName?: string;
+  businessCollectionAmountMode?: "FIXED" | "FLEXIBLE";
+  businessCollectionFixedAmountKobo?: number;
+  businessCollectionTargetAmountKobo?: number;
   cryptoNetwork?: "bep20" | "trc20";
   cryptoFromAmount?: string;
   cryptoExpectedNgn?: string;

@@ -9,6 +9,7 @@ import { registerQuidaxWebhook } from "./webhooks/quidax.js";
 import { registerLegalRoutes } from "./routes/legal.js";
 import { registerCollectionQrRoutes } from "./routes/collection-qr.js";
 import { registerMerchantPosRoutes } from "./routes/merchant-pos.js";
+import { registerBusinessCollectionRoutes } from "./routes/business-collections.js";
 import { registerLoginRoutes } from "./routes/login.js";
 import { registerLandingRoutes } from "./routes/landing.js";
 import { registerSupermarketApiRoutes } from "./routes/supermarket-api.js";
@@ -51,6 +52,7 @@ async function start() {
   await registerLegalRoutes(app);
   await registerCollectionQrRoutes(app);
   await registerMerchantPosRoutes(app);
+  await registerBusinessCollectionRoutes(app);
   await registerLandingRoutes(app);
   await registerLoginRoutes(app);
   await registerSupermarketApiRoutes(app);
