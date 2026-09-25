@@ -222,6 +222,14 @@ export async function sendMainMenuToUser(phone: string, user: User) {
     });
   }
 
+  if (isBusinessAccount(user)) {
+    moneyRows.push({
+      id: MENU_ACTIONS.COLLECT_PAYMENT,
+      title: "Iwulo Collect",
+      description: "Collect levies, dues, fees and invoices",
+    });
+  }
+
   const sections: Array<{ title: string; rows: WhatsAppListRow[] }> = [
     {
       title: "Track money",
@@ -356,6 +364,11 @@ export async function routeMenuAction(
 ): Promise<boolean> {
   const input = rawInput.toLowerCase();
   const lang = langOf(user);
+
+  const collect = await import("./collection-router.js");
+  if (await collect.tryHandleCollectIdleAction(phone, user, sessionId, rawInput)) {
+    return true;
+  }
 
   const circles = await import("./circles-router.js");
   if (await circles.tryHandleCircleIdleAction(phone, user, sessionId, rawInput)) {
