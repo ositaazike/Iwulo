@@ -1164,6 +1164,22 @@ export async function routeMessage(msg: InboundMessage): Promise<void> {
       case ConversationState.COLLECT_ENTER_AMOUNT:
         await handleCollectAmount(phone, user, session.id, msg, context);
         break;
+      case ConversationState.COLLECT_CAMPAIGN_NAME:
+      case ConversationState.COLLECT_CAMPAIGN_AMOUNT_MODE:
+      case ConversationState.COLLECT_CAMPAIGN_AMOUNT:
+      case ConversationState.COLLECT_CAMPAIGN_TARGET:
+      case ConversationState.COLLECT_CAMPAIGN_FREQUENCY: {
+        const collect = await import("./collection-router.js");
+        await collect.handleBusinessCollectSetupState(
+          phone,
+          user,
+          session.id,
+          session.state,
+          msg,
+          context
+        );
+        break;
+      }
       case ConversationState.CIRCLE_ENTER_NAME:
       case ConversationState.CIRCLE_ENTER_AMOUNT:
       case ConversationState.CIRCLE_ENTER_TARGET:
