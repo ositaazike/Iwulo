@@ -33,6 +33,10 @@ jobs:
       VTPASS_SANDBOX: "true"
       PAYMENTS_MENU_ENABLED: "true"
       CIRCLE_PAYMENTS_ENABLED: "false"
+      COLLECT_CAMPAIGN_PAYMENTS_ENABLED: "false"
+      COLLECT_PLATFORM_FEE_BPS: "100"
+      COLLECT_PLATFORM_FEE_FLAT_KOBO: "0"
+      PUBLIC_BASE_URL: "http://127.0.0.1:3000"
       AI_ENABLED: "false"
       PORT: "3000"
     steps:
@@ -88,6 +92,85 @@ jobs:
             await prisma.$disconnect();
           }
           NODE
+      - name: Iwulo Collect campaign + revenue ledger smoke
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from "node:fs";
+          const {
+            PrismaClient,
+            AccountType,
+            BusinessCollectionKind,
+            BusinessCollectionFrequency,
+            BusinessCollectionAmountMode,
+            BusinessCollectionPaymentStatus
+          } = await import("@prisma/client");
+          const {
+            createBusinessCollectionCampaign,
+            getBusinessCollectionSummary,
+            businessCollectionFeeKobo,
+            reconcileBusinessCollectionPayment
+          } = await import("./dist/services/business-collections.js");
+
+          const prisma = new PrismaClient();
+          try {
+            const owner = await prisma.user.create({
+              data: {
+                phone: "2348000000003",
+                displayName: "Oak Estate",
+                accountType: AccountType.BUSINESS
+              }
+            });
+            const campaign = await createBusinessCollectionCampaign({
+              owner,
+              name: "September Estate Levy",
+              kind: BusinessCollectionKind.ESTATE,
+              frequency: BusinessCollectionFrequency.MONTHLY,
+              amountMode: BusinessCollectionAmountMode.FIXED,
+              fixedAmountKobo: 1500000,
+              targetAmountKobo: 15000000
+            });
+            if (!campaign.publicCode) throw new Error("public collection code missing");
+            if (businessCollectionFeeKobo(1500000) !== 15000) {
+              throw new Error("1% collection fee math failed");
+            }
+
+            const initial = await getBusinessCollectionSummary(owner.id, campaign.id);
+            if (initial.collectedKobo !== 0 || initial.outstandingKobo !== 15000000) {
+              throw new Error("initial collection summary incorrect");
+            }
+
+            await prisma.businessCollectionPayment.create({
+              data: {
+                campaignId: campaign.id,
+                cycleKey: initial.cycleKey,
+                payerName: "Flat 4 Resident",
+                payerReference: "Flat 4",
+                baseAmountKobo: 1500000,
+                platformFeeKobo: 15000,
+                grossAmountKobo: 1515000,
+                requestToken: "collect-smoke-request-token",
+                paymentReference: "IW-COLLECT-SMOKE",
+                status: BusinessCollectionPaymentStatus.PENDING
+              }
+            });
+            await reconcileBusinessCollectionPayment("IW-COLLECT-SMOKE", { notify: false });
+
+            const after = await getBusinessCollectionSummary(owner.id, campaign.id);
+            if (after.collectedKobo !== 1500000) throw new Error("collection reconciliation failed");
+            if (after.platformFeeKobo !== 15000) throw new Error("platform fee ledger failed");
+            if (after.outstandingKobo !== 13500000) throw new Error("outstanding target failed");
+
+            writeFileSync("/tmp/iwulo-collect-code", campaign.publicCode);
+            console.log("Iwulo Collect smoke passed", {
+              code: campaign.publicCode,
+              collectedKobo: after.collectedKobo,
+              platformFeeKobo: after.platformFeeKobo,
+              outstandingKobo: after.outstandingKobo
+            });
+          } finally {
+            await prisma.$disconnect();
+          }
+          NODE
       - name: Start API and check health
         run: |
           node dist/index.js > /tmp/iwulo.log 2>&1 &
@@ -95,7 +178,9 @@ jobs:
           trap 'kill $PID || true; cat /tmp/iwulo.log' EXIT
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:3000/health | grep -q '"status":"ok"'; then
-              echo "health smoke passed"
+              CODE=$(cat /tmp/iwulo-collect-code)
+              curl -fsS "http://127.0.0.1:3000/collect/$CODE" | grep -q "Iwulo Collect"
+              echo "health + public collection page smoke passed"
               exit 0
             fi
             sleep 1
