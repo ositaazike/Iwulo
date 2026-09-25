@@ -179,6 +179,8 @@ function friendlyPaymentError(error: unknown): string {
       return "The minimum payment is ₦100.";
     case "PAYER_NAME_REQUIRED":
       return "Enter your name.";
+    case "COLLECTION_REQUEST_ALREADY_PAID":
+      return "This payment request has already been completed. Refresh the collection page to start a new payment.";
     case "COLLECTION_NOT_FOUND":
       return "This collection is no longer available.";
     default:
