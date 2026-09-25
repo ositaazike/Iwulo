@@ -105,6 +105,7 @@ export const MENU_ACTIONS = {
   COLLECT_KIND_OTHER: "collect_kind_other",
   COLLECT_AMOUNT_FIXED: "collect_amount_fixed",
   COLLECT_AMOUNT_FLEXIBLE: "collect_amount_flexible",
+  COLLECT_TARGET_SKIP: "collect_target_skip",
   COLLECT_FREQ_ONE_OFF: "collect_freq_one_off",
   COLLECT_FREQ_MONTHLY: "collect_freq_monthly",
   COLLECT_OPEN_PREFIX: "collect_open_",
