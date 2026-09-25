@@ -283,6 +283,9 @@ export async function createBusinessCollectionPayment(params: {
     if (existing.campaignId !== campaign.id) {
       throw new Error("INVALID_REQUEST_TOKEN");
     }
+    if (existing.status === BusinessCollectionPaymentStatus.PAID) {
+      throw new Error("COLLECTION_REQUEST_ALREADY_PAID");
+    }
     if (existing.paymentReference) {
       const tx = await prisma.transaction.findUnique({
         where: { reference: existing.paymentReference },
