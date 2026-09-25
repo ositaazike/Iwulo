@@ -130,6 +130,15 @@ export async function createCollectionInvoice(
     throw new Error("KYC_REQUIRED");
   }
 
+  const plannedMerchantCreditKobo =
+    typeof options?.persistedMetadata?.merchantCreditKobo === "number"
+      ? options.persistedMetadata.merchantCreditKobo
+      : amountKobo;
+
+  if (wouldExceedWalletLimit(seller, plannedMerchantCreditKobo)) {
+    throw new Error("COLLECTION_WALLET_LIMIT");
+  }
+
   const expiresAt = new Date(Date.now() + COLLECTION_EXPIRY_MS);
   const source = options?.source ?? (note === "merchant_pos" ? "merchant_pos" : undefined);
   const metadata = {
