@@ -40,6 +40,11 @@ enum ConversationState {
   KYC_ENTER_ACCOUNT
   ONBOARDING
   COLLECT_ENTER_AMOUNT
+  COLLECT_CAMPAIGN_NAME
+  COLLECT_CAMPAIGN_AMOUNT_MODE
+  COLLECT_CAMPAIGN_AMOUNT
+  COLLECT_CAMPAIGN_TARGET
+  COLLECT_CAMPAIGN_FREQUENCY
   CIRCLE_ENTER_NAME
   CIRCLE_ENTER_AMOUNT
   CIRCLE_ENTER_TARGET
@@ -110,6 +115,32 @@ enum CircleRole {
 }
 
 enum CircleContributionStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum BusinessCollectionKind {
+  ESTATE
+  CHURCH
+  SCHOOL
+  ASSOCIATION
+  BUSINESS
+  EVENT
+  OTHER
+}
+
+enum BusinessCollectionFrequency {
+  ONE_OFF
+  MONTHLY
+}
+
+enum BusinessCollectionAmountMode {
+  FIXED
+  FLEXIBLE
+}
+
+enum BusinessCollectionPaymentStatus {
   PENDING
   PAID
   CANCELLED
@@ -225,6 +256,7 @@ model User {
   assignedHouseholdBills HouseholdBill[]     @relation("HouseholdBillAssignee")
   createdCircles        Circle[]            @relation("CircleCreator")
   circleMemberships     CircleMember[]
+  businessCollections    BusinessCollectionCampaign[] @relation("BusinessCollectionOwner")
 }
 
 model PersonalExpense {
@@ -327,6 +359,51 @@ model CircleContribution {
   @@unique([circleId, memberId, cycleKey])
   @@index([circleId, cycleKey, status])
   @@index([memberId, status])
+}
+
+model BusinessCollectionCampaign {
+  id              String                       @id @default(cuid())
+  ownerId         String
+  owner           User                         @relation("BusinessCollectionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  publicCode      String                       @unique
+  name            String
+  description     String?
+  kind            BusinessCollectionKind
+  frequency       BusinessCollectionFrequency
+  amountMode      BusinessCollectionAmountMode
+  fixedAmountKobo Int?
+  targetAmountKobo Int?
+  active          Boolean                      @default(true)
+  payments        BusinessCollectionPayment[]
+  createdAt       DateTime                     @default(now())
+  updatedAt       DateTime                     @updatedAt
+
+  @@index([ownerId, active])
+  @@index([kind, active])
+}
+
+model BusinessCollectionPayment {
+  id                String                          @id @default(cuid())
+  campaignId        String
+  campaign          BusinessCollectionCampaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  cycleKey          String
+  payerName         String
+  payerPhone        String?
+  payerReference    String?
+  baseAmountKobo    Int
+  platformFeeKobo   Int                             @default(0)
+  grossAmountKobo   Int
+  requestToken      String                          @unique
+  paymentReference  String?                         @unique
+  status            BusinessCollectionPaymentStatus @default(PENDING)
+  paidAt            DateTime?
+  createdAt         DateTime                        @default(now())
+  updatedAt         DateTime                        @updatedAt
+
+  @@index([campaignId, cycleKey, status])
+  @@index([campaignId, paidAt])
+  @@index([payerPhone])
+  @@index([payerReference])
 }
 
 model Household {
