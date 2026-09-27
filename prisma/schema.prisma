@@ -153,6 +153,12 @@ enum PaymentRouteStatus {
   FAILED
 }
 
+enum WebhookProcessingStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 enum HouseholdExpenseVisibility {
   SHARED
   PRIVATE
@@ -648,10 +654,15 @@ model SupermarketOrder {
 }
 
 model ProcessedWebhook {
-  id         String   @id @default(cuid())
-  externalId String   @unique
+  id         String                  @id @default(cuid())
+  externalId String                  @unique
   source     String
-  createdAt  DateTime @default(now())
+  status     WebhookProcessingStatus @default(COMPLETED)
+  lastError  String?
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+
+  @@index([source, status])
 }
 
 model RiderProfile {
