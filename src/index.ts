@@ -108,7 +108,7 @@ async function start() {
 
   await seedSupermarketCatalogIfNeeded();
 
-  await app.listen({ port: env.PORT, host: "0.0.0.0" });
+  await app.listen({ port: env.PORT, host: "::" });
   console.log(`iwulo server running on port ${env.PORT}`);
 
   const stopNavigationChecker = startNavigationIdleChecker();
