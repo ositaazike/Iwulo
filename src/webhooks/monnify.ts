@@ -84,6 +84,7 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
         amount: payment.amountKobo,
         phone,
         metadata: payment.metadata,
+        providerId: "monnify",
       });
     } catch (err) {
       console.error("Monnify webhook error:", err);
