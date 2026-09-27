@@ -12,7 +12,7 @@ import {
   handleDisbursementSuccess,
 } from "../services/airtime-buy.js";
 import { parsePhoneFromBrandEmail } from "../config/brand.js";
-import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
+import { claimWebhook, completeWebhook, failWebhook } from "../utils/helpers.js";
 import { prisma } from "../db/client.js";
 
 interface MonnifyRequest extends FastifyRequest {
@@ -25,7 +25,6 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
       typeof request.rawBody === "string"
         ? request.rawBody
         : request.rawBody?.toString("utf8") ?? "";
-
     const signature = request.headers["monnify-signature"] as string | undefined;
 
     if (!rawBody) {
@@ -34,6 +33,10 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
 
     const sandbox = isMonnifyTestMode();
     const signatureValid = verifyMonnifySignature(rawBody, signature);
+
+    // Production never accepts an unsigned/invalid callback. Monnify's sandbox
+    // may omit the signature, so unsigned sandbox callbacks are accepted only
+    // as a trigger for server-to-server transaction verification below.
     if (!sandbox && !signatureValid) {
       return reply.status(401).send("Invalid signature");
     }
@@ -41,85 +44,118 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
       return reply.status(401).send("Invalid signature");
     }
 
+    let payload: ReturnType<typeof parseMonnifyWebhook>;
+    try {
+      payload = parseMonnifyWebhook(rawBody);
+    } catch {
+      return reply.status(400).send("Invalid payload");
+    }
+
+    const eventType = payload.eventType ?? "TRANSACTION";
+    const payment = normalizeMonnifyPaymentEvent(payload);
+    if (!payment) {
+      return reply.status(200).send("OK");
+    }
+
+    // Authenticate/parse synchronously, then acknowledge quickly. Processing is
+    // idempotent and retryable in our own ledger.
     reply.status(200).send("OK");
 
+    const status = String(payment.status ?? "").toUpperCase();
+    const isDisbursement =
+      eventType.toUpperCase().includes("DISBURSE") ||
+      payment.reference.startsWith("PAYOUT_");
+    const eventId =
+      `monnify_${eventType}_${payment.reference}_${payment.amountKobo}_${status}`;
+
     try {
-      const payload = parseMonnifyWebhook(rawBody);
-      const eventType = payload.eventType ?? "TRANSACTION";
-      const payment = normalizeMonnifyPaymentEvent(payload);
+      if (isDisbursement) {
+        if (!["PAID", "SUCCESS", "FAILED", "REVERSED"].includes(status)) return;
 
-      if (!payment || payment.status !== "PAID") return;
-
-      // Monnify sandbox may omit monnify-signature. In that environment,
-      // transaction requery is mandatory before Iwulo accepts any value.
-      // We also requery production collection events for defense in depth.
-      if (!eventType.includes("DISBURSE")) {
-        const verified = await verifyMonnifyTransaction(payment.reference);
-        const verifiedStatus = String(verified.paymentStatus ?? "").toUpperCase();
-        const verifiedAmountKobo = Math.round(Number(verified.amountPaid ?? 0) * 100);
-        if (
-          verifiedStatus !== "PAID" ||
-          verifiedAmountKobo !== payment.amountKobo
-        ) {
-          console.error("SECURITY: Monnify requery mismatch", {
-            reference: payment.reference,
-            webhookAmountKobo: payment.amountKobo,
-            verifiedAmountKobo,
-            verifiedStatus,
-          });
-          return;
-        }
-      }
-
-      const eventId = `monnify_${payment.reference}_${payment.amountKobo}`;
-      if (await isWebhookProcessed(eventId, "monnify")) return;
-      const marked = await markWebhookProcessed(eventId, "monnify");
-      if (!marked) return;
-
-      if (
-        eventType.includes("DISBURSE") ||
-        payment.reference.startsWith("PAYOUT_")
-      ) {
-        if (payment.status === "PAID" || payment.status === "SUCCESS") {
-          await handleDisbursementSuccess(payment.reference);
-        } else if (payment.status === "FAILED" || payment.status === "REVERSED") {
-          await handleDisbursementFailed(payment.reference);
+        const claimed = await claimWebhook(eventId, "monnify");
+        if (!claimed) return;
+        try {
+          if (status === "PAID" || status === "SUCCESS") {
+            await handleDisbursementSuccess(payment.reference);
+          } else {
+            await handleDisbursementFailed(payment.reference);
+          }
+          await completeWebhook(eventId);
+        } catch (error) {
+          await failWebhook(eventId, error);
+          throw error;
         }
         return;
       }
 
-      let phone: string | undefined;
+      if (status !== "PAID") return;
 
-      if (payment.productType === "RESERVED_ACCOUNT" && payment.accountReference) {
-        const normalizedRef = payment.accountReference.replace(/\D/g, "");
-        const user = await prisma.user.findFirst({
-          where: {
-            OR: [
-              { phone: normalizedRef },
-              { monnifyAccountReference: payment.accountReference },
-            ],
-          },
+      // Defense in depth: do not credit from webhook fields alone. This also
+      // secures Monnify sandbox callbacks where the signature can be absent.
+      const verified = await verifyMonnifyTransaction(payment.reference);
+      const verifiedStatus = String(verified.paymentStatus ?? "").toUpperCase();
+      const verifiedAmountKobo = Math.round(Number(verified.amountPaid ?? 0) * 100);
+
+      if (
+        verifiedStatus !== "PAID" ||
+        verifiedAmountKobo !== payment.amountKobo
+      ) {
+        console.error("SECURITY: Monnify requery mismatch", {
+          reference: payment.reference,
+          webhookAmountKobo: payment.amountKobo,
+          verifiedAmountKobo,
+          verifiedStatus,
         });
-        phone = user?.phone;
+        return;
       }
 
-      if (!phone && payment.customerEmail) {
-        phone = parsePhoneFromBrandEmail(payment.customerEmail) ?? undefined;
-      }
+      const claimed = await claimWebhook(eventId, "monnify");
+      if (!claimed) return;
 
-      if (!phone && payment.metadata?.phone) {
-        phone = String(payment.metadata.phone);
-      }
+      try {
+        let phone: string | undefined;
 
-      await handlePaymentChargeSuccess({
-        reference: payment.reference,
-        amount: payment.amountKobo,
-        phone,
-        metadata: payment.metadata,
-        providerId: "monnify",
-      });
-    } catch (err) {
-      console.error("Monnify webhook error:", err);
+        if (
+          payment.productType === "RESERVED_ACCOUNT" &&
+          payment.accountReference
+        ) {
+          const normalizedRef = payment.accountReference.replace(/\D/g, "");
+          const user = await prisma.user.findFirst({
+            where: {
+              OR: [
+                { phone: normalizedRef },
+                { monnifyAccountReference: payment.accountReference },
+              ],
+            },
+          });
+          phone = user?.phone;
+        }
+
+        if (!phone && payment.customerEmail) {
+          phone = parsePhoneFromBrandEmail(payment.customerEmail) ?? undefined;
+        }
+
+        if (!phone && payment.metadata?.phone) {
+          phone = String(payment.metadata.phone);
+        }
+
+        await handlePaymentChargeSuccess({
+          reference: payment.reference,
+          amount: payment.amountKobo,
+          phone,
+          metadata: payment.metadata,
+          providerId: "monnify",
+        });
+        await completeWebhook(eventId);
+      } catch (error) {
+        await failWebhook(eventId, error);
+        throw error;
+      }
+    } catch (error) {
+      console.error(
+        "Monnify webhook processing error:",
+        error instanceof Error ? error.message : error
+      );
     }
   });
 }
