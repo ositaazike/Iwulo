@@ -101,6 +101,18 @@ function paymentProviderModes(): Array<{ id: string; mode: "live" | "test"; conf
   ];
 }
 
+function checkPiiHashSecret(): void {
+  const secret = process.env.PII_HASH_SECRET?.trim() ?? "";
+  add(
+    "PII hash secret",
+    secret.length >= 32,
+    secret.length >= 32
+      ? "Dedicated HMAC secret configured"
+      : "PII_HASH_SECRET must be at least 32 characters and must not reuse a payment-provider key",
+    secret.length >= 32 ? undefined : "Generate a random deployment secret and store it only in the server secret store"
+  );
+}
+
 function checkPaymentRouter(): void {
   const configured = paymentProviderModes().filter((p) => p.configured);
   const fixed = process.env.PAYMENT_PROVIDER?.trim() ?? "auto";
@@ -434,6 +446,7 @@ async function main() {
   await checkDatabase();
   await checkWhatsApp();
   await checkVtpass();
+  checkPiiHashSecret();
   checkPaymentRouter();
   checkFincra();
   checkPaymentsMode();
