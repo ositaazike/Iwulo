@@ -293,6 +293,8 @@ export async function processWalletFunding(
   const user = await prisma.user.findUnique({ where: { phone } });
   if (!user) return;
 
+  const fundingUserId = user.id;
+
   const { ensurePersonalAccount } = await import("./account-type.js");
   await ensurePersonalAccount(user);
   const lang = getUserLanguage(user);
@@ -312,7 +314,7 @@ export async function processWalletFunding(
     await prisma.transaction.upsert({
       where: { reference },
       create: {
-        userId: user.id,
+        userId: fundingUserId,
         reference,
         type: TransactionType.WALLET_FUNDING,
         status: TransactionStatus.PAID,
