@@ -2,7 +2,6 @@ import { TransactionStatus, TransactionType, type User, type Prisma } from "@pri
 import { brandEmail } from "../config/brand.js";
 import { collectionQrUrl } from "../config/app.js";
 import { prisma } from "../db/client.js";
-import { updateUserWallet } from "../db/session.js";
 import { getUserLanguage, t } from "../i18n/index.js";
 import { sendText } from "./whatsapp.js";
 import { initializeRoutedCheckout, type PaymentProviderId } from "./payments/index.js";
@@ -171,54 +170,87 @@ export async function completeCollection(
   });
 
   if (!tx || tx.type !== TransactionType.COLLECTION) return;
-  if (tx.status === TransactionStatus.COMPLETED) return;
+  if (tx.amountKobo !== amountKobo) {
+    throw new Error("COLLECTION_AMOUNT_MISMATCH");
+  }
 
   const meta = tx.metadata as unknown as CollectionMetadata;
-  if (isCollectionExpired(meta)) {
-    await prisma.transaction.update({
-      where: { id: tx.id },
-      data: { status: TransactionStatus.FAILED },
-    });
-    const lang = getUserLanguage(tx.user);
-    await sendText(tx.user.phone, t(lang, "collectionExpired", { ref: reference }));
-    return;
-  }
-
   const seller = tx.user;
   const lang = getUserLanguage(seller);
-
-  if (!canFundWallet(seller)) {
-    await sendText(seller.phone, t(lang, "kycRequiredForWallet"));
-    return;
-  }
-
   const merchantCreditKobo =
     typeof meta.merchantCreditKobo === "number" && meta.merchantCreditKobo >= 0
       ? meta.merchantCreditKobo
       : amountKobo;
 
-  if (wouldExceedWalletLimit(seller, merchantCreditKobo)) {
-    await sendText(
-      seller.phone,
-      t(lang, "kycWalletLimitReached", {
-        limit: formatNaira(getWalletLimitKobo(seller.kycStatus)),
-      })
-    );
-    return;
+  let creditedNow = false;
+  let newBalance = seller.walletBalanceKobo;
+
+  if (tx.status !== TransactionStatus.COMPLETED) {
+    if (isCollectionExpired(meta)) {
+      await prisma.transaction.updateMany({
+        where: {
+          id: tx.id,
+          status: { not: TransactionStatus.COMPLETED },
+        },
+        data: { status: TransactionStatus.FAILED },
+      });
+      await sendText(seller.phone, t(lang, "collectionExpired", { ref: reference }));
+      return;
+    }
+
+    if (!canFundWallet(seller)) {
+      await sendText(seller.phone, t(lang, "kycRequiredForWallet"));
+      return;
+    }
+
+    if (wouldExceedWalletLimit(seller, merchantCreditKobo)) {
+      await sendText(
+        seller.phone,
+        t(lang, "kycWalletLimitReached", {
+          limit: formatNaira(getWalletLimitKobo(seller.kycStatus)),
+        })
+      );
+      return;
+    }
+
+    const credit = await prisma.$transaction(async (db) => {
+      const claimed = await db.transaction.updateMany({
+        where: {
+          id: tx.id,
+          amountKobo,
+          status: { not: TransactionStatus.COMPLETED },
+        },
+        data: { status: TransactionStatus.COMPLETED },
+      });
+
+      if (claimed.count !== 1) {
+        const current = await db.user.findUniqueOrThrow({
+          where: { id: seller.id },
+          select: { walletBalanceKobo: true },
+        });
+        return { credited: false, balance: current.walletBalanceKobo };
+      }
+
+      const updated = await db.user.update({
+        where: { id: seller.id },
+        data: { walletBalanceKobo: { increment: merchantCreditKobo } },
+        select: { walletBalanceKobo: true },
+      });
+      return { credited: true, balance: updated.walletBalanceKobo };
+    });
+
+    creditedNow = credit.credited;
+    newBalance = credit.balance;
   }
 
-  await prisma.transaction.update({
-    where: { id: tx.id },
-    data: { status: TransactionStatus.COMPLETED },
-  });
-
-  const newBalance = await updateUserWallet(seller.id, merchantCreditKobo);
-
+  // These ledgers are idempotent. Running them even after a retry repairs a
+  // crash that happened after the atomic wallet credit but before reconciliation.
   try {
     const { completeCircleContributionFromCollection } = await import("./circles.js");
     await completeCircleContributionFromCollection(reference);
   } catch (err) {
     console.error("Circle contribution reconciliation failed:", err);
+    throw err;
   }
 
   try {
@@ -226,9 +258,10 @@ export async function completeCollection(
     await reconcileBusinessCollectionPayment(reference);
   } catch (err) {
     console.error("Business collection reconciliation failed:", err);
+    throw err;
   }
 
-  if (meta.source !== "business_collection") {
+  if (creditedNow && meta.source !== "business_collection") {
     await sendText(
       seller.phone,
       t(lang, "collectionPaid", {
