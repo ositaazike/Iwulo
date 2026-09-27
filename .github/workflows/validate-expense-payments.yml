@@ -27,7 +27,18 @@ jobs:
       WHATSAPP_TOKEN: test-token
       WHATSAPP_PHONE_NUMBER_ID: "123456789"
       WHATSAPP_VERIFY_TOKEN: test-verify-token
+      PII_HASH_SECRET: "ci-only-pii-hash-secret-32-chars-minimum"
       PAYSTACK_SECRET_KEY: sk_test_validation_only
+      PAYSTACK_WEBHOOK_SECRET: paystack-webhook-validation-secret
+      PAYMENT_PROVIDER: auto
+      PAYMENT_PROVIDER_ORDER: fincra,paystack,monnify
+      PAYMENT_PROVIDER_FAILURE_THRESHOLD: "3"
+      PAYMENT_PROVIDER_COOLDOWN_SECONDS: "300"
+      FINCRA_PUBLIC_KEY: pk_test_validation
+      FINCRA_SECRET_KEY: sk_test_validation
+      FINCRA_WEBHOOK_SECRET: fincra-webhook-validation-secret
+      FINCRA_BUSINESS_ID: fincra-business-validation
+      FINCRA_SANDBOX: "true"
       VTPASS_API_KEY: sandbox-validation
       VTPASS_PUBLIC_KEY: sandbox-validation
       VTPASS_SANDBOX: "true"
@@ -49,6 +60,140 @@ jobs:
       - run: npx prisma generate
       - run: npx prisma db push
       - run: npm run build
+      - name: Secure multi-provider routing smoke
+        run: |
+          node --input-type=module <<'NODE'
+          import crypto from "node:crypto";
+          const { PrismaClient } = await import("@prisma/client");
+          const {
+            lockPaymentRoute,
+            recordProviderFailure,
+            recordProviderSuccess,
+            validateInboundPayment
+          } = await import("./dist/services/payments/router.js");
+          const { verifyFincraSignature } = await import("./dist/services/fincra.js");
+          const {
+            claimWebhook,
+            completeWebhook,
+            failWebhook,
+            generateReference
+          } = await import("./dist/utils/helpers.js");
+
+          const prisma = new PrismaClient();
+          try {
+            const first = await lockPaymentRoute({
+              reference: "SECURE_ROUTE_1",
+              useCase: "collection",
+              amountKobo: 100000,
+              capability: "checkout"
+            });
+            if (first.providerId !== "fincra") {
+              throw new Error("expected Fincra first by configured priority");
+            }
+
+            const same = await lockPaymentRoute({
+              reference: "SECURE_ROUTE_1",
+              useCase: "collection",
+              amountKobo: 100000,
+              capability: "checkout"
+            });
+            if (same.providerId !== "fincra") {
+              throw new Error("locked route changed provider");
+            }
+
+            let integrityRejected = false;
+            try {
+              await lockPaymentRoute({
+                reference: "SECURE_ROUTE_1",
+                useCase: "collection",
+                amountKobo: 200000,
+                capability: "checkout"
+              });
+            } catch (error) {
+              integrityRejected =
+                error instanceof Error &&
+                error.message === "PAYMENT_ROUTE_INTEGRITY_MISMATCH";
+            }
+            if (!integrityRejected) {
+              throw new Error("same reference accepted a different amount");
+            }
+
+            if (!(await validateInboundPayment({
+              providerId: "fincra",
+              reference: "SECURE_ROUTE_1",
+              amountKobo: 100000
+            }))) {
+              throw new Error("valid inbound payment was rejected");
+            }
+            if (await validateInboundPayment({
+              providerId: "paystack",
+              reference: "SECURE_ROUTE_1",
+              amountKobo: 100000
+            })) {
+              throw new Error("wrong provider passed integrity validation");
+            }
+            if (await validateInboundPayment({
+              providerId: "fincra",
+              reference: "SECURE_ROUTE_1",
+              amountKobo: 99900
+            })) {
+              throw new Error("wrong amount passed integrity validation");
+            }
+
+            await recordProviderFailure("fincra", new Error("smoke 1"));
+            await recordProviderFailure("fincra", new Error("smoke 2"));
+            await recordProviderFailure("fincra", new Error("smoke 3"));
+
+            const fallback = await lockPaymentRoute({
+              reference: "SECURE_ROUTE_2",
+              useCase: "collection",
+              amountKobo: 100000,
+              capability: "checkout"
+            });
+            if (fallback.providerId !== "paystack") {
+              throw new Error("circuit breaker did not route a NEW payment to the next healthy provider");
+            }
+            await recordProviderSuccess("fincra");
+
+            const payload = JSON.stringify({ event: "charge.successful", data: { reference: "R1" } });
+            const signature = crypto
+              .createHmac("sha512", process.env.FINCRA_WEBHOOK_SECRET)
+              .update(payload)
+              .digest("hex");
+            if (!verifyFincraSignature(payload, signature)) {
+              throw new Error("valid Fincra HMAC rejected");
+            }
+            if (verifyFincraSignature(payload + "tamper", signature)) {
+              throw new Error("tampered Fincra webhook accepted");
+            }
+
+            if (!(await claimWebhook("SECURE_WEBHOOK_1", "fincra"))) {
+              throw new Error("first webhook claim failed");
+            }
+            if (await claimWebhook("SECURE_WEBHOOK_1", "fincra")) {
+              throw new Error("concurrent webhook claim was accepted");
+            }
+            await failWebhook("SECURE_WEBHOOK_1", new Error("transient"));
+            if (!(await claimWebhook("SECURE_WEBHOOK_1", "fincra"))) {
+              throw new Error("failed webhook could not be reclaimed");
+            }
+            await completeWebhook("SECURE_WEBHOOK_1");
+            if (await claimWebhook("SECURE_WEBHOOK_1", "fincra")) {
+              throw new Error("completed webhook was reclaimed");
+            }
+
+            const refs = new Set(Array.from({ length: 500 }, () => generateReference("IW")));
+            if (refs.size !== 500) throw new Error("reference collision in smoke sample");
+
+            console.log("secure routing smoke passed", {
+              lockedProvider: first.providerId,
+              fallbackProvider: fallback.providerId,
+              uniqueReferences: refs.size
+            });
+          } finally {
+            await prisma.$disconnect();
+          }
+          NODE
       - name: Expense parser + payments flag smoke
         run: |
           node --input-type=module <<'NODE'

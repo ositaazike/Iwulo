@@ -43,8 +43,14 @@ async function checkDatabase(): Promise<void> {
 
 async function checkPaystack(): Promise<void> {
   const key = process.env.PAYSTACK_SECRET_KEY?.trim();
+  const fixed = process.env.PAYMENT_PROVIDER?.trim() === "paystack";
   if (!key || key.includes("placeholder")) {
-    add("Paystack", false, "PAYSTACK_SECRET_KEY not configured", "Get key from paystack.com → Settings → API Keys");
+    add(
+      fixed ? "Paystack" : "Paystack (optional)",
+      !fixed,
+      fixed ? "PAYMENT_PROVIDER=paystack but PAYSTACK_SECRET_KEY is missing" : "Not configured",
+      fixed ? "Add a Paystack secret key" : undefined
+    );
     return;
   }
 
@@ -52,15 +58,127 @@ async function checkPaystack(): Promise<void> {
     const res = await fetch("https://api.paystack.co/balance", {
       headers: { Authorization: `Bearer ${key}` },
     });
-    if (res.ok) {
-      add("Paystack", true, "API key valid");
-    } else {
-      add("Paystack", false, `API returned ${res.status}`, "Check your secret key (sk_test_ or sk_live_)");
-    }
-  } catch (err) {
+    add(
+      "Paystack",
+      res.ok,
+      res.ok ? `API key valid (${key.startsWith("sk_live_") ? "LIVE" : "test"})` : `API returned ${res.status}`,
+      !res.ok ? "Check the configured Paystack secret key" : undefined
+    );
+  } catch {
     add("Paystack", false, "Network error reaching Paystack", "Check internet connection");
   }
 }
+
+function paymentProviderModes(): Array<{ id: string; mode: "live" | "test"; configured: boolean }> {
+  const paystack = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  const monnifyConfigured = !!(
+    process.env.MONNIFY_API_KEY?.trim() &&
+    process.env.MONNIFY_SECRET_KEY?.trim() &&
+    process.env.MONNIFY_CONTRACT_CODE?.trim()
+  );
+  const fincraConfigured = !!(
+    process.env.FINCRA_PUBLIC_KEY?.trim() &&
+    process.env.FINCRA_SECRET_KEY?.trim() &&
+    process.env.FINCRA_WEBHOOK_SECRET?.trim() &&
+    process.env.FINCRA_BUSINESS_ID?.trim()
+  );
+  return [
+    {
+      id: "paystack",
+      configured: !!paystack,
+      mode: paystack.startsWith("sk_live_") ? "live" : "test",
+    },
+    {
+      id: "monnify",
+      configured: monnifyConfigured,
+      mode: process.env.MONNIFY_SANDBOX === "false" ? "live" : "test",
+    },
+    {
+      id: "fincra",
+      configured: fincraConfigured,
+      mode: process.env.FINCRA_SANDBOX === "false" ? "live" : "test",
+    },
+  ];
+}
+
+function checkPiiHashSecret(): void {
+  const secret = process.env.PII_HASH_SECRET?.trim() ?? "";
+  add(
+    "PII hash secret",
+    secret.length >= 32,
+    secret.length >= 32
+      ? "Dedicated HMAC secret configured"
+      : "PII_HASH_SECRET must be at least 32 characters and must not reuse a payment-provider key",
+    secret.length >= 32 ? undefined : "Generate a random deployment secret and store it only in the server secret store"
+  );
+}
+
+function checkPaymentRouter(): void {
+  const configured = paymentProviderModes().filter((p) => p.configured);
+  const fixed = process.env.PAYMENT_PROVIDER?.trim() ?? "auto";
+  const order = (process.env.PAYMENT_PROVIDER_ORDER ?? "monnify,fincra,paystack")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+  if (configured.length === 0) {
+    add(
+      "Payment router",
+      false,
+      "No payment provider is configured",
+      "Configure at least one of Monnify, Fincra or Paystack in sandbox/test mode"
+    );
+    return;
+  }
+
+  if (fixed !== "auto" && !configured.some((p) => p.id === fixed)) {
+    add(
+      "Payment router",
+      false,
+      `PAYMENT_PROVIDER=${fixed} but that provider is not fully configured`
+    );
+    return;
+  }
+
+  add(
+    "Payment router",
+    true,
+    fixed === "auto"
+      ? `Secure routing active · order: ${order.join(" → ")} · configured: ${configured.map((p) => `${p.id}(${p.mode})`).join(", ")}`
+      : `Secure routing locked to ${fixed}`
+  );
+}
+
+function checkFincra(): void {
+  const values = [
+    "FINCRA_PUBLIC_KEY",
+    "FINCRA_SECRET_KEY",
+    "FINCRA_WEBHOOK_SECRET",
+    "FINCRA_BUSINESS_ID",
+  ];
+  const set = values.filter((key) => isSet(key));
+  const fixed = process.env.PAYMENT_PROVIDER?.trim() === "fincra";
+
+  if (set.length === 0) {
+    add(
+      fixed ? "Fincra" : "Fincra (optional)",
+      !fixed,
+      fixed ? "PAYMENT_PROVIDER=fincra but Fincra credentials are missing" : "Not configured"
+    );
+    return;
+  }
+
+  const complete = set.length === values.length;
+  add(
+    "Fincra",
+    complete,
+    complete
+      ? `Credentials + webhook secret configured (${process.env.FINCRA_SANDBOX === "false" ? "LIVE" : "sandbox"})`
+      : `Partial configuration: ${set.length}/${values.length} required values set`,
+    !complete ? "Set public key, secret key, webhook secret and business ID together" : undefined
+  );
+}
+
 
 async function checkVtpass(): Promise<void> {
   const apiKey = process.env.VTPASS_API_KEY?.trim();
@@ -133,12 +251,8 @@ async function checkWhatsApp(): Promise<void> {
 function checkPaymentsMode(): void {
   const enabled = process.env.PAYMENTS_MENU_ENABLED === "true";
   const vtpassSandbox = process.env.VTPASS_SANDBOX !== "false";
-  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
-  const paystackMode = paystackKey.startsWith("sk_live_")
-    ? "live"
-    : paystackKey.startsWith("sk_test_")
-      ? "test"
-      : "unknown";
+  const providers = paymentProviderModes().filter((p) => p.configured);
+  const liveProviders = providers.filter((p) => p.mode === "live");
 
   if (!enabled) {
     add("Bills / wallet menu", true, "Disabled — expense-first mode");
@@ -148,58 +262,45 @@ function checkPaymentsMode(): void {
   add(
     "Bills / wallet menu",
     true,
-    `Enabled — VTpass ${vtpassSandbox ? "sandbox" : "LIVE"}, Paystack ${paystackMode}`
+    `Enabled — VTpass ${vtpassSandbox ? "sandbox" : "LIVE"}; payment rails: ${providers.map((p) => `${p.id}(${p.mode})`).join(", ") || "none"}`
   );
 
-  if (!vtpassSandbox || paystackMode === "live") {
+  if (!vtpassSandbox || liveProviders.length > 0) {
     add(
       "Live-money safety",
       false,
-      "Payments menu is enabled with at least one live payment rail",
-      "Use VTPASS_SANDBOX=true and a Paystack sk_test_ key until sandbox end-to-end tests pass"
+      `Live rail detected: ${[!vtpassSandbox ? "VTpass" : "", ...liveProviders.map((p) => p.id)].filter(Boolean).join(", ")}`,
+      "Keep every payment/bill provider in sandbox/test until end-to-end reconciliation tests pass"
     );
   } else {
-    add("Live-money safety", true, "Sandbox/test payment rails detected");
+    add("Live-money safety", true, "All configured money rails are sandbox/test");
   }
 }
 
 function checkCirclePaymentsMode(): void {
   const enabled = process.env.CIRCLE_PAYMENTS_ENABLED === "true";
-  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
-  const paystackMode = paystackKey.startsWith("sk_live_")
-    ? "live"
-    : paystackKey.startsWith("sk_test_")
-      ? "test"
-      : "unknown";
+  const live = paymentProviderModes().filter((p) => p.configured && p.mode === "live");
 
   if (!enabled) {
     add("Circle payments", true, "Disabled — Circles run as invitation + contribution ledger only");
     return;
   }
 
-  if (paystackMode === "live") {
-    add(
-      "Circle payments",
-      false,
-      "Enabled with live Paystack credentials",
-      "Keep CIRCLE_PAYMENTS_ENABLED=false until the settlement/custody model is approved; use test credentials for sandbox validation"
-    );
-    return;
-  }
-
-  add("Circle payments", true, `Enabled in ${paystackMode} mode`);
+  add(
+    "Circle payments",
+    live.length === 0,
+    live.length === 0
+      ? "Enabled with sandbox/test payment rails"
+      : `Enabled while live providers are configured: ${live.map((p) => p.id).join(", ")}`,
+    live.length ? "Disable Circle payments until custody/settlement and live-money controls are approved" : undefined
+  );
 }
 
 function checkCollectCampaignMode(): void {
   const enabled = process.env.COLLECT_CAMPAIGN_PAYMENTS_ENABLED === "true";
-  const paystackKey = process.env.PAYSTACK_SECRET_KEY?.trim() ?? "";
-  const paystackMode = paystackKey.startsWith("sk_live_")
-    ? "live"
-    : paystackKey.startsWith("sk_test_")
-      ? "test"
-      : "unknown";
   const feeBps = Number(process.env.COLLECT_PLATFORM_FEE_BPS ?? 0);
   const flatKobo = Number(process.env.COLLECT_PLATFORM_FEE_FLAT_KOBO ?? 0);
+  const live = paymentProviderModes().filter((p) => p.configured && p.mode === "live");
 
   if (!enabled) {
     add(
@@ -210,22 +311,16 @@ function checkCollectCampaignMode(): void {
     return;
   }
 
-  if (paystackMode === "live") {
-    add(
-      "Iwulo Collect campaigns",
-      false,
-      `LIVE checkout enabled; configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`,
-      "Validate campaign checkout + webhook reconciliation in test mode before enabling live collections"
-    );
-    return;
-  }
-
   add(
     "Iwulo Collect campaigns",
-    true,
-    `Enabled in ${paystackMode} mode; configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`
+    live.length === 0,
+    live.length === 0
+      ? `Sandbox/test checkout enabled; configured fee: ${feeBps} bps + ₦${(flatKobo / 100).toFixed(2)}`
+      : `LIVE checkout enabled through: ${live.map((p) => p.id).join(", ")}`,
+    live.length ? "Complete sandbox checkout + webhook + ledger reconciliation before live collections" : undefined
   );
 }
+
 
 function checkAi(): void {
   const gemini = process.env.GEMINI_API_KEY?.trim();
@@ -293,18 +388,13 @@ async function checkMonnify(): Promise<void> {
   const secret = process.env.MONNIFY_SECRET_KEY?.trim();
   const contract = process.env.MONNIFY_CONTRACT_CODE?.trim();
 
-  if (provider === "paystack") {
-    add("Monnify (optional)", true, "PAYMENT_PROVIDER=paystack — Monnify not required");
-    return;
-  }
-
   if (!apiKey || !secret || !contract) {
     add(
       "Monnify",
       provider !== "monnify",
       provider === "monnify"
         ? "PAYMENT_PROVIDER=monnify but MONNIFY_* credentials missing"
-        : "Not configured (optional unless PAYMENT_PROVIDER=monnify)",
+        : "Not configured (optional)",
       provider === "monnify"
         ? "Add keys from Monnify dashboard → Developer, then run: npm run test:monnify"
         : undefined
@@ -344,7 +434,7 @@ function checkServer(): void {
   add(
     "Webhooks needed",
     false,
-    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: https://YOUR_DOMAIN/webhooks/paystack | Monnify: https://YOUR_DOMAIN/webhooks/monnify`,
+    `WhatsApp: https://YOUR_DOMAIN/webhooks/whatsapp | Paystack: /webhooks/paystack | Monnify: /webhooks/monnify | Fincra: /webhooks/fincra`,
     "Use ngrok http 3000 for local testing, or deploy to Railway/Render for production"
   );
 }
@@ -356,6 +446,9 @@ async function main() {
   await checkDatabase();
   await checkWhatsApp();
   await checkVtpass();
+  checkPiiHashSecret();
+  checkPaymentRouter();
+  checkFincra();
   checkPaymentsMode();
   checkCirclePaymentsMode();
   checkCollectCampaignMode();

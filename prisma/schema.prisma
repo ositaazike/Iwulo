@@ -146,6 +146,19 @@ enum BusinessCollectionPaymentStatus {
   CANCELLED
 }
 
+enum PaymentRouteStatus {
+  INITIATING
+  ACTIVE
+  COMPLETED
+  FAILED
+}
+
+enum WebhookProcessingStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 enum HouseholdExpenseVisibility {
   SHARED
   PRIVATE
@@ -359,6 +372,31 @@ model CircleContribution {
   @@unique([circleId, memberId, cycleKey])
   @@index([circleId, cycleKey, status])
   @@index([memberId, status])
+}
+
+model PaymentRoute {
+  id            String             @id @default(cuid())
+  reference     String             @unique
+  provider      String
+  useCase       String
+  amountKobo    Int
+  status        PaymentRouteStatus @default(INITIATING)
+  failureCode   String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  completedAt   DateTime?
+
+  @@index([provider, status])
+  @@index([useCase, createdAt])
+}
+
+model PaymentProviderHealth {
+  provider            String    @id
+  consecutiveFailures Int       @default(0)
+  circuitOpenUntil    DateTime?
+  lastFailureAt       DateTime?
+  lastSuccessAt       DateTime?
+  updatedAt           DateTime  @updatedAt
 }
 
 model BusinessCollectionCampaign {
@@ -616,10 +654,15 @@ model SupermarketOrder {
 }
 
 model ProcessedWebhook {
-  id         String   @id @default(cuid())
-  externalId String   @unique
+  id         String                  @id @default(cuid())
+  externalId String                  @unique
   source     String
-  createdAt  DateTime @default(now())
+  status     WebhookProcessingStatus @default(COMPLETED)
+  lastError  String?
+  createdAt  DateTime                @default(now())
+  updatedAt  DateTime                @updatedAt
+
+  @@index([source, status])
 }
 
 model RiderProfile {

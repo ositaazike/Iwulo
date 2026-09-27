@@ -1,4 +1,4 @@
-export type PaymentProviderId = "paystack" | "monnify";
+export type PaymentProviderId = "paystack" | "monnify" | "fincra";
 
 export interface DedicatedAccountResult {
   accountNumber: string;
@@ -33,6 +33,10 @@ export interface PaymentProvider {
   id: PaymentProviderId;
   isConfigured(): boolean;
   supportsVisaQr(): boolean;
+  supportsCheckout(): boolean;
+  supportsDedicatedAccount(): boolean;
+  supportsBankTransferCharge(): boolean;
+  canInitializeAmount(amountKobo: number): boolean;
   assignDedicatedAccount(params: {
     phone: string;
     firstName?: string;
