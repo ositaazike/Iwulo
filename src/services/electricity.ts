@@ -13,6 +13,7 @@ import { billProvider } from "../services/vtpass.js";
 import { sendText, notifyAdmin } from "../services/whatsapp.js";
 
 import { formatNaira, phoneToEmail } from "../utils/helpers.js";
+import { markPaymentRouteCompleted, validateInboundPayment, type PaymentProviderId } from "./payments/index.js";
 
 import {
 
@@ -438,6 +439,7 @@ export async function handlePaymentChargeSuccess(data: {
   phone?: string;
   metadata?: Record<string, unknown>;
   recipientAccountNumber?: string;
+  providerId?: PaymentProviderId;
 }): Promise<void> {
 
   const { reference, amount: amountKobo } = data;
@@ -455,6 +457,30 @@ export async function handlePaymentChargeSuccess(data: {
 
 
   if (tx) {
+    if (
+      data.providerId &&
+      !(await validateInboundPayment({
+        providerId: data.providerId,
+        reference,
+        amountKobo,
+      }))
+    ) {
+      console.error("SECURITY: rejected payment integrity mismatch", {
+        provider: data.providerId,
+        reference,
+        expectedAmountKobo: tx.amountKobo,
+        receivedAmountKobo: amountKobo,
+      });
+      await notifyAdmin(
+        `SECURITY PAYMENT REJECTED\nProvider: ${data.providerId}\nRef: ${reference}\nExpected: ${formatNaira(tx.amountKobo)}\nReceived: ${formatNaira(amountKobo)}`
+      );
+      return;
+    }
+
+    if (data.providerId) {
+      await markPaymentRouteCompleted(reference, data.providerId);
+    }
+
     if (tx.type === TransactionType.ELECTRICITY) {
       await processElectricityPayment(reference, tx.user.phone);
     } else if (tx.type === TransactionType.AIRTIME || tx.type === TransactionType.DATA) {
@@ -495,7 +521,24 @@ export async function handlePaymentChargeSuccess(data: {
     const merchant = await prisma.user.findFirst({
       where: { dvaAccountNumber: data.recipientAccountNumber },
     });
-    if (merchant) phone = merchant.phone;
+    if (merchant) {
+      if (
+        data.providerId &&
+        merchant.dvaProvider &&
+        merchant.dvaProvider !== data.providerId
+      ) {
+        console.error("SECURITY: DVA provider mismatch", {
+          reference,
+          inboundProvider: data.providerId,
+          expectedProvider: merchant.dvaProvider,
+        });
+        await notifyAdmin(
+          `SECURITY DVA PAYMENT REJECTED\nProvider: ${data.providerId}\nExpected: ${merchant.dvaProvider}\nRef: ${reference}`
+        );
+        return;
+      }
+      phone = merchant.phone;
+    }
   }
 
   if (!phone && data.metadata?.custom_fields) {
