@@ -5,7 +5,7 @@ import {
   verifyFincraSignature,
 } from "../services/fincra.js";
 import { handlePaymentChargeSuccess } from "../services/electricity.js";
-import { isWebhookProcessed, markWebhookProcessed } from "../utils/helpers.js";
+import { claimWebhook, completeWebhook, failWebhook } from "../utils/helpers.js";
 
 interface FincraRequest extends FastifyRequest {
   rawBody?: string | Buffer;
@@ -65,16 +65,21 @@ export async function registerFincraWebhook(app: FastifyInstance): Promise<void>
       }
 
       const eventId = `fincra_charge_${reference}_${verified.amountKobo}`;
-      if (await isWebhookProcessed(eventId, "fincra")) return;
-      const marked = await markWebhookProcessed(eventId, "fincra");
-      if (!marked) return;
+      const claimed = await claimWebhook(eventId, "fincra");
+      if (!claimed) return;
 
-      await handlePaymentChargeSuccess({
-        reference,
-        amount: verified.amountKobo,
-        metadata: verified.metadata ?? payload.data?.metadata,
-        providerId: "fincra",
-      });
+      try {
+        await handlePaymentChargeSuccess({
+          reference,
+          amount: verified.amountKobo,
+          metadata: verified.metadata ?? payload.data?.metadata,
+          providerId: "fincra",
+        });
+        await completeWebhook(eventId);
+      } catch (error) {
+        await failWebhook(eventId, error);
+        throw error;
+      }
     } catch (error) {
       console.error(
         "Fincra webhook verification error:",
