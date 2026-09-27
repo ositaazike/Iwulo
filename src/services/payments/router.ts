@@ -30,9 +30,9 @@ function providerOrder(): PaymentProviderId[] {
 }
 
 function supports(provider: PaymentProvider, capability: Capability, amountKobo: number): boolean {
+  if (capability === "dedicated_account") return provider.supportsDedicatedAccount();
   if (!provider.canInitializeAmount(amountKobo)) return false;
   if (capability === "checkout") return provider.supportsCheckout();
-  if (capability === "dedicated_account") return provider.supportsDedicatedAccount();
   return provider.supportsBankTransferCharge();
 }
 
@@ -171,6 +171,64 @@ export async function lockPaymentRoute(params: {
   return { providerId, provider: providers[providerId] };
 }
 
+export async function lockExplicitPaymentRoute(params: {
+  reference: string;
+  useCase: PaymentUseCase;
+  amountKobo: number;
+  providerId: PaymentProviderId;
+}): Promise<PaymentProvider> {
+  const existing = await prisma.paymentRoute.findUnique({
+    where: { reference: params.reference },
+  });
+  if (existing) {
+    if (
+      existing.provider !== params.providerId ||
+      existing.amountKobo !== params.amountKobo ||
+      existing.useCase !== params.useCase
+    ) {
+      throw new Error("PAYMENT_ROUTE_INTEGRITY_MISMATCH");
+    }
+    return providers[params.providerId];
+  }
+
+  await prisma.paymentRoute.create({
+    data: {
+      reference: params.reference,
+      provider: params.providerId,
+      useCase: params.useCase,
+      amountKobo: params.amountKobo,
+      status: PaymentRouteStatus.INITIATING,
+    },
+  });
+  return providers[params.providerId];
+}
+
+export async function markPaymentRouteActive(
+  reference: string,
+  providerId: PaymentProviderId
+): Promise<void> {
+  await prisma.paymentRoute.update({
+    where: { reference },
+    data: { status: PaymentRouteStatus.ACTIVE, failureCode: null },
+  });
+  await recordProviderSuccess(providerId);
+}
+
+export async function markPaymentRouteFailed(
+  reference: string,
+  providerId: PaymentProviderId,
+  error: unknown
+): Promise<void> {
+  await prisma.paymentRoute.update({
+    where: { reference },
+    data: {
+      status: PaymentRouteStatus.FAILED,
+      failureCode: safeProviderErrorCode(error),
+    },
+  });
+  await recordProviderFailure(providerId, error);
+}
+
 export async function initializeRoutedCheckout(params: {
   reference: string;
   useCase: PaymentUseCase;
@@ -205,22 +263,11 @@ export async function initializeRoutedCheckout(params: {
       throw new Error("PAYMENT_PROVIDER_REFERENCE_MISMATCH");
     }
 
-    await prisma.paymentRoute.update({
-      where: { reference: params.reference },
-      data: { status: PaymentRouteStatus.ACTIVE, failureCode: null },
-    });
-    await recordProviderSuccess(providerId);
+    await markPaymentRouteActive(params.reference, providerId);
 
     return { ...result, providerId };
   } catch (error) {
-    await prisma.paymentRoute.update({
-      where: { reference: params.reference },
-      data: {
-        status: PaymentRouteStatus.FAILED,
-        failureCode: safeProviderErrorCode(error),
-      },
-    });
-    await recordProviderFailure(providerId, error);
+    await markPaymentRouteFailed(params.reference, providerId, error);
     // Intentionally do not retry this reference on another provider. The upstream
     // may have accepted the request even if our connection failed before a response.
     throw error;
