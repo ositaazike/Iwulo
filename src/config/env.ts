@@ -213,10 +213,6 @@ const envSchema = z.object({
       if (v === "paystack" || v === "monnify" || v === "fincra" || v === "auto") return v;
       return "auto" as const;
     }),
-  PAYMENT_ROUTER_ENABLED: z
-    .string()
-    .optional()
-    .transform((v) => v !== "false"),
   PAYMENT_PROVIDER_ORDER: z
     .string()
     .optional()
