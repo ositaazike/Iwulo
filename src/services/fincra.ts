@@ -129,6 +129,7 @@ export async function initializeFincraCheckout(params: {
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
+      "api-key": cfg.secretKey,
       "x-pub-key": cfg.publicKey,
       "x-business-id": cfg.businessId,
     },
