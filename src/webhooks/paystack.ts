@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
   parsePaystackWebhook,
   verifyPaystackSignature,
+  verifyTransaction,
 } from "../services/paystack.js";
 import { handlePaymentChargeSuccess } from "../services/electricity.js";
 import {
@@ -9,7 +10,7 @@ import {
   handleTransferSuccess,
 } from "../services/airtime-buy.js";
 import { parsePhoneFromBrandEmail } from "../config/brand.js";
-import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
+import { claimWebhook, completeWebhook, failWebhook } from "../utils/helpers.js";
 
 interface PaystackRequest extends FastifyRequest {
   rawBody?: string | Buffer;
@@ -44,14 +45,24 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
     try {
       const event = parsePaystackWebhook(rawBody);
       const eventId = `${event.event}_${event.data.reference}_${event.data.amount}`;
+      const claimed = await claimWebhook(eventId, "paystack");
+      if (!claimed) return;
 
-      if (await isWebhookProcessed(eventId, "paystack")) return;
-      const marked = await markWebhookProcessed(eventId, "paystack");
-      if (!marked) return;
+      try {
+        const recipientAccountNumber = recipientAccountFromEvent(event);
 
-      const recipientAccountNumber = recipientAccountFromEvent(event);
+        if (event.event === "charge.success" && event.data.status === "success") {
+          const verified = await verifyTransaction(event.data.reference);
+          if (
+            verified.reference !== event.data.reference ||
+            verified.status !== "success" ||
+            verified.amount !== event.data.amount
+          ) {
+            throw new Error("PAYSTACK_REQUERY_MISMATCH");
+          }
+        }
 
-      if (event.event === "dedicatedaccount.credit") {
+        if (event.event === "dedicatedaccount.credit") {
         await handlePaymentChargeSuccess({
           reference: event.data.reference,
           amount: event.data.amount,
@@ -78,8 +89,14 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
         await handleTransferSuccess(event.data.reference);
       }
 
-      if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
-        await handleTransferFailed(event.data.reference);
+        if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
+          await handleTransferFailed(event.data.reference);
+        }
+
+        await completeWebhook(eventId);
+      } catch (err) {
+        await failWebhook(eventId, err);
+        throw err;
       }
     } catch (err) {
       console.error("Paystack webhook error:", err);
