@@ -27,6 +27,22 @@ export const paystackProvider: PaymentProvider = {
     return !isPaystackTestMode();
   },
 
+  supportsCheckout(): boolean {
+    return true;
+  },
+
+  supportsDedicatedAccount(): boolean {
+    return true;
+  },
+
+  supportsBankTransferCharge(): boolean {
+    return true;
+  },
+
+  canInitializeAmount(amountKobo: number): boolean {
+    return Number.isInteger(amountKobo) && amountKobo >= 100;
+  },
+
   async assignDedicatedAccount(params) {
     const dva = await assignDedicatedAccount(params);
     return {
