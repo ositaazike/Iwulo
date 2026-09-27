@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import rawBody from "fastify-raw-body";
-import { env, isSupermarketEnabled } from "./config/env.js";
+import { env, isFincraConfigured, isMonnifyConfigured, isSupermarketEnabled } from "./config/env.js";
 import { prisma, disconnectDb } from "./db/client.js";
 import { registerWhatsAppWebhook } from "./webhooks/whatsapp.js";
 import { registerPaystackWebhook } from "./webhooks/paystack.js";
@@ -29,7 +29,54 @@ async function seedSupermarketCatalogIfNeeded() {
   console.log(`Seeded ${imported} supermarket products.`);
 }
 
+function requestLogError(message: string, error: unknown) {
+  console.error(message, error instanceof Error ? error.message : error);
+}
+
+function assertProductionSecurityConfig() {
+  if (process.env.NODE_ENV !== "production") return;
+
+  if (!env.WHATSAPP_APP_SECRET?.trim()) {
+    throw new Error("Production requires WHATSAPP_APP_SECRET for webhook authenticity");
+  }
+
+  const anyPaymentsEnabled =
+    env.PAYMENTS_MENU_ENABLED ||
+    env.CIRCLE_PAYMENTS_ENABLED ||
+    env.COLLECT_CAMPAIGN_PAYMENTS_ENABLED;
+
+  if (anyPaymentsEnabled && !env.PII_HASH_SECRET?.trim()) {
+    throw new Error("Production payment features require PII_HASH_SECRET");
+  }
+
+  if (anyPaymentsEnabled) {
+    const configured = {
+      paystack: !!env.PAYSTACK_SECRET_KEY?.trim(),
+      monnify: isMonnifyConfigured(),
+      fincra: isFincraConfigured(),
+    };
+
+    if (!Object.values(configured).some(Boolean)) {
+      throw new Error("Production payment features require at least one configured payment provider");
+    }
+
+    if (
+      env.PAYMENT_PROVIDER !== "auto" &&
+      !configured[env.PAYMENT_PROVIDER]
+    ) {
+      throw new Error(
+        `PAYMENT_PROVIDER=${env.PAYMENT_PROVIDER} is not fully configured`
+      );
+    }
+  }
+
+  if (env.SUPERMARKET_ENABLED && env.STAFF_PICKUP_PIN === "1234") {
+    throw new Error("Production supermarket mode requires a non-default STAFF_PICKUP_PIN");
+  }
+}
+
 async function start() {
+  assertProductionSecurityConfig();
   const app = Fastify({ logger: true });
 
   await app.register(rawBody, {
@@ -37,7 +84,7 @@ async function start() {
     global: false,
     encoding: "utf8",
     runFirst: true,
-    routes: ["/webhooks/paystack", "/webhooks/quidax", "/webhooks/monnify", "/webhooks/fincra"],
+    routes: ["/webhooks/whatsapp", "/webhooks/paystack", "/webhooks/quidax", "/webhooks/monnify", "/webhooks/fincra"],
   });
 
   app.get("/health", async () => ({
@@ -45,6 +92,26 @@ async function start() {
     service: "iwulo",
     timestamp: new Date().toISOString(),
   }));
+
+  app.get("/ready", async (_request, reply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return {
+        status: "ready",
+        service: "iwulo",
+        database: "ok",
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error) {
+      requestLogError("Readiness check failed", error);
+      return reply.status(503).send({
+        status: "not_ready",
+        service: "iwulo",
+        database: "error",
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
 
   await registerWhatsAppWebhook(app);
   await registerPaystackWebhook(app);
@@ -62,7 +129,7 @@ async function start() {
 
   await seedSupermarketCatalogIfNeeded();
 
-  await app.listen({ port: env.PORT, host: "0.0.0.0" });
+  await app.listen({ port: env.PORT, host: "::" });
   console.log(`iwulo server running on port ${env.PORT}`);
 
   const stopNavigationChecker = startNavigationIdleChecker();

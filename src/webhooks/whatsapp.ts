@@ -1,9 +1,33 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { env } from "../config/env.js";
-import { markWebhookProcessed, isWebhookProcessed } from "../utils/helpers.js";
+import {
+  hmacSha256Hex,
+  timingSafeEqualHex,
+} from "../security/payment-security.js";
+import {
+  claimWebhook,
+  completeWebhook,
+  failWebhook,
+} from "../utils/helpers.js";
 import { parseInboundMessage, type InboundMessage } from "../services/whatsapp.js";
 import { processVoiceMessage } from "../bot/voice-router.js";
 import { routeMessage } from "../bot/router.js";
+
+interface WhatsAppRequest extends FastifyRequest {
+  rawBody?: string | Buffer;
+}
+
+function verifyWhatsAppSignature(
+  rawBody: string,
+  signatureHeader: string | undefined
+): boolean {
+  const secret = env.WHATSAPP_APP_SECRET?.trim();
+  if (!secret || !signatureHeader?.startsWith("sha256=")) return false;
+
+  const received = signatureHeader.slice("sha256=".length);
+  const expected = hmacSha256Hex(secret, rawBody);
+  return timingSafeEqualHex(expected, received);
+}
 
 export async function registerWhatsAppWebhook(app: FastifyInstance): Promise<void> {
   app.get("/webhooks/whatsapp", async (request, reply) => {
@@ -24,34 +48,63 @@ export async function registerWhatsAppWebhook(app: FastifyInstance): Promise<voi
     return reply.status(403).send("Forbidden");
   });
 
-  app.post("/webhooks/whatsapp", async (request, reply) => {
+  app.post("/webhooks/whatsapp", async (request: WhatsAppRequest, reply) => {
+    const rawBody =
+      typeof request.rawBody === "string"
+        ? request.rawBody
+        : request.rawBody?.toString("utf8") ?? "";
+
+    const signature = request.headers["x-hub-signature-256"] as
+      | string
+      | undefined;
+
+    if (process.env.NODE_ENV === "production") {
+      if (!rawBody || !verifyWhatsAppSignature(rawBody, signature)) {
+        return reply.status(401).send("Invalid signature");
+      }
+    } else if (env.WHATSAPP_APP_SECRET && signature) {
+      if (!rawBody || !verifyWhatsAppSignature(rawBody, signature)) {
+        return reply.status(401).send("Invalid signature");
+      }
+    }
+
+    let body: unknown;
+    try {
+      body = rawBody ? JSON.parse(rawBody) : request.body;
+    } catch {
+      return reply.status(400).send("Invalid JSON");
+    }
+
+    // Acknowledge authentic Meta delivery quickly. Each individual message has
+    // its own retry-safe processing claim below.
     reply.status(200).send("OK");
 
-    const body = request.body;
-    console.log("[WhatsApp webhook] POST received:", JSON.stringify(body).slice(0, 500));
-
     const messages = parseInboundMessage(body);
-    console.log(`[WhatsApp webhook] Parsed ${messages.length} message(s)`);
 
     for (const msg of messages) {
       processMessageAsync(msg).catch((err) => {
-        console.error("Failed to process WhatsApp message:", err);
+        console.error(
+          "Failed to process WhatsApp message:",
+          err instanceof Error ? err.message : err
+        );
       });
     }
   });
 }
 
 async function processMessageAsync(msg: InboundMessage): Promise<void> {
-  const alreadyProcessed = await isWebhookProcessed(msg.id, "whatsapp");
-  if (alreadyProcessed) return;
+  const claimed = await claimWebhook(msg.id, "whatsapp");
+  if (!claimed) return;
 
-  const marked = await markWebhookProcessed(msg.id, "whatsapp");
-  if (!marked) return;
-
-  if (msg.type === "audio") {
-    await processVoiceMessage(msg);
-    return;
+  try {
+    if (msg.type === "audio") {
+      await processVoiceMessage(msg);
+    } else {
+      await routeMessage(msg);
+    }
+    await completeWebhook(msg.id);
+  } catch (error) {
+    await failWebhook(msg.id, error);
+    throw error;
   }
-
-  await routeMessage(msg);
 }

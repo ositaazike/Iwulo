@@ -4,6 +4,10 @@ export function hmacSha512Hex(secret: string, payload: string): string {
   return crypto.createHmac("sha512", secret).update(payload, "utf8").digest("hex");
 }
 
+export function hmacSha256Hex(secret: string, payload: string): string {
+  return crypto.createHmac("sha256", secret).update(payload, "utf8").digest("hex");
+}
+
 export function timingSafeEqualHex(left: string | undefined, right: string | undefined): boolean {
   if (!left || !right) return false;
   const a = Buffer.from(left.trim().toLowerCase(), "hex");

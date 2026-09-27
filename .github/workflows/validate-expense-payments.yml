@@ -27,6 +27,7 @@ jobs:
       WHATSAPP_TOKEN: test-token
       WHATSAPP_PHONE_NUMBER_ID: "123456789"
       WHATSAPP_VERIFY_TOKEN: test-verify-token
+      WHATSAPP_APP_SECRET: "ci-whatsapp-app-secret"
       PII_HASH_SECRET: "ci-only-pii-hash-secret-32-chars-minimum"
       PAYSTACK_SECRET_KEY: sk_test_validation_only
       PAYSTACK_WEBHOOK_SECRET: paystack-webhook-validation-secret
@@ -323,9 +324,10 @@ jobs:
           trap 'kill $PID || true; cat /tmp/iwulo.log' EXIT
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:3000/health | grep -q '"status":"ok"'; then
+              curl -fsS http://127.0.0.1:3000/ready | grep -q '"status":"ready"'
               CODE=$(cat /tmp/iwulo-collect-code)
               curl -fsS "http://127.0.0.1:3000/collect/$CODE" | grep -q "Iwulo Collect"
-              echo "health + public collection page smoke passed"
+              echo "health + database readiness + public collection page smoke passed"
               exit 0
             fi
             sleep 1
