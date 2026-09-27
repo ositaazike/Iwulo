@@ -24,6 +24,22 @@ export const monnifyProvider: PaymentProvider = {
     return false;
   },
 
+  supportsCheckout(): boolean {
+    return true;
+  },
+
+  supportsDedicatedAccount(): boolean {
+    return true;
+  },
+
+  supportsBankTransferCharge(): boolean {
+    return true;
+  },
+
+  canInitializeAmount(amountKobo: number): boolean {
+    return Number.isInteger(amountKobo) && amountKobo >= 100;
+  },
+
   async assignDedicatedAccount(params) {
     if (!params.bvn) {
       throw new Error("MONNIFY_BVN_REQUIRED");
