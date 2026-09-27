@@ -58,6 +58,7 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
           phone: undefined,
           metadata: event.data.metadata,
           recipientAccountNumber,
+          providerId: "paystack",
         });
       } else if (event.event === "charge.success" && event.data.status === "success") {
         const email = event.data.customer?.email ?? "";
@@ -69,6 +70,7 @@ export async function registerPaystackWebhook(app: FastifyInstance): Promise<voi
           phone: phoneFromEmail ?? (event.data.metadata?.phone as string | undefined),
           metadata: event.data.metadata,
           recipientAccountNumber,
+          providerId: "paystack",
         });
       }
 
