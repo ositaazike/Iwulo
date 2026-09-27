@@ -1,8 +1,10 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
+  isMonnifyTestMode,
   normalizeMonnifyPaymentEvent,
   parseMonnifyWebhook,
   verifyMonnifySignature,
+  verifyMonnifyTransaction,
 } from "../services/monnify.js";
 import { handlePaymentChargeSuccess } from "../services/electricity.js";
 import {
@@ -26,7 +28,16 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
 
     const signature = request.headers["monnify-signature"] as string | undefined;
 
-    if (!rawBody || !verifyMonnifySignature(rawBody, signature)) {
+    if (!rawBody) {
+      return reply.status(400).send("Missing body");
+    }
+
+    const sandbox = isMonnifyTestMode();
+    const signatureValid = verifyMonnifySignature(rawBody, signature);
+    if (!sandbox && !signatureValid) {
+      return reply.status(401).send("Invalid signature");
+    }
+    if (sandbox && signature && !signatureValid) {
       return reply.status(401).send("Invalid signature");
     }
 
@@ -38,6 +49,27 @@ export async function registerMonnifyWebhook(app: FastifyInstance): Promise<void
       const payment = normalizeMonnifyPaymentEvent(payload);
 
       if (!payment || payment.status !== "PAID") return;
+
+      // Monnify sandbox may omit monnify-signature. In that environment,
+      // transaction requery is mandatory before Iwulo accepts any value.
+      // We also requery production collection events for defense in depth.
+      if (!eventType.includes("DISBURSE")) {
+        const verified = await verifyMonnifyTransaction(payment.reference);
+        const verifiedStatus = String(verified.paymentStatus ?? "").toUpperCase();
+        const verifiedAmountKobo = Math.round(Number(verified.amountPaid ?? 0) * 100);
+        if (
+          verifiedStatus !== "PAID" ||
+          verifiedAmountKobo !== payment.amountKobo
+        ) {
+          console.error("SECURITY: Monnify requery mismatch", {
+            reference: payment.reference,
+            webhookAmountKobo: payment.amountKobo,
+            verifiedAmountKobo,
+            verifiedStatus,
+          });
+          return;
+        }
+      }
 
       const eventId = `monnify_${payment.reference}_${payment.amountKobo}`;
       if (await isWebhookProcessed(eventId, "monnify")) return;
