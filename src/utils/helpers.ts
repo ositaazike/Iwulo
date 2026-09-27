@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { Prisma, WebhookProcessingStatus } from "@prisma/client";
 import { phoneToBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
@@ -25,9 +27,68 @@ export async function markWebhookProcessed(
   }
 }
 
+export async function claimWebhook(
+  externalId: string,
+  source: string,
+  staleAfterMs = 5 * 60 * 1000
+): Promise<boolean> {
+  try {
+    await prisma.processedWebhook.create({
+      data: {
+        externalId,
+        source,
+        status: WebhookProcessingStatus.PROCESSING,
+      },
+    });
+    return true;
+  } catch (error) {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") {
+      throw error;
+    }
+  }
+
+  const existing = await prisma.processedWebhook.findUnique({
+    where: { externalId },
+  });
+  if (!existing || existing.status === WebhookProcessingStatus.COMPLETED) return false;
+
+  const stale = Date.now() - existing.updatedAt.getTime() > staleAfterMs;
+  if (existing.status === WebhookProcessingStatus.PROCESSING && !stale) return false;
+
+  const reclaimed = await prisma.processedWebhook.updateMany({
+    where: {
+      externalId,
+      status: existing.status,
+      updatedAt: existing.updatedAt,
+    },
+    data: {
+      status: WebhookProcessingStatus.PROCESSING,
+      lastError: null,
+    },
+  });
+  return reclaimed.count === 1;
+}
+
+export async function completeWebhook(externalId: string): Promise<void> {
+  await prisma.processedWebhook.update({
+    where: { externalId },
+    data: { status: WebhookProcessingStatus.COMPLETED, lastError: null },
+  });
+}
+
+export async function failWebhook(externalId: string, error: unknown): Promise<void> {
+  const message = (error instanceof Error ? error.message : String(error))
+    .replace(/\s+/g, " ")
+    .slice(0, 200);
+  await prisma.processedWebhook.update({
+    where: { externalId },
+    data: { status: WebhookProcessingStatus.FAILED, lastError: message },
+  });
+}
+
 export function generateReference(prefix: string): string {
   const ts = Date.now().toString(36);
-  const rand = Math.random().toString(36).slice(2, 8);
+  const rand = crypto.randomBytes(8).toString("hex");
   return `${prefix}_${ts}_${rand}`.toUpperCase();
 }
 
@@ -41,7 +102,7 @@ export function generateVtpassRequestId(): string {
     pad(date.getHours()),
     pad(date.getMinutes()),
   ].join("");
-  const suffix = Math.random().toString(36).slice(2, 10);
+  const suffix = crypto.randomBytes(6).toString("hex");
   return `${stamp}${suffix}`;
 }
 
