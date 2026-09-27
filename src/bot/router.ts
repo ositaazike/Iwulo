@@ -20,7 +20,7 @@ import {
   updateSession,
 } from "../db/session.js";
 import { billProvider } from "../services/vtpass.js";
-import { getPaymentProvider } from "../services/payments/index.js";
+import { initializeRoutedBankTransfer, initializeRoutedCheckout } from "../services/payments/index.js";
 import { assignWalletFundingAccount } from "../services/wallet-dva.js";
 import { isValidBvn } from "../services/kyc.js";
 import {
@@ -778,10 +778,11 @@ async function initiatePaymentLink(
     }
 
     try {
-      const init = await getPaymentProvider().initializePaymentLink({
+      const init = await initializeRoutedCheckout({
+        reference,
+        useCase: "bill_checkout",
         email: phoneToEmail(phone),
         amountKobo: context.amountKobo!,
-        reference,
         metadata: { type: paystackMetadataType(context), phone },
         customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
       });
@@ -825,10 +826,11 @@ async function initiatePaymentLink(
   });
 
   try {
-    const init = await getPaymentProvider().initializePaymentLink({
+    const init = await initializeRoutedCheckout({
+      reference,
+      useCase: "bill_checkout",
       email: phoneToEmail(phone),
       amountKobo: context.amountKobo!,
-      reference,
       metadata: { type: paystackMetadataType(context), phone },
       customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
     });
@@ -850,8 +852,16 @@ async function initiatePaymentLink(
       init.checkoutUrl
     );
   } catch (err) {
-    console.error("Payment link init failed, falling back to transfer:", err);
-    await initiateTransferPayment(phone, user, sessionId, context, reference);
+    console.error("Payment link init failed:", err);
+    await prisma.transaction.updateMany({
+      where: {
+        reference,
+        status: TransactionStatus.AWAITING_PAYMENT,
+      },
+      data: { status: TransactionStatus.FAILED },
+    });
+    await sendText(phone, t(lang, "paymentFailed"));
+    await showReviewOrder(phone, user, sessionId, context);
   }
 }
 
@@ -862,40 +872,38 @@ async function initiateTransferPayment(
   phone: string,
   user: User,
   sessionId: string,
-  context: SessionContext,
-  existingReference?: string
+  context: SessionContext
 ) {
   const lang = langOf(user);
-  const reference = existingReference ?? generateReference("IW");
+  const reference = generateReference("IW");
   const vtpassRequestId = generateVtpassRequestId();
-
   const txType = transactionTypeFromContext(context);
   const metadata = buildOrderMetadata(context);
 
-  if (!existingReference) {
-    await prisma.transaction.create({
-      data: {
-        userId: user.id,
-        reference,
-        type: txType,
-        status: TransactionStatus.AWAITING_PAYMENT,
-        amountKobo: context.amountKobo!,
-        vtpassRequestId,
-        metadata,
-      },
-    });
-  }
-
-  const charge = await getPaymentProvider().initializeBankTransferCharge({
-    email: phoneToEmail(phone),
-    amountKobo: context.amountKobo!,
-    reference,
-    metadata: { type: paystackMetadataType(context), phone },
-    customerName: user.displayName ?? user.kycFirstName ?? "iwulo User",
+  await prisma.transaction.create({
+    data: {
+      userId: user.id,
+      reference,
+      type: txType,
+      status: TransactionStatus.AWAITING_PAYMENT,
+      amountKobo: context.amountKobo!,
+      vtpassRequestId,
+      metadata,
+    },
   });
 
-  await updateSession(sessionId, {
-    state: ConversationState.FUND_WALLET,
+  try {
+    const charge = await initializeRoutedBankTransfer({
+      reference,
+      useCase: "bill_checkout",
+      email: phoneToEmail(phone),
+      amountKobo: context.amountKobo!,
+      metadata: { type: paystackMetadataType(context), phone },
+      customerName: user.displayName ?? user.kycFirstName ?? "Iwulo User",
+    });
+
+    await updateSession(sessionId, {
+      state: ConversationState.FUND_WALLET,
       context: {
         ...context,
         pendingTransactionRef: reference,
@@ -903,16 +911,28 @@ async function initiateTransferPayment(
         paymentBankName: charge.bankName,
         paymentMethod: "transfer",
       },
-  });
+    });
 
-  await sendText(
-    phone,
-    `${t(lang, "payTransferTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payTransferBody", {
-      bank: charge.bankName || "Paystack-Titan",
-      account: charge.accountNumber,
-      ref: reference,
-    })}`
-  );
+    await sendText(
+      phone,
+      `${t(lang, "payTransferTitle", { amount: formatNaira(context.amountKobo!) })}\n\n${t(lang, "payTransferBody", {
+        bank: charge.bankName || "Bank transfer",
+        account: charge.accountNumber,
+        ref: reference,
+      })}`
+    );
+  } catch (err) {
+    console.error("Transfer payment init failed:", err);
+    await prisma.transaction.updateMany({
+      where: {
+        reference,
+        status: TransactionStatus.AWAITING_PAYMENT,
+      },
+      data: { status: TransactionStatus.FAILED },
+    });
+    await sendText(phone, t(lang, "paymentFailed"));
+    await showReviewOrder(phone, user, sessionId, context);
+  }
 }
 
 export async function handleFundWalletFlow(
