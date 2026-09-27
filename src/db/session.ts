@@ -92,7 +92,7 @@ export async function setUserDva(
   accountNumber: string,
   bankName: string,
   customerReference: string,
-  provider: "paystack" | "monnify" = "paystack"
+  provider: "paystack" | "monnify" | "fincra" = "paystack"
 ) {
   const data: {
     dvaAccountNumber: string;
