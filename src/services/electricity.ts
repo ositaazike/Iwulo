@@ -3,7 +3,6 @@ import { TransactionStatus, TransactionType } from "@prisma/client";
 import { parsePhoneFromBrandEmail } from "../config/brand.js";
 import { prisma } from "../db/client.js";
 
-import { updateUserWallet } from "../db/session.js";
 import { refundPurchase } from "./household-wallet.js";
 import { getWalletLimitKobo } from "../constants/kyc.js";
 import { canFundWallet, wouldExceedWalletLimit } from "./kyc.js";
@@ -287,36 +286,57 @@ export async function deliverElectricity(
 
 
 export async function processWalletFunding(
-
   reference: string,
-
   amountKobo: number,
-
   phone: string
-
 ): Promise<void> {
-
-  const existing = await prisma.transaction.findUnique({ where: { reference } });
-
-  if (existing?.status === TransactionStatus.COMPLETED) return;
-
-
-
   const user = await prisma.user.findUnique({ where: { phone } });
-
   if (!user) return;
 
   const { ensurePersonalAccount } = await import("./account-type.js");
   await ensurePersonalAccount(user);
-
   const lang = getUserLanguage(user);
 
+  const existing = await prisma.transaction.findUnique({ where: { reference } });
+  if (existing) {
+    if (existing.type !== TransactionType.WALLET_FUNDING) {
+      throw new Error("WALLET_FUNDING_REFERENCE_TYPE_MISMATCH");
+    }
+    if (existing.amountKobo !== amountKobo) {
+      throw new Error("WALLET_FUNDING_AMOUNT_MISMATCH");
+    }
+    if (existing.status === TransactionStatus.COMPLETED) return;
+  }
+
+  async function recordReceivedButUncredited(reason: string) {
+    await prisma.transaction.upsert({
+      where: { reference },
+      create: {
+        userId: user.id,
+        reference,
+        type: TransactionType.WALLET_FUNDING,
+        status: TransactionStatus.PAID,
+        amountKobo,
+        metadata: { fundingHoldReason: reason },
+      },
+      update: {
+        status: TransactionStatus.PAID,
+        metadata: { fundingHoldReason: reason },
+      },
+    });
+    await notifyAdmin(
+      `WALLET FUNDING HELD\nRef: ${reference}\nUser: ${phone}\nAmount: ${formatNaira(amountKobo)}\nReason: ${reason}`
+    );
+  }
+
   if (!canFundWallet(user)) {
+    await recordReceivedButUncredited("KYC_REQUIRED");
     await sendText(phone, t(lang, "kycRequiredForWallet"));
     return;
   }
 
   if (wouldExceedWalletLimit(user, amountKobo)) {
+    await recordReceivedButUncredited("WALLET_LIMIT");
     await sendText(
       phone,
       t(lang, "kycWalletLimitReached", {
@@ -326,61 +346,111 @@ export async function processWalletFunding(
     return;
   }
 
-  if (!existing) {
+  const walletLimitKobo = getWalletLimitKobo(user.kycStatus);
 
-    await prisma.transaction.create({
+  try {
+    const credit = await prisma.$transaction(async (db) => {
+      let claimed = 0;
 
-      data: {
+      if (existing) {
+        const update = await db.transaction.updateMany({
+          where: {
+            id: existing.id,
+            type: TransactionType.WALLET_FUNDING,
+            amountKobo,
+            status: { not: TransactionStatus.COMPLETED },
+          },
+          data: { status: TransactionStatus.COMPLETED },
+        });
+        claimed = update.count;
+      } else {
+        const created = await db.transaction.createMany({
+          data: [
+            {
+              userId: user.id,
+              reference,
+              type: TransactionType.WALLET_FUNDING,
+              status: TransactionStatus.COMPLETED,
+              amountKobo,
+            },
+          ],
+          skipDuplicates: true,
+        });
+        claimed = created.count;
 
-        userId: user.id,
+        if (claimed === 0) {
+          const raced = await db.transaction.findUnique({ where: { reference } });
+          if (!raced) throw new Error("WALLET_FUNDING_RACE_MISSING");
+          if (
+            raced.type !== TransactionType.WALLET_FUNDING ||
+            raced.amountKobo !== amountKobo
+          ) {
+            throw new Error("WALLET_FUNDING_RACE_MISMATCH");
+          }
+          if (raced.status !== TransactionStatus.COMPLETED) {
+            const update = await db.transaction.updateMany({
+              where: {
+                id: raced.id,
+                status: { not: TransactionStatus.COMPLETED },
+              },
+              data: { status: TransactionStatus.COMPLETED },
+            });
+            claimed = update.count;
+          }
+        }
+      }
 
-        reference,
+      if (claimed !== 1) {
+        const current = await db.user.findUniqueOrThrow({
+          where: { id: user.id },
+          select: { walletBalanceKobo: true },
+        });
+        return { credited: false, balance: current.walletBalanceKobo };
+      }
 
-        type: TransactionType.WALLET_FUNDING,
+      const increment = await db.user.updateMany({
+        where: {
+          id: user.id,
+          walletBalanceKobo: { lte: walletLimitKobo - amountKobo },
+        },
+        data: { walletBalanceKobo: { increment: amountKobo } },
+      });
+      if (increment.count !== 1) {
+        throw new Error("WALLET_LIMIT_CONCURRENT_DEPOSIT");
+      }
 
-        status: TransactionStatus.COMPLETED,
-
-        amountKobo,
-
-      },
-
+      const current = await db.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: { walletBalanceKobo: true },
+      });
+      return { credited: true, balance: current.walletBalanceKobo };
     });
 
-  } else {
+    if (!credit.credited) return;
 
-    await prisma.transaction.update({
+    await sendText(
+      phone,
+      t(lang, "walletFunded", {
+        amount: formatNaira(amountKobo),
+        balance: formatNaira(credit.balance),
+      })
+    );
 
-      where: { id: existing.id },
-
-      data: { status: TransactionStatus.COMPLETED },
-
-    });
-
+    const { notifySalarySavingsOnDeposit } = await import("./budget.js");
+    await notifySalarySavingsOnDeposit(user.id, phone, amountKobo, lang);
+  } catch (error) {
+    if (error instanceof Error && error.message === "WALLET_LIMIT_CONCURRENT_DEPOSIT") {
+      await recordReceivedButUncredited("WALLET_LIMIT_CONCURRENT_DEPOSIT");
+      await sendText(
+        phone,
+        t(lang, "kycWalletLimitReached", {
+          limit: formatNaira(walletLimitKobo),
+        })
+      );
+      return;
+    }
+    throw error;
   }
-
-
-
-  const newBalance = await updateUserWallet(user.id, amountKobo);
-
-
-
-  await sendText(
-
-    phone,
-
-    t(lang, "walletFunded", {
-
-      amount: formatNaira(amountKobo),
-
-      balance: formatNaira(newBalance),
-
-    })
-
-  );
-
-  const { notifySalarySavingsOnDeposit } = await import("./budget.js");
-  await notifySalarySavingsOnDeposit(user.id, phone, amountKobo, lang);
-
 }
 
 
