@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
 import { env, paystackBaseUrl } from "../config/env.js";
+import { hmacSha512Hex, timingSafeEqualHex } from "../security/payment-security.js";
 import { phoneToEmail } from "../utils/helpers.js";
 
 interface PaystackResponse<T> {
@@ -26,15 +26,21 @@ interface ChargeData {
   url?: string;
 }
 
+function paystackSecretKey(): string {
+  const key = env.PAYSTACK_SECRET_KEY?.trim();
+  if (!key) throw new Error("PAYSTACK_NOT_CONFIGURED");
+  return key;
+}
+
 function paystackHeaders(): Record<string, string> {
   return {
-    Authorization: `Bearer ${env.PAYSTACK_SECRET_KEY}`,
+    Authorization: `Bearer ${paystackSecretKey()}`,
     "Content-Type": "application/json",
   };
 }
 
 export function isPaystackTestMode(): boolean {
-  return env.PAYSTACK_SECRET_KEY.startsWith("sk_test");
+  return env.PAYSTACK_SECRET_KEY?.trim().startsWith("sk_test") ?? true;
 }
 
 async function paystackRequest<T>(
@@ -59,10 +65,11 @@ export function verifyPaystackSignature(
   rawBody: string,
   signature: string | undefined
 ): boolean {
-  const secret = env.PAYSTACK_WEBHOOK_SECRET ?? env.PAYSTACK_SECRET_KEY;
-  if (!signature) return false;
-  const hash = crypto.createHmac("sha512", secret).update(rawBody).digest("hex");
-  return hash === signature;
+  const secret =
+    env.PAYSTACK_WEBHOOK_SECRET?.trim() ?? env.PAYSTACK_SECRET_KEY?.trim();
+  if (!secret || !signature) return false;
+  const hash = hmacSha512Hex(secret, rawBody);
+  return timingSafeEqualHex(hash, signature);
 }
 
 export async function assignDedicatedAccount(params: {
