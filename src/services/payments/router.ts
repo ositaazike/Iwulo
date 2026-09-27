@@ -274,6 +274,54 @@ export async function initializeRoutedCheckout(params: {
   }
 }
 
+export async function initializeRoutedBankTransfer(params: {
+  reference: string;
+  useCase: PaymentUseCase;
+  email: string;
+  amountKobo: number;
+  metadata?: Record<string, unknown>;
+  customerName?: string;
+}): Promise<{
+  reference: string;
+  accountNumber: string;
+  bankName: string;
+  expiresAt?: Date;
+  providerId: PaymentProviderId;
+}> {
+  const { providerId, provider } = await lockPaymentRoute({
+    reference: params.reference,
+    useCase: params.useCase,
+    amountKobo: params.amountKobo,
+    capability: "bank_transfer",
+  });
+
+  try {
+    const result = await provider.initializeBankTransferCharge({
+      email: params.email,
+      amountKobo: params.amountKobo,
+      reference: params.reference,
+      metadata: {
+        ...(params.metadata ?? {}),
+        iwulo_payment_provider: providerId,
+        iwulo_reference: params.reference,
+      },
+      customerName: params.customerName,
+    });
+
+    if (result.reference !== params.reference) {
+      throw new Error("PAYMENT_PROVIDER_REFERENCE_MISMATCH");
+    }
+
+    await markPaymentRouteActive(params.reference, providerId);
+    return { ...result, providerId };
+  } catch (error) {
+    await markPaymentRouteFailed(params.reference, providerId, error);
+    // Same safety rule as checkout: never try another provider after an
+    // ambiguous upstream request using this reference.
+    throw error;
+  }
+}
+
 export async function validateInboundPayment(params: {
   providerId: PaymentProviderId;
   reference: string;
