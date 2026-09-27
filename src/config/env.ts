@@ -7,7 +7,7 @@ const envSchema = z.object({
   WHATSAPP_PHONE_NUMBER_ID: z.string().min(1),
   WHATSAPP_VERIFY_TOKEN: z.string().min(1),
   WHATSAPP_APP_SECRET: z.string().optional(),
-  PAYSTACK_SECRET_KEY: z.string().min(1),
+  PAYSTACK_SECRET_KEY: z.string().optional(),
   PAYSTACK_WEBHOOK_SECRET: z.string().optional(),
   PAYMENTS_MENU_ENABLED: z
     .string()
@@ -210,9 +210,39 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => {
-      if (v === "paystack" || v === "monnify" || v === "auto") return v;
+      if (v === "paystack" || v === "monnify" || v === "fincra" || v === "auto") return v;
       return "auto" as const;
     }),
+  PAYMENT_ROUTER_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
+  PAYMENT_PROVIDER_ORDER: z
+    .string()
+    .optional()
+    .transform((v) => v ?? "monnify,fincra,paystack"),
+  PAYMENT_PROVIDER_FAILURE_THRESHOLD: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 3;
+      return Number.isFinite(n) && n >= 1 && n <= 20 ? n : 3;
+    }),
+  PAYMENT_PROVIDER_COOLDOWN_SECONDS: z
+    .string()
+    .optional()
+    .transform((v) => {
+      const n = v ? parseInt(v, 10) : 300;
+      return Number.isFinite(n) && n >= 30 && n <= 3600 ? n : 300;
+    }),
+  FINCRA_PUBLIC_KEY: z.string().optional(),
+  FINCRA_SECRET_KEY: z.string().optional(),
+  FINCRA_WEBHOOK_SECRET: z.string().optional(),
+  FINCRA_BUSINESS_ID: z.string().optional(),
+  FINCRA_SANDBOX: z
+    .string()
+    .optional()
+    .transform((v) => v !== "false"),
   MONNIFY_API_KEY: z.string().optional(),
   MONNIFY_SECRET_KEY: z.string().optional(),
   MONNIFY_CONTRACT_CODE: z.string().optional(),
@@ -256,6 +286,21 @@ export const vtpassBaseUrl = env.VTPASS_SANDBOX
   : "https://vtpass.com";
 
 export const paystackBaseUrl = "https://api.paystack.co";
+
+export function fincraBaseUrl(): string {
+  return env.FINCRA_SANDBOX !== false
+    ? "https://sandboxapi.fincra.com"
+    : "https://api.fincra.com";
+}
+
+export function isFincraConfigured(): boolean {
+  return !!(
+    env.FINCRA_PUBLIC_KEY?.trim() &&
+    env.FINCRA_SECRET_KEY?.trim() &&
+    env.FINCRA_WEBHOOK_SECRET?.trim() &&
+    env.FINCRA_BUSINESS_ID?.trim()
+  );
+}
 
 export function monnifyBaseUrl(): string {
   return env.MONNIFY_SANDBOX !== false
