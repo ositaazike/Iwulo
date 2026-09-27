@@ -1,6 +1,6 @@
-import crypto from "node:crypto";
 import { env, isMonnifyConfigured, monnifyBaseUrl } from "../config/env.js";
 import { publicBaseUrl } from "../config/app.js";
+import { hmacSha512Hex, timingSafeEqualHex } from "../security/payment-security.js";
 
 interface MonnifyEnvelope<T> {
   requestSuccessful: boolean;
@@ -128,11 +128,8 @@ export function verifyMonnifySignature(
   signature: string | undefined
 ): boolean {
   if (!signature || !env.MONNIFY_SECRET_KEY) return false;
-  const hash = crypto
-    .createHmac("sha512", env.MONNIFY_SECRET_KEY.trim())
-    .update(rawBody)
-    .digest("hex");
-  return hash === signature;
+  const hash = hmacSha512Hex(env.MONNIFY_SECRET_KEY.trim(), rawBody);
+  return timingSafeEqualHex(hash, signature);
 }
 
 export async function reserveMonnifyAccount(params: {
