@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import rawBody from "fastify-raw-body";
-import { env, isSupermarketEnabled } from "./config/env.js";
+import { env, isFincraConfigured, isMonnifyConfigured, isSupermarketEnabled } from "./config/env.js";
 import { prisma, disconnectDb } from "./db/client.js";
 import { registerWhatsAppWebhook } from "./webhooks/whatsapp.js";
 import { registerPaystackWebhook } from "./webhooks/paystack.js";
@@ -47,6 +47,27 @@ function assertProductionSecurityConfig() {
 
   if (anyPaymentsEnabled && !env.PII_HASH_SECRET?.trim()) {
     throw new Error("Production payment features require PII_HASH_SECRET");
+  }
+
+  if (anyPaymentsEnabled) {
+    const configured = {
+      paystack: !!env.PAYSTACK_SECRET_KEY?.trim(),
+      monnify: isMonnifyConfigured(),
+      fincra: isFincraConfigured(),
+    };
+
+    if (!Object.values(configured).some(Boolean)) {
+      throw new Error("Production payment features require at least one configured payment provider");
+    }
+
+    if (
+      env.PAYMENT_PROVIDER !== "auto" &&
+      !configured[env.PAYMENT_PROVIDER]
+    ) {
+      throw new Error(
+        `PAYMENT_PROVIDER=${env.PAYMENT_PROVIDER} is not fully configured`
+      );
+    }
   }
 
   if (env.SUPERMARKET_ENABLED && env.STAFF_PICKUP_PIN === "1234") {
