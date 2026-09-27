@@ -5,7 +5,7 @@ import { prisma } from "../db/client.js";
 import { updateUserWallet } from "../db/session.js";
 import { getUserLanguage, t } from "../i18n/index.js";
 import { sendText } from "./whatsapp.js";
-import { getPaymentProvider } from "./payments/index.js";
+import { initializeRoutedCheckout, type PaymentProviderId } from "./payments/index.js";
 import { formatNaira, generateReference } from "../utils/helpers.js";
 import {
   canFundWallet,
@@ -29,6 +29,7 @@ export interface CollectionMetadata {
   businessCollectionPaymentId?: string;
   merchantCreditKobo?: number;
   platformFeeKobo?: number;
+  paymentProvider?: PaymentProviderId;
 }
 
 export interface CollectionInvoiceResult {
@@ -84,13 +85,13 @@ async function createCheckoutInvoice(
   persistedMetadata?: Partial<CollectionMetadata>
 ): Promise<CollectionInvoiceResult> {
   const reference = generateReference("IW");
-  const provider = getPaymentProvider();
-  const init = await provider.initializePaymentLink({
+  const init = await initializeRoutedCheckout({
+    reference,
+    useCase: "collection",
     email: payerEmail(reference),
     amountKobo,
-    reference,
     metadata,
-    customerName: seller.displayName ?? seller.kycFirstName ?? "iwulo Customer",
+    customerName: seller.displayName ?? seller.kycFirstName ?? "Iwulo Customer",
   });
   const checkoutUrl = init.checkoutUrl;
   const txMetadata: CollectionMetadata = {
@@ -99,6 +100,7 @@ async function createCheckoutInvoice(
     checkoutUrl,
     paymentChannel: "checkout_link",
     expiresAt: expiresAt.toISOString(),
+    paymentProvider: init.providerId,
     ...persistedMetadata,
   };
   await persistCollectionTx(seller, reference, amountKobo, txMetadata);
@@ -149,40 +151,6 @@ export async function createCollectionInvoice(
     ...(source ? { source } : {}),
     ...(options?.persistedMetadata ?? {}),
   };
-  const provider = getPaymentProvider();
-
-  // Monnify: checkout-URL QR only. Paystack: native Visa QR when available.
-  if (provider.supportsVisaQr() && provider.initializeVisaQrCharge) {
-    const reference = generateReference("IW");
-    try {
-      const qr = await provider.initializeVisaQrCharge({
-        email: payerEmail(reference),
-        amountKobo,
-        reference,
-        metadata,
-      });
-      if (qr.url) {
-        const txMetadata: CollectionMetadata = {
-          note,
-          qrImageUrl: qr.url,
-          paymentChannel: "visa_qr",
-          expiresAt: expiresAt.toISOString(),
-          ...persistedMetadata,
-        };
-        await persistCollectionTx(seller, reference, amountKobo, txMetadata);
-        return {
-          reference,
-          amountKobo,
-          qrImageUrl: qr.url,
-          paymentChannel: "visa_qr",
-          expiresAt,
-        };
-      }
-    } catch (err) {
-      console.warn("Visa QR charge failed, falling back to checkout link:", err);
-    }
-  }
-
   return createCheckoutInvoice(
     seller,
     amountKobo,
