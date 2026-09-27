@@ -6,9 +6,11 @@ import { prisma } from "../db/client.js";
 import { matchBvnToAccount, resolveBvn } from "./paystack.js";
 
 export function hashBvn(bvn: string): string {
+  const secret = env.PII_HASH_SECRET?.trim();
+  if (!secret) throw new Error("PII_HASH_SECRET_NOT_CONFIGURED");
   return crypto
-    .createHash("sha256")
-    .update(`${env.PAYSTACK_SECRET_KEY.slice(0, 8)}:${bvn}`)
+    .createHmac("sha256", secret)
+    .update(bvn.trim(), "utf8")
     .digest("hex");
 }
 
