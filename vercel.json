@@ -1,15 +1,65 @@
 {
   "framework": null,
-  "buildCommand": "npm run build:web",
+  "buildCommand": "npm run build:web && npm run build",
   "installCommand": "npm install && npm install --prefix web",
+  "functions": {
+    "api/backend.ts": {
+      "maxDuration": 60
+    }
+  },
   "redirects": [
-    { "source": "/landing", "destination": "/", "permanent": true },
-    { "source": "/landing/", "destination": "/", "permanent": true },
-    { "source": "/landing/:path*", "destination": "/:path*", "permanent": true }
+    {
+      "source": "/landing",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/landing/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/landing/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/", "destination": "/api" },
-    { "source": "/login", "destination": "/api/login" },
-    { "source": "/legal/:slug", "destination": "/api/legal/:slug" }
+    {
+      "source": "/",
+      "destination": "/api"
+    },
+    {
+      "source": "/login",
+      "destination": "/api/login"
+    },
+    {
+      "source": "/legal/:slug",
+      "destination": "/api/legal/:slug"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/ready",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/webhooks/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/collect/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/pay/:path*",
+      "destination": "/api/backend"
+    },
+    {
+      "source": "/merchant/:path*",
+      "destination": "/api/backend"
+    }
   ]
 }
