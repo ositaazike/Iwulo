@@ -8,7 +8,13 @@ const landingPath = join(dirname(fileURLToPath(import.meta.url)), "landing.html"
 
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   const html = await readFile(landingPath, "utf8");
-  const rendered = html.replaceAll("{{WHATSAPP_URL}}", buildLandingWhatsAppUrl(process.env));
+  const collectUrl = buildLandingWhatsAppUrl(process.env, {
+    accountType: "business",
+    text: "Hi iwulo — I want to join the Iwulo Collect Founding Pilot for my organisation.",
+  });
+  const rendered = html
+    .replaceAll("{{WHATSAPP_URL}}", buildLandingWhatsAppUrl(process.env))
+    .replaceAll("{{COLLECT_WHATSAPP_URL}}", collectUrl);
   res.setHeader("content-type", "text/html; charset=utf-8");
   res.status(200).send(rendered);
 }
