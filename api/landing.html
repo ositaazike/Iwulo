@@ -6,13 +6,13 @@
     <title>iwulo — Bill payments made faster on WhatsApp | Nigeria</title>
     <meta
       name="description"
-      content="Scan or tap to pay on WhatsApp — electricity, airtime, shop payments. Contactless checkout with card, USSD, or bank. No app download."
+      content="Buy airtime, pay electricity, track spending, and collect money for your organisation — from WhatsApp. No app download."
     />
     <meta name="theme-color" content="#041528" />
     <meta property="og:title" content="iwulo — Bill payments made faster on WhatsApp | Nigeria" />
     <meta
       property="og:description"
-      content="Scan or tap to pay on WhatsApp — electricity, airtime, shop payments. Contactless checkout with card, USSD, or bank. No app download."
+      content="Buy airtime, pay electricity, track spending, and collect money for your organisation — from WhatsApp. No app download."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/iwulo-logo.png" />
@@ -20,7 +20,7 @@
     <meta name="twitter:title" content="iwulo — Bill payments made faster on WhatsApp | Nigeria" />
     <meta
       name="twitter:description"
-      content="Scan or tap to pay on WhatsApp — electricity, airtime, shop payments. Contactless checkout with card, USSD, or bank. No app download."
+      content="Buy airtime, pay electricity, track spending, and collect money for your organisation — from WhatsApp. No app download."
     />
     <meta name="twitter:image" content="/iwulo-logo.png" />
     <link rel="icon" type="image/png" href="/iwulo-logo.png" />
@@ -85,14 +85,17 @@
           </h1>
 
           <p class="hero-media-lead">
-            Scan or tap to pay — electricity, airtime, data, and shop payments in WhatsApp. Contactless checkout with
-            card, USSD, or bank. English, Yorùbá, Igbo, Hausa, or Pidgin. No app download.
+            Buy airtime, pay electricity, and automatically keep a record of what you spend — all from WhatsApp.
+            For organisations, Iwulo Collect makes recurring dues and contributions easier to reconcile.
           </p>
 
           <div class="hero-cta-row">
-            <a class="btn btn-media-cta btn-lg" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Start on WhatsApp</a>
-            <a class="btn btn-media-outline btn-lg" href="#how-it-works">See how it works</a>
+            <a class="btn btn-media-cta btn-lg" href="{{AIRTIME_WHATSAPP_URL}}" rel="noopener noreferrer">Buy Airtime</a>
+            <a class="btn btn-media-outline btn-lg" href="{{ELECTRICITY_WHATSAPP_URL}}" rel="noopener noreferrer">Pay Electricity</a>
           </div>
+          <p style="margin-top:1rem">
+            <a class="link-arrow" href="{{COLLECT_WHATSAPP_URL}}" rel="noopener noreferrer">Collect for an organisation <span aria-hidden="true">→</span></a>
+          </p>
 
           <ul class="hero-proof" aria-label="Platform highlights">
             <li><strong>11+</strong><span>DISCOs</span></li>
@@ -193,15 +196,15 @@
                     <div class="wa-row wa-in">
                       <div class="wa-list-msg">
                         <div class="wa-list-header">What would you like to do?</div>
-                        <div class="wa-list-row"><span>💸</span> Pay a bill <small>Light, airtime, data &amp; more</small></div>
-                        <div class="wa-list-row"><span>📊</span> Plan my money <small>Budget &amp; savings</small></div>
-                        <div class="wa-list-row"><span>📈</span> Track spending <small>History &amp; totals</small></div>
+                        <div class="wa-list-row"><span>📱</span> Buy airtime <small>MTN · Airtel · Glo · 9mobile</small></div>
+                        <div class="wa-list-row"><span>⚡</span> Pay electricity <small>Meter verification + token</small></div>
+                        <div class="wa-list-row"><span>📊</span> My spending <small>History &amp; totals</small></div>
                         <button type="button" class="wa-list-btn">Get started</button>
                       </div>
                     </div>
                     <div class="wa-row wa-out">
                       <div class="wa-bubble wa-bubble-out">
-                        Pay a bill
+                        Buy airtime
                         <span class="wa-time">9:42 <span class="wa-ticks">✓✓</span></span>
                       </div>
                     </div>
@@ -273,6 +276,37 @@
             <span class="trust-stat-value">100%</span>
             <span class="trust-stat-label">Paystack secured</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="pay">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-eyebrow">Everyday payments</span>
+          <h2>Start with what Nigerians do <span class="accent">every week</span></h2>
+          <p>Iwulo's first consumer launch is intentionally simple: airtime, electricity, and automatic spending records.</p>
+        </div>
+
+        <div class="capability-grid">
+          <article class="cap-card reveal">
+            <div class="cap-icon cap-icon--green">📱</div>
+            <h3>Buy Airtime</h3>
+            <p>Top up MTN, Airtel, Glo, or 9mobile for yourself or someone else from WhatsApp.</p>
+            <a class="link-arrow" href="{{AIRTIME_WHATSAPP_URL}}" rel="noopener noreferrer">Buy airtime <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="cap-card reveal">
+            <div class="cap-icon cap-icon--blue">⚡</div>
+            <h3>Pay Electricity</h3>
+            <p>Choose your DISCO, verify the meter, pay, and receive the token or confirmation in the same chat.</p>
+            <a class="link-arrow" href="{{ELECTRICITY_WHATSAPP_URL}}" rel="noopener noreferrer">Pay electricity <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="cap-card reveal">
+            <div class="cap-icon cap-icon--green">📊</div>
+            <h3>Track Spending</h3>
+            <p>Every successful Iwulo purchase becomes part of your money history, so paying and tracking happen together.</p>
+            <a class="link-arrow" href="{{WHATSAPP_URL}}" rel="noopener noreferrer">Open Iwulo <span aria-hidden="true">→</span></a>
+          </article>
         </div>
       </div>
     </section>
